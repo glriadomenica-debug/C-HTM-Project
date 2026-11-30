@@ -264,10 +264,7 @@ function buildOfficeLoanTransactions(
   accountId: number,
   month: string,
 ): Transaction[] {
-  const summaries = new Map<
-    string,
-    { amount: number; count: number }
-  >();
+  const summaries = new Map<string, { amount: number; count: number }>();
 
   const addToSummary = (
     date: string,
@@ -292,10 +289,7 @@ function buildOfficeLoanTransactions(
 
   for (const payment of payments) {
     const date = payment.payment_date?.slice(0, 10);
-    if (
-      payment.payment_method === "Cash" &&
-      date?.startsWith(`${month}-`)
-    ) {
+    if (payment.payment_method === "Cash" && date?.startsWith(`${month}-`)) {
       addToSummary(date, payment.amount, "loan_repayment_cash");
     }
   }
@@ -314,9 +308,7 @@ function buildOfficeLoanTransactions(
       transaction_date: date,
       amount: Number(summary.amount.toFixed(2)),
       category,
-      ledger_category: isRepayment
-        ? "Pagamentu emprestimu"
-        : "Emprestimu",
+      ledger_category: isRepayment ? "Pagamentu emprestimu" : "Emprestimu",
       description: isRepayment
         ? `Pagamentu emprestimu ${summary.count}`
         : `Emprestimu ema ${summary.count}`,
@@ -1425,11 +1417,11 @@ export default function TransactionManagement() {
                             <p className="break-words font-medium text-gray-800">
                               {row.description}
                             </p>
-                            {row.transaction?.category && (
+                            {/* {row.transaction?.category && (
                               <p className="mt-1 break-words text-xs text-gray-400">
                                 {row.transaction.category}
                               </p>
-                            )}
+                            )} */}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3.5 text-right font-semibold text-gray-800">
                             {row.transaction ? money(row.amount) : "—"}
@@ -1463,16 +1455,18 @@ export default function TransactionManagement() {
                             {row.transaction &&
                               !row.transaction.source_key &&
                               !row.transaction.is_automatic && (
-                              <button
-                                type="button"
-                                onClick={() => requestDelete(row.transaction!)}
-                                aria-label="Delete transaction"
-                                title="Hamoos transaksaun"
-                                className="inline-flex cursor-pointer h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"
-                              >
-                                <TrashIcon />
-                              </button>
-                            )}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    requestDelete(row.transaction!)
+                                  }
+                                  aria-label="Delete transaction"
+                                  title="Hamoos transaksaun"
+                                  className="inline-flex cursor-pointer h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"
+                                >
+                                  <TrashIcon />
+                                </button>
+                              )}
                           </td>
                         </tr>
                       ))}
@@ -1641,18 +1635,18 @@ export default function TransactionManagement() {
                               {row.transaction &&
                                 !row.transaction.source_key &&
                                 !row.transaction.is_automatic && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    requestDelete(row.transaction!)
-                                  }
-                                  aria-label="Delete transaction"
-                                  title="Hamoos transaksaun"
-                                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"
-                                >
-                                  <TrashIcon />
-                                </button>
-                              )}
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      requestDelete(row.transaction!)
+                                    }
+                                    aria-label="Delete transaction"
+                                    title="Hamoos transaksaun"
+                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"
+                                  >
+                                    <TrashIcon />
+                                  </button>
+                                )}
                             </div>
 
                             <div className="border-t border-gray-100 px-4 py-3">
