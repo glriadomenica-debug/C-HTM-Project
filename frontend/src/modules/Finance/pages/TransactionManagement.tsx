@@ -1417,11 +1417,11 @@ export default function TransactionManagement() {
                             <p className="break-words font-medium text-gray-800">
                               {row.description}
                             </p>
-                            {/* {row.transaction?.category && (
+                            {row.transaction?.category && (
                               <p className="mt-1 break-words text-xs text-gray-400">
                                 {row.transaction.category}
                               </p>
-                            )} */}
+                            )}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3.5 text-right font-semibold text-gray-800">
                             {row.transaction ? money(row.amount) : "—"}
@@ -2148,7 +2148,7 @@ export default function TransactionManagement() {
                     type="button"
                     disabled={deleting}
                     onClick={() => setNotice(null)}
-                    className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                    className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
                   >
                     Kansela
                   </button>
@@ -2159,7 +2159,7 @@ export default function TransactionManagement() {
                     type="button"
                     disabled={deleting}
                     onClick={() => notice.confirmAction?.()}
-                    className="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+                    className="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
                   >
                     {deleting ? "Hamoos..." : "Sim, Hamoos"}
                   </button>
@@ -2167,7 +2167,7 @@ export default function TransactionManagement() {
                   <button
                     type="button"
                     onClick={() => setNotice(null)}
-                    className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                    className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer"
                   >
                     Taka
                   </button>
