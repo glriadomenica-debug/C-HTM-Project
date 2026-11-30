@@ -42,6 +42,18 @@ interface Transaction {
   to_account?: { id: number; name: string };
   fromAccount?: { id: number; name: string };
   toAccount?: { id: number; name: string };
+  is_automatic?: boolean;
+}
+
+interface LedgerLoan {
+  loan_date: string;
+  loan_amount: number | string;
+}
+
+interface LedgerLoanPayment {
+  payment_date: string;
+  amount: number | string;
+  payment_method: string;
 }
 
 interface TransactionForm {
@@ -233,6 +245,86 @@ function getTransactionAccountId(transaction: Transaction) {
   return transaction.account_id;
 }
 
+function getArrayResponseData<T>(data: unknown): T[] {
+  if (Array.isArray(data)) return data as T[];
+  if (!data || typeof data !== "object" || !("data" in data)) return [];
+
+  const nested = data.data;
+  if (Array.isArray(nested)) return nested as T[];
+  if (nested && typeof nested === "object" && "data" in nested) {
+    return Array.isArray(nested.data) ? (nested.data as T[]) : [];
+  }
+
+  return [];
+}
+
+function buildOfficeLoanTransactions(
+  loans: LedgerLoan[],
+  payments: LedgerLoanPayment[],
+  accountId: number,
+  month: string,
+): Transaction[] {
+  const summaries = new Map<
+    string,
+    { amount: number; count: number }
+  >();
+
+  const addToSummary = (
+    date: string,
+    amount: number | string,
+    category: string,
+  ) => {
+    const summary = summaries.get(`${category}:${date}`) ?? {
+      amount: 0,
+      count: 0,
+    };
+    summary.amount += numeric(amount);
+    summary.count += 1;
+    summaries.set(`${category}:${date}`, summary);
+  };
+
+  for (const loan of loans) {
+    const date = loan.loan_date?.slice(0, 10);
+    if (date?.startsWith(`${month}-`)) {
+      addToSummary(date, loan.loan_amount, "loan_disbursement");
+    }
+  }
+
+  for (const payment of payments) {
+    const date = payment.payment_date?.slice(0, 10);
+    if (
+      payment.payment_method === "Cash" &&
+      date?.startsWith(`${month}-`)
+    ) {
+      addToSummary(date, payment.amount, "loan_repayment_cash");
+    }
+  }
+
+  return Array.from(summaries.entries()).map(([key, summary]) => {
+    const [category, date] = key.split(":");
+    const isRepayment = category === "loan_repayment_cash";
+    const transactionDateId = Number(date.replace(/-/g, ""));
+
+    return {
+      id: -(transactionDateId * 2 + (isRepayment ? 2 : 1)),
+      type: isRepayment ? "income" : "expense",
+      account_id: accountId,
+      from_account_id: null,
+      to_account_id: null,
+      transaction_date: date,
+      amount: Number(summary.amount.toFixed(2)),
+      category,
+      ledger_category: isRepayment
+        ? "Pagamentu emprestimu"
+        : "Emprestimu",
+      description: isRepayment
+        ? `Pagamentu emprestimu ${summary.count}`
+        : `Emprestimu ema ${summary.count}`,
+      is_automatic: true,
+    };
+  });
+}
+
 function getEffectiveCategory(transaction: Transaction, kind: AccountKind) {
   if (
     transaction.category === "loan_repayment_cash" ||
@@ -314,6 +406,8 @@ function formatAmountStatic(value: number) {
 export default function TransactionManagement() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loans, setLoans] = useState<LedgerLoan[]>([]);
+  const [loanPayments, setLoanPayments] = useState<LedgerLoanPayment[]>([]);
   const [month, setMonth] = useState(currentMonth());
   const [selectedAccountId, setSelectedAccountId] = useState("");
   const [search, setSearch] = useState("");
@@ -331,9 +425,16 @@ export default function TransactionManagement() {
     try {
       // Load transactions and cash accounts from their own API endpoints.
       // Do not depend on GET /transactions including an `accounts` property.
-      const [transactionResponse, accountResponse] = await Promise.all([
+      const [
+        transactionResponse,
+        accountResponse,
+        loanResponse,
+        loanPaymentResponse,
+      ] = await Promise.all([
         api.get("/transactions", { params: { month } }),
         api.get("/cash-accounts"),
+        api.get("/loans"),
+        api.get("/loanpayments"),
       ]);
 
       const transactionData = transactionResponse.data;
@@ -384,6 +485,10 @@ export default function TransactionManagement() {
 
       setTransactions(returnedTransactions as Transaction[]);
       setAccounts(returnedAccounts);
+      setLoans(getArrayResponseData<LedgerLoan>(loanResponse.data));
+      setLoanPayments(
+        getArrayResponseData<LedgerLoanPayment>(loanPaymentResponse.data),
+      );
 
       setSelectedAccountId((previous) => {
         if (
@@ -408,6 +513,8 @@ export default function TransactionManagement() {
     } catch (error: any) {
       setTransactions([]);
       setAccounts([]);
+      setLoans([]);
+      setLoanPayments([]);
       setNotice({
         type: "error",
         title: "Labela atu karrega dadus transaksaun",
@@ -467,18 +574,57 @@ export default function TransactionManagement() {
     if (!selectedAccount) return [];
 
     const selectedId = selectedAccount.id;
+    const kind = identifyAccount(selectedAccount);
 
-    return transactions
-      .filter((transaction) => {
-        if (transaction.type === "transfer") {
-          return (
-            transaction.from_account_id === selectedId ||
-            transaction.to_account_id === selectedId
-          );
-        }
+    const accountTransactions = transactions.filter((transaction) => {
+      if (
+        transaction.category === "loan_disbursement" ||
+        transaction.category === "loan_repayment_cash"
+      ) {
+        return kind === "office";
+      }
 
-        return getTransactionAccountId(transaction) === selectedId;
-      })
+      if (transaction.category === "loan_repayment_bank") {
+        return kind === "bank";
+      }
+
+      if (transaction.type === "transfer") {
+        return (
+          numeric(transaction.from_account_id) === selectedId ||
+          numeric(transaction.to_account_id) === selectedId
+        );
+      }
+
+      return numeric(getTransactionAccountId(transaction)) === selectedId;
+    });
+
+    const automaticLoanTransactions =
+      kind === "office"
+        ? buildOfficeLoanTransactions(loans, loanPayments, selectedId, month)
+        : [];
+    const existingAutomaticRows = new Set(
+      accountTransactions
+        .filter(
+          (transaction) =>
+            transaction.category === "loan_disbursement" ||
+            transaction.category === "loan_repayment_cash",
+        )
+        .map(
+          (transaction) =>
+            `${transaction.category}:${transaction.transaction_date.slice(0, 10)}`,
+        ),
+    );
+    const allAccountTransactions = [
+      ...accountTransactions,
+      ...automaticLoanTransactions.filter(
+        (transaction) =>
+          !existingAutomaticRows.has(
+            `${transaction.category}:${transaction.transaction_date.slice(0, 10)}`,
+          ),
+      ),
+    ];
+
+    return allAccountTransactions
       .filter((transaction) => {
         if (typeFilter !== "all" && transaction.type !== typeFilter)
           return false;
@@ -507,7 +653,15 @@ export default function TransactionManagement() {
         );
         return dateCompare || a.id - b.id;
       });
-  }, [transactions, selectedAccount, search, typeFilter]);
+  }, [
+    transactions,
+    selectedAccount,
+    search,
+    typeFilter,
+    loans,
+    loanPayments,
+    month,
+  ]);
 
   const openingBalance = selectedAccount
     ? selectedAccount.opening_balance === null ||
@@ -540,9 +694,10 @@ export default function TransactionManagement() {
       const amount = numeric(transaction.amount);
       const isTransfer = transaction.type === "transfer";
       const isTransferOut =
-        isTransfer && transaction.from_account_id === selectedAccount.id;
+        isTransfer &&
+        numeric(transaction.from_account_id) === selectedAccount.id;
       const isTransferIn =
-        isTransfer && transaction.to_account_id === selectedAccount.id;
+        isTransfer && numeric(transaction.to_account_id) === selectedAccount.id;
 
       const credit = isTransfer
         ? isTransferIn
@@ -1305,7 +1460,9 @@ export default function TransactionManagement() {
                             {row.balance === null ? "—" : money(row.balance)}
                           </td>
                           <td className="px-4 py-3.5 text-center">
-                            {row.transaction && !row.transaction.source_key && (
+                            {row.transaction &&
+                              !row.transaction.source_key &&
+                              !row.transaction.is_automatic && (
                               <button
                                 type="button"
                                 onClick={() => requestDelete(row.transaction!)}
@@ -1481,7 +1638,9 @@ export default function TransactionManagement() {
                                 )}
                               </div>
 
-                              {row.transaction && !row.transaction.source_key && (
+                              {row.transaction &&
+                                !row.transaction.source_key &&
+                                !row.transaction.is_automatic && (
                                 <button
                                   type="button"
                                   onClick={() =>
