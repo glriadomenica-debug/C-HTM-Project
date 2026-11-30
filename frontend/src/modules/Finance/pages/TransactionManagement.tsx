@@ -36,6 +36,7 @@ interface Transaction {
   category: string | null;
   ledger_category: string | null;
   description: string | null;
+  source_key?: string | null;
   account?: { id: number; name: string };
   from_account?: { id: number; name: string };
   to_account?: { id: number; name: string };
@@ -123,6 +124,11 @@ const ACCOUNT_COLUMNS: Record<AccountKind, LedgerColumn[]> = {
   bank: [
     { key: "bank_income", label: "Total Kreditu", side: "credit" },
     {
+      key: "loan_repayment_bank",
+      label: "Loan Repayment / Pagamentu emprestimu",
+      side: "credit",
+    },
+    {
       key: "bank_withdrawal",
       label: "Levantamento / Cash withdrawal",
       side: "debit",
@@ -141,6 +147,11 @@ const ACCOUNT_COLUMNS: Record<AccountKind, LedgerColumn[]> = {
     { key: "member_deposit", label: "Depositu membru", side: "credit" },
     { key: "liquidation", label: "Likuidasaun", side: "credit" },
     { key: "office_credit_other", label: "Total Kreditu", side: "credit" },
+    {
+      key: "loan_repayment_cash",
+      label: "Loan Repayment / Pagamentu emprestimu",
+      side: "credit",
+    },
     { key: "other_transaction", label: "Transaksaun Seluk", side: "debit" },
     { key: "loan_disbursement", label: "Emprestimu", side: "debit" },
     { key: "expense", label: "Despeza", side: "debit" },
@@ -223,6 +234,14 @@ function getTransactionAccountId(transaction: Transaction) {
 }
 
 function getEffectiveCategory(transaction: Transaction, kind: AccountKind) {
+  if (
+    transaction.category === "loan_repayment_cash" ||
+    transaction.category === "loan_repayment_bank" ||
+    transaction.category === "loan_disbursement"
+  ) {
+    return transaction.category;
+  }
+
   if (transaction.ledger_category) return transaction.ledger_category;
 
   if (transaction.type === "transfer") {
@@ -1286,7 +1305,7 @@ export default function TransactionManagement() {
                             {row.balance === null ? "—" : money(row.balance)}
                           </td>
                           <td className="px-4 py-3.5 text-center">
-                            {row.transaction && (
+                            {row.transaction && !row.transaction.source_key && (
                               <button
                                 type="button"
                                 onClick={() => requestDelete(row.transaction!)}
@@ -1462,18 +1481,19 @@ export default function TransactionManagement() {
                                 )}
                               </div>
 
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  row.transaction &&
-                                  requestDelete(row.transaction)
-                                }
-                                aria-label="Delete transaction"
-                                title="Hamoos transaksaun"
-                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"
-                              >
-                                <TrashIcon />
-                              </button>
+                              {row.transaction && !row.transaction.source_key && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    requestDelete(row.transaction!)
+                                  }
+                                  aria-label="Delete transaction"
+                                  title="Hamoos transaksaun"
+                                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"
+                                >
+                                  <TrashIcon />
+                                </button>
+                              )}
                             </div>
 
                             <div className="border-t border-gray-100 px-4 py-3">
