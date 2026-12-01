@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../../services/api";
+import { 
+  Users, 
+  UserCheck, 
+  UserX,
+  DollarSign, 
+  FileText,
+  TrendingUp,
+  Activity,
+  Clock,
+  Sparkles
+} from "lucide-react";
 
 interface User {
   id: number;
@@ -269,88 +280,132 @@ export default function Dashboard() {
     {
       title: "Total Utilizador",
       value: counts.users.toLocaleString(),
-      description: "",
-      icon: "👥",
+      description: "System users",
+      icon: Users,
+      color: "text-blue-600",
+      bgColor: "from-blue-50 to-blue-100",
+      borderColor: "border-blue-200",
     },
     {
       title: "Total Membru",
       value: counts.members.toLocaleString(),
-      description: "",
-      icon: "🧑‍🤝‍🧑",
+      description: "Active members",
+      icon: UserCheck,
+      color: "text-emerald-600",
+      bgColor: "from-emerald-50 to-emerald-100",
+      borderColor: "border-emerald-200",
     },
     {
       title: "Total Non-Members",
       value: counts.nonmembers.toLocaleString(),
-      description: "",
-      icon: "👤",
+      description: "Non-member users",
+      icon: UserX,
+      color: "text-slate-600",
+      bgColor: "from-slate-50 to-slate-100",
+      borderColor: "border-slate-200",
     },
     {
       title: "Emprestimu Aktiva",
       value: counts.activeLoans.toLocaleString(),
-      description: "",
-      icon: "💰",
+      description: "Outstanding loans",
+      icon: DollarSign,
+      color: "text-amber-600",
+      bgColor: "from-amber-50 to-amber-100",
+      borderColor: "border-amber-200",
     },
     {
       title: "Outstanding Payments",
       value: formatCurrency(counts.outstandingBalance),
       description: `Husi emprestimu aktivu ${counts.activeLoans.toLocaleString()}`,
-      icon: "🧾",
+      icon: FileText,
+      color: "text-purple-600",
+      bgColor: "from-purple-50 to-purple-100",
+      borderColor: "border-purple-200",
     },
   ];
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">
-          Dashboard
-        </h1>
-        <h2 className="mt-1 text-lg text-gray-500">
-          Bemvindu mai sistema manajementu C-HTM.
-        </h2>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:p-5 lg:p-6 space-y-6">
+      {/* Header Section */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-6 sm:p-8 shadow-xl">
+        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-3xl"></div>
+        <div className="absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-white/10 blur-3xl"></div>
+        
+        <div className="relative">
+          <div className="flex items-center gap-2 text-white/90 mb-2">
+            <Activity size={20} className="animate-pulse" />
+            <span className="text-sm font-semibold">Administration Dashboard</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white">
+            Bemvindu mai Sistema Manajementu C-HTM
+          </h1>
+          <p className="mt-3 text-base text-white/80 max-w-2xl">
+            Monitor operations, track performance, and manage administrative tasks efficiently.
+          </p>
+        </div>
       </div>
 
-      {/* Statistik responsif */}
+      {/* Error Message */}
       {errorMessage && (
-        <p
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-          role="alert"
-        >
-          {errorMessage}
-        </p>
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 shadow-sm animate-fade-in">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600">
+              <Activity size={20} />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-red-800">Unable to load dashboard</h3>
+              <p className="mt-1 text-sm text-red-700">{errorMessage}</p>
+            </div>
+          </div>
+        </div>
       )}
 
+      {/* Statistics Grid - Enhanced */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5 sm:gap-5">
-        {statistics.map((item) => (
-          <div
-            key={item.title}
-            className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-medium text-gray-500">{item.title}</p>
-              <span className="text-2xl" aria-hidden="true">
-                {item.icon}
-              </span>
+        {statistics.map((item, index) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={item.title}
+              className={`group relative overflow-hidden rounded-2xl border ${item.borderColor} bg-gradient-to-br ${item.bgColor} p-5 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:shadow-xl animate-fade-in-up`}
+              style={{ animationDelay: `${index * 100}ms` }}
+            >
+              <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/40 blur-2xl transition-all duration-300 group-hover:scale-150"></div>
+              
+              <div className="relative">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-slate-600">{item.title}</p>
+                    <h2 className="mt-3 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                      {loading ? "…" : errorMessage ? "—" : item.value}
+                    </h2>
+                  </div>
+
+                  <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${item.color} bg-white/60 shadow-lg backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:rotate-6`}>
+                    <Icon size={28} strokeWidth={2} />
+                  </div>
+                </div>
+
+                <p className="mt-3 text-xs text-slate-500 font-medium">
+                  {errorMessage ? "Unavailable" : item.description}
+                </p>
+              </div>
             </div>
-
-            <h2 className="mt-3 text-2xl font-bold text-gray-900 sm:mt-4 sm:text-3xl">
-              {loading ? "…" : errorMessage ? "—" : item.value}
-            </h2>
-
-            <p className="mt-2 text-xs text-gray-500">
-              {errorMessage ? "Unavailable" : item.description}
-            </p>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* Aktivitas terbaru */}
-      <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+      {/* Recent Activities Section - Enhanced */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-lg hover:shadow-xl transition-shadow duration-300">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-base font-semibold text-gray-900 sm:text-lg">
-              Aktividade resente
-            </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <div className="flex items-center gap-2 mb-2">
+              <Clock size={20} className="text-purple-600" />
+              <h2 className="text-lg font-bold text-slate-900">
+                Aktividade resente
+              </h2>
+            </div>
+            <p className="text-sm text-slate-600">
               Aktividade resente husi rejistu emprestimu no pagamentu.
             </p>
           </div>
@@ -358,67 +413,80 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={() => navigate("/administration/loan")}
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 hover:shadow-md"
             >
+              <TrendingUp size={16} />
               Haree Emprestimu
             </button>
             <button
               type="button"
               onClick={() => navigate("/administration/loanpayment")}
-              className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-all hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl hover:scale-105"
             >
+              <Sparkles size={16} />
               Haree Pagamentu
             </button>
           </div>
         </div>
 
         {loading ? (
-          <p className="mt-5 rounded-lg bg-gray-50 p-5 text-center text-sm text-gray-500">
-            Loading aktividade resente...
-          </p>
+          <div className="mt-5 flex flex-col items-center justify-center rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 p-8">
+            <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600"></div>
+            <p className="mt-4 text-sm font-medium text-slate-600">Loading aktividade resente...</p>
+          </div>
         ) : errorMessage ? (
-          <p className="mt-5 rounded-lg bg-red-50 p-5 text-center text-sm text-red-700">
-            Aktividade resente la hetan.
-          </p>
+          <div className="mt-5 rounded-xl border-2 border-dashed border-red-300 bg-red-50/50 p-8 text-center">
+            <div className="mx-auto w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mb-3">
+              <Activity size={32} className="text-red-600" />
+            </div>
+            <p className="text-sm font-semibold text-red-700">Aktividade resente la hetan</p>
+          </div>
         ) : activities.length === 0 ? (
-          <p className="mt-5 rounded-lg border border-dashed border-gray-300 p-5 text-center text-sm text-gray-500 sm:p-8">
-            Seidauk iha atividade
-          </p>
+          <div className="mt-5 rounded-xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-slate-100/50 p-8 text-center">
+            <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center mb-3">
+              <Activity size={32} className="text-blue-600" />
+            </div>
+            <p className="text-sm font-semibold text-slate-600">Seidauk iha aktividade</p>
+            <p className="text-xs text-slate-500 mt-1">Recent transactions will appear here</p>
+          </div>
         ) : (
-          <ul className="mt-5 divide-y divide-gray-100">
+          <ul className="mt-5 space-y-3">
             {activities.map((activity) => (
               <li
                 key={activity.id}
-                className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 p-4 rounded-xl bg-gradient-to-r from-slate-50 to-slate-100/50 border border-slate-100 hover:border-slate-200 transition-all duration-200 hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex min-w-0 items-start gap-3">
-                  <span
-                    className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg ${
+                  <div
+                    className={`mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl shadow-sm ${
                       activity.type === "payment"
-                        ? "bg-emerald-100"
-                        : "bg-blue-100"
+                        ? "bg-emerald-100 text-emerald-600"
+                        : "bg-blue-100 text-blue-600"
                     }`}
-                    aria-hidden="true"
                   >
-                    {activity.type === "payment" ? "💵" : "💰"}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-medium text-gray-900">
+                    {activity.type === "payment" ? (
+                      <FileText size={20} />
+                    ) : (
+                      <DollarSign size={20} />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-slate-900">
                       {activity.title}
                     </p>
-                    <p className="truncate text-sm text-gray-600">
+                    <p className="truncate text-sm text-slate-600 mt-1">
                       {activity.borrower}
                     </p>
-                    <p className="mt-0.5 text-xs text-gray-500">
+                    <p className="text-xs text-slate-500 mt-1">
                       {activity.detail}
                     </p>
                   </div>
                 </div>
-                <div className="pl-[52px] sm:pl-0 sm:text-right">
-                  <p className="font-semibold text-gray-900">
+                <div className="pl-[60px] sm:pl-0 sm:text-right">
+                  <p className="text-lg font-bold text-slate-900">
                     {formatCurrency(activity.amount)}
                   </p>
-                  <p className="mt-0.5 text-xs text-gray-500">
+                  <p className="text-xs text-slate-500 mt-1">
                     {formatActivityDate(activity.date)}
                   </p>
                 </div>
@@ -427,6 +495,37 @@ export default function Dashboard() {
           </ul>
         )}
       </section>
+
+      <style>{`
+        @keyframes fade-in-up {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        
+        @keyframes fade-in {
+          from {
+            opacity: 0;
+          }
+          to {
+            opacity: 1;
+          }
+        }
+        
+        .animate-fade-in-up {
+          animation: fade-in-up 0.6s ease-out forwards;
+          opacity: 0;
+        }
+
+        .animate-fade-in {
+          animation: fade-in 0.4s ease-out forwards;
+        }
+      `}</style>
     </div>
   );
 }
