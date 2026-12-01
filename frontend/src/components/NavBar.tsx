@@ -51,7 +51,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md">
+    <header className="sticky top-0 z-30 w-full border-b border-slate-200/80 bg-white/80 shadow-sm backdrop-blur-xl">
       <div className="flex min-h-16 items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-5 lg:px-7">
         {/* Left section */}
         <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-4">
@@ -61,10 +61,10 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             aria-label="Open navigation menu"
             aria-controls="app-sidebar"
             aria-expanded={undefined}
-            className="flex h-10 w-10 shrink-0 items-center justify-center
-              rounded-xl border border-slate-200 bg-white text-slate-700
-              shadow-sm transition hover:border-blue-200 hover:bg-blue-50
-              hover:text-blue-700 focus:outline-none
+            className="flex h-11 w-11 shrink-0 items-center justify-center
+              rounded-xl border border-slate-200 bg-gradient-to-br from-white to-slate-50 text-slate-700
+              shadow-sm transition-all duration-200 hover:border-blue-300 hover:from-blue-50 hover:to-blue-100
+              hover:text-blue-700 hover:shadow-md hover:scale-105 focus:outline-none
               focus-visible:ring-2 focus-visible:ring-blue-500
               lg:hidden"
           >
@@ -72,11 +72,11 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
           </button>
 
           <div className="min-w-0">
-            <h2 className="truncate text-base font-bold tracking-tight text-slate-800 sm:text-lg">
+            <h2 className="truncate text-base font-bold tracking-tight bg-gradient-to-r from-slate-800 to-blue-600 bg-clip-text text-transparent sm:text-lg">
               Admin Panel
             </h2>
             <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">
-              Manage your C-HTM workspace
+              Manage your C-HTM workspace with ease
             </p>
           </div>
         </div>
@@ -84,17 +84,18 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
         {/* Right section */}
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {/* Full profile on larger screens */}
-          <div className="hidden min-w-0 items-center gap-2.5 sm:flex">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-xs font-bold text-white shadow-sm sm:h-10 sm:w-10">
+          <div className="hidden min-w-0 items-center gap-3 sm:flex">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-xs font-bold text-white shadow-lg shadow-blue-500/30 ring-2 ring-blue-100 sm:h-11 sm:w-11">
               {initials}
+              <div className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-green-500 ring-2 ring-white"></div>
             </div>
 
             <div className="min-w-0">
               <p className="max-w-32 truncate text-sm font-semibold text-slate-800 md:max-w-48">
                 {displayName}
               </p>
-              <p className="mt-0.5 flex items-center gap-1 text-xs capitalize text-slate-500">
-                <ShieldCheck size={12} className="shrink-0 text-blue-600" />
+              <p className="mt-0.5 flex items-center gap-1.5 text-xs capitalize text-slate-500">
+                <ShieldCheck size={13} className="shrink-0 text-blue-600" />
                 <span className="truncate">{roleName}</span>
               </p>
             </div>
@@ -102,16 +103,17 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
           {/* Compact profile on very small screens */}
           <div
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full
-              bg-gradient-to-br from-blue-600 to-indigo-700
-              text-xs font-bold text-white shadow-sm sm:hidden"
+            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full
+              bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700
+              text-xs font-bold text-white shadow-lg shadow-blue-500/30 ring-2 ring-blue-100 sm:hidden"
             aria-label={`Signed in as ${displayName}`}
             title={displayName}
           >
             {initials}
+            <div className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-green-500 ring-2 ring-white"></div>
           </div>
 
-          <div className="hidden h-9 w-px bg-slate-200 sm:block" />
+          <div className="hidden h-10 w-px bg-gradient-to-b from-transparent via-slate-300 to-transparent sm:block" />
 
           {/* Logout */}
           <button
@@ -120,11 +122,11 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             aria-label="Log out"
             title="Log out"
             className="inline-flex h-10 shrink-0 items-center justify-center gap-2
-              rounded-xl border border-red-100 bg-red-50 px-2.5
-              text-sm font-semibold text-red-600 transition
-              hover:border-red-200 hover:bg-red-100 hover:text-red-700
+              rounded-xl border border-red-100 bg-gradient-to-r from-red-50 to-pink-50 px-2.5
+              text-sm font-semibold text-red-600 shadow-sm transition-all duration-200
+              hover:border-red-200 hover:from-red-100 hover:to-pink-100 hover:text-red-700 hover:shadow-md hover:scale-105
               focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400
-              active:scale-[0.98] sm:px-3.5"
+              active:scale-[0.98] sm:px-4"
           >
             <LogOut size={17} />
             <span className="hidden sm:inline">Logout</span>
@@ -132,15 +134,15 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
         </div>
       </div>
 
-      {/* User information strip on mobile */}
-      <div className="flex min-w-0 items-center gap-2 border-t border-slate-100 bg-slate-50/80 px-3 py-1.5 sm:hidden">
-        <UserRound size={13} className="shrink-0 text-slate-500" />
+      {/* User information strip on mobile - Enhanced */}
+      <div className="flex min-w-0 items-center gap-2 border-t border-slate-100 bg-gradient-to-r from-slate-50 to-blue-50/50 px-3 py-2 sm:hidden">
+        <UserRound size={14} className="shrink-0 text-slate-500" />
 
         <span className="min-w-0 flex-1 truncate text-xs font-medium text-slate-700">
           {displayName}
         </span>
 
-        <span className="max-w-24 shrink-0 truncate rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold capitalize text-blue-700">
+        <span className="max-w-24 shrink-0 truncate rounded-full bg-gradient-to-r from-blue-100 to-indigo-100 px-2.5 py-1 text-[10px] font-semibold capitalize text-blue-700 ring-1 ring-blue-200/50">
           {roleName}
         </span>
       </div>
