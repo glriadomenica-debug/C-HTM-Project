@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { Menu, LogOut, UserRound, ShieldCheck } from "lucide-react";
+import { Menu, UserRound, ShieldCheck } from "lucide-react";
+import { AiOutlineLogout } from "react-icons/ai";
 
 interface NavbarProps {
   onMenuClick: () => void;
@@ -128,8 +129,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400
               active:scale-[0.98] sm:px-4"
           >
-            <LogOut size={17} />
-            <span className="hidden sm:inline">Logout</span>
+            <span className="hidden sm:inline"><AiOutlineLogout/></span>
           </button>
         </div>
       </div>
