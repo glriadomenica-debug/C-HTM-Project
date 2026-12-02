@@ -73,7 +73,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
           <div className="min-w-0">
             <h2 className="truncate text-base font-bold tracking-tight bg-gradient-to-r from-slate-800 to-blue-600 bg-clip-text text-transparent sm:text-lg">
-              Admin Panel
+              Super Admin Panel
             </h2>
             <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">
               Manage your C-HTM workspace with ease
