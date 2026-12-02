@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+// import { FileText, Download, Printer, Calendar, TrendingUp, DollarSign, Sparkles } from "lucide-react";
 import api from "../../../services/api";
 
 interface Deposit {
@@ -301,7 +302,7 @@ export default function DepositReport() {
   const hasActiveFilters = search.trim() !== "" || transactionFilter !== "all";
 
   return (
-    <div className="deposit-report-print min-h-full space-y-5 bg-slate-50/80 p-3 sm:space-y-6 sm:p-5 lg:p-6">
+    <div className="deposit-report-print min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:space-y-6 sm:p-5 lg:p-6">
       {/* Page heading */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
         <div className="flex items-start gap-3">

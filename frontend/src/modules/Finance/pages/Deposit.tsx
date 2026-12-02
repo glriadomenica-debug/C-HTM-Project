@@ -6,6 +6,18 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+
+import {
+  Wallet,
+  Plus,
+  Search,
+  RefreshCw,
+  Edit2,
+  Trash2,
+  AlertCircle,
+  Sparkles,
+  DollarSign,
+} from "lucide-react";
 import api from "../../../services/api";
 
 type DepositType = "Initial" | "Regular" | "Additional" | "Withdrawal";
@@ -688,26 +700,50 @@ export default function Deposit() {
   };
 
   return (
-    <div className="min-h-full space-y-5 bg-slate-50/80 p-3 sm:space-y-6 sm:p-5 lg:p-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">
-            C-HTM / Jestaun Finanseiru
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Dadus depositu
-          </h1>
+    <div className="min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:space-y-6 sm:p-5 lg:p-6">
+            {/* Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
+        {/* Animated background blobs */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-16 -top-16 h-64 w-64 animate-blob rounded-full bg-blue-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-2000 absolute -left-20 top-20 h-64 w-64 animate-blob rounded-full bg-indigo-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-4000 absolute -bottom-16 left-1/2 h-64 w-64 animate-blob rounded-full bg-purple-400/30 mix-blend-overlay blur-3xl" />
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateForm}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.98] cursor-pointer"
-        >
-          <Icon name="plus" />
-          Aumenta depositu
-        </button>
-      </header>
+        <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xl ring-1 ring-white/30">
+              <Wallet className="h-8 w-8 text-white" strokeWidth={2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-3xl font-bold text-white sm:text-4xl">
+                  Depositu
+                </h1>
+                <Sparkles className="h-6 w-6 animate-pulse text-yellow-300" />
+              </div>
+              <p className="mt-2 text-base text-blue-100">
+                Jestaun kompletu depositu membru kooperativa C-HTM
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
+                <span className="flex items-center gap-1.5">
+                  <DollarSign className="h-4 w-4" />
+                  {deposits.length} Transasaun
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={openCreateForm}
+            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
+          >
+            <Plus className="h-5 w-5 transition group-hover:rotate-12" strokeWidth={2} />
+            Aumenta Depositu Foun
+          </button>
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
@@ -772,7 +808,7 @@ export default function Deposit() {
             <div className="flex flex-col gap-3 sm:flex-row">
               <div className="relative w-full sm:w-64">
                 <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
-                  <Icon name="search" />
+                  <Search className="h-5 w-5" strokeWidth={2} />
                 </span>
 
                 <input
@@ -950,7 +986,7 @@ export default function Deposit() {
                         aria-label={`Edit transaction ${deposit.id}`}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 cursor-pointer"
                       >
-                        <Icon name="edit" />
+                        <Edit2 className="h-4 w-4" strokeWidth={2} />
                         Hadia
                       </button>
 
@@ -960,7 +996,7 @@ export default function Deposit() {
                         aria-label={`Delete transaction ${deposit.id}`}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 cursor-pointer"
                       >
-                        <Icon name="trash" />
+                        <Trash2 className="h-4 w-4" strokeWidth={2} />
                         Hamoos
                       </button>
                     </div>
@@ -1088,7 +1124,7 @@ export default function Deposit() {
                               aria-label={`Edit transaction ${deposit.id}`}
                               className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-blue-100 bg-white text-blue-700 transition hover:border-blue-300 hover:bg-blue-600 hover:text-white focus:outline-none focus:ring-4 focus:ring-blue-100 cursor-pointer"
                             >
-                              <Icon name="edit" />
+                              <Edit2 className="h-4 w-4" strokeWidth={2} />
                             </button>
 
                             <button
@@ -1098,7 +1134,7 @@ export default function Deposit() {
                               aria-label={`Delete transaction ${deposit.id}`}
                               className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-100 bg-white text-red-600 transition hover:border-red-300 hover:bg-red-600 hover:text-white focus:outline-none focus:ring-4 focus:ring-red-100 cursor-pointer"
                             >
-                              <Icon name="trash" />
+                              <Trash2 className="h-4 w-4" strokeWidth={2} />
                             </button>
                           </div>
                         </td>
@@ -1152,7 +1188,7 @@ export default function Deposit() {
             disabled={loading || loadingMembers}
             className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto cursor-pointer"
           >
-            <Icon name="refresh" />
+            <RefreshCw className="h-4 w-4" strokeWidth={2} />
             Refresh lista
           </button>
         </footer>
@@ -1296,7 +1332,7 @@ export default function Deposit() {
                   <div className="sm:col-span-2">
                     <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
                       <div className="mt-0.5 shrink-0 text-amber-700">
-                        <Icon name="warning" />
+                        <AlertCircle className="h-6 w-6" strokeWidth={2} />
                       </div>
                       <div>
                         <p className="text-sm font-semibold text-amber-900">
