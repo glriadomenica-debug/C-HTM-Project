@@ -450,7 +450,7 @@ export default function DepositReport() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 cursor-pointer">
           <SummaryCard
             title="Total Depositu"
             amount={formatMoney(summary.deposits)}
@@ -505,8 +505,8 @@ export default function DepositReport() {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search membru, numeru, deskrisaun..."
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                placeholder="Buka membru, numeru, deskrisaun..."
+                className="w-full rounded-xl border border-slate-300 cursor-pointer bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
               />
             </div>
 
