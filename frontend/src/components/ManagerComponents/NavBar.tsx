@@ -76,7 +76,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               Manager Panel
             </h2>
             <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">
-              Comprehensive workspace management
+              Jestaun Espasu Servisu Ne'ebe Komprensivu
             </p>
           </div>
         </div>
