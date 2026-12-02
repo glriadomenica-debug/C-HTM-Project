@@ -10,7 +10,6 @@ import {
   UserCog,
   Plus,
   Search,
-  RefreshCw,
   Sparkles,
   Shield,
   Mail,
