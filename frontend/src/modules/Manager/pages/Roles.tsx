@@ -5,6 +5,15 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import {
+  Shield,
+  Plus,
+  Search,
+  RefreshCw,
+  Sparkles,
+  Lock,
+  Users,
+} from "lucide-react";
 import api from "../../../services/api";
 
 interface Role {
@@ -91,99 +100,7 @@ function getFriendlyError(error: any, action: ActionType): string {
     delete: "Labele hamoos dadus ida-ne'e. Favór koko fali.",
   }[action];
 }
-function Icon({
-  name,
-  className = "h-5 w-5",
-}: {
-  name: string;
-  className?: string;
-}) {
-  const common = {
-    className,
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    viewBox: "0 0 24 24",
-    "aria-hidden": true as const,
-  };
-  switch (name) {
-    case "plus":
-      return (
-        <svg {...common}>
-          <path strokeLinecap="round" d="M12 5v14M5 12h14" />
-        </svg>
-      );
-    case "search":
-      return (
-        <svg {...common}>
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path strokeLinecap="round" strokeLinejoin="round" d="m16 16 4 4" />
-        </svg>
-      );
-    case "edit":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"
-          />
-        </svg>
-      );
-    case "trash":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6"
-          />
-        </svg>
-      );
-    case "refresh":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"
-          />
-        </svg>
-      );
-    case "shield":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"
-          />
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="m9 12 2 2 4-4"
-          />
-        </svg>
-      );
-    case "close":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="m18 6-12 12M6 6l12 12"
-          />
-        </svg>
-      );
-    default:
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 8v4m0 4h.01" />
-        </svg>
-      );
-  }
-}
+
 
 function NoticeToast({
   notice,
@@ -217,7 +134,9 @@ function NoticeToast({
         onClick={onClose}
         className="rounded-lg p-1 opacity-70 hover:bg-white/70"
       >
-        <Icon name="close" className="h-4 w-4" />
+        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="m18 6-12 12M6 6l12 12" />
+        </svg>
       </button>
     </div>
   );
@@ -358,45 +277,71 @@ export default function Roles() {
   const canInteract = !saving && deletingId === null;
 
   return (
-    <div className="min-w-0 space-y-5 sm:space-y-6">
+    <div className="min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:space-y-6 sm:p-5 lg:p-6">
       {notice && (
         <NoticeToast notice={notice} onClose={() => setNotice(null)} />
       )}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">
-            C-HTM / Administration
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Dadus Role
-          </h1>
+
+      {/* Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
+        {/* Animated background blobs */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-16 -top-16 h-64 w-64 animate-blob rounded-full bg-blue-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-2000 absolute -left-20 top-20 h-64 w-64 animate-blob rounded-full bg-indigo-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-4000 absolute -bottom-16 left-1/2 h-64 w-64 animate-blob rounded-full bg-purple-400/30 mix-blend-overlay blur-3xl" />
         </div>
-        <button
-          type="button"
-          disabled={loading || loadFailed || !canInteract}
-          onClick={() => {
-            if (showForm) resetForm();
-            else {
-              setRoleName("");
-              setEditingId(null);
-              setShowForm(true);
-            }
-          }}
-          className="inline-flex w-full items-center justify-center cursor-pointer gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-        >
-          <Icon name="plus" />
-          {showForm ? "Kansela" : "Aumenta role"}
-        </button>
+
+        <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xl ring-1 ring-white/30">
+              <Shield className="h-8 w-8 text-white" strokeWidth={2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-3xl font-bold text-white sm:text-4xl">
+                  Jestaun Roles
+                </h1>
+                <Sparkles className="h-6 w-6 animate-pulse text-yellow-300" />
+              </div>
+              <p className="mt-2 text-base text-blue-100">
+                Konfigurasaun roles no permisaun utilizador
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
+                <span className="flex items-center gap-1.5">
+                  <Users className="h-4 w-4" />
+                  {roles.length} Roles
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Lock className="h-4 w-4" />
+                  Seguransa
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={loading || loadFailed || !canInteract}
+            onClick={() => {
+              if (showForm) resetForm();
+              else {
+                setRoleName("");
+                setEditingId(null);
+                setShowForm(true);
+              }
+            }}
+            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            {showForm ? "Kansela" : "Aumenta role"}
+          </button>
+        </div>
       </div>
-      {/* 
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-      <SummaryCard title="Total Roles" value={roles.length} icon="shield" color="blue" />
-      <SummaryCard title="Roles Shown" value={filteredRoles.length} icon="search" color="green" />
-      <SummaryCard title="Role Names" value={new Set(roles.map((role) => role.role_name.trim().toLowerCase())).size} icon="check" color="purple" />
-    </div> */}
+
+      <div className="mx-auto max-w-7xl space-y-6">
 
       {showForm && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg sm:p-6">
           <div className="mb-5">
             <h2 className="text-lg font-bold text-slate-900">
               {editingId !== null ? "Hadia dadus role" : "Aumenta Role foun"}
@@ -454,7 +399,7 @@ export default function Roles() {
         </section>
       )}
 
-      <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg">
         <div className="flex flex-col gap-3 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
             <h2 className="text-base font-bold text-slate-900">Lista Role</h2>
@@ -463,7 +408,7 @@ export default function Roles() {
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative w-full sm:w-64">
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                <Icon name="search" className="h-4 w-4" />
+                <Search className="h-4 w-4" />
               </span>
               <input
                 type="search"
@@ -472,7 +417,7 @@ export default function Roles() {
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search role name..."
                 disabled={loading || loadFailed}
-                className={`${inputClass} mt-0 pl-9`}
+                className={`${inputClass} mt-0 pl-9 rounded-xl`}
               />
             </div>
 
@@ -480,9 +425,9 @@ export default function Roles() {
               type="button"
               onClick={() => void fetchRoles()}
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 cursor-pointer rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 cursor-pointer rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:scale-105 hover:bg-slate-50 disabled:opacity-50"
             >
-              <Icon name="refresh" className="h-4 w-4" />
+              <RefreshCw className="h-4 w-4" />
               Refresh
             </button>
           </div>
@@ -498,7 +443,10 @@ export default function Roles() {
         ) : loadFailed ? (
           <div className="flex min-h-60 flex-col items-center justify-center p-8 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600">
-              <Icon name="alert" className="h-6 w-6" />
+              <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v4m0 4h.01" />
+              </svg>
             </span>
             <h3 className="mt-3 font-bold text-slate-900">
               Labele karrega lista role nian
@@ -517,7 +465,7 @@ export default function Roles() {
         ) : filteredRoles.length === 0 ? (
           <div className="flex min-h-60 flex-col items-center justify-center p-8 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-              <Icon name="search" className="h-6 w-6" />
+              <Search className="h-6 w-6" />
             </span>
             <h3 className="mt-3 font-bold text-slate-900">
               {search.trim() ? "No matching roles" : "No roles yet"}
@@ -534,9 +482,9 @@ export default function Roles() {
                   setShowForm(true);
                   setRoleName("");
                 }}
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 hover:scale-105 transition"
               >
-                <Icon name="plus" className="h-4 w-4" />
+                <Plus className="h-4 w-4" />
                 Aumenta role
               </button>
             )}
@@ -562,7 +510,7 @@ export default function Roles() {
                     <td className="px-4 py-4 sm:px-5">
                       <div className="flex items-center gap-3">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                          <Icon name="shield" />
+                          <Shield className="h-5 w-5" />
                         </span>
                         <div>
                           <p className="font-semibold capitalize text-slate-900">
@@ -582,9 +530,11 @@ export default function Roles() {
                           aria-label={`Edit ${role.role_name}`}
                           onClick={() => handleEdit(role)}
                           disabled={!canInteract}
-                          className="inline-flex items-center cursor-pointer gap-1.5 rounded-lg border border-blue-100 px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-50 disabled:opacity-50"
+                          className="inline-flex items-center cursor-pointer gap-1.5 rounded-lg border border-blue-100 px-3 py-2 text-xs font-bold text-blue-700 transition hover:scale-105 hover:bg-blue-50 disabled:opacity-50"
                         >
-                          <Icon name="edit" className="h-5 w-5" />
+                          <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z" />
+                          </svg>
                         </button>
                         <button
                           type="button"
@@ -595,9 +545,11 @@ export default function Roles() {
                             setDeleteError("");
                           }}
                           disabled={!canInteract}
-                          className="inline-flex items-center cursor-pointer gap-1.5 rounded-lg border border-red-100 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                          className="inline-flex items-center cursor-pointer gap-1.5 rounded-lg border border-red-100 px-3 py-2 text-xs font-bold text-red-700 transition hover:scale-105 hover:bg-red-50 disabled:opacity-50"
                         >
-                          <Icon name="trash" className="h-5 w-5" />
+                          <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6" />
+                          </svg>
                         </button>
                       </div>
                     </td>
@@ -630,10 +582,16 @@ export default function Roles() {
                 className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl 
           ${deleteError ? "bg-red-100 text-red-600" : "bg-amber-100 text-amber-700"}`}
               >
-                <Icon
-                  name={deleteError ? "alert" : "trash"}
-                  className="h-7 w-7"
-                />
+                <svg className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                  {deleteError ? (
+                    <>
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 8v4m0 4h.01" />
+                    </>
+                  ) : (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6" />
+                  )}
+                </svg>
               </div>
               <div className="mt-5 text-center">
                 <h2
@@ -704,6 +662,7 @@ export default function Roles() {
           </section>
         </div>
       )}
+      </div>
     </div>
   );
 }
