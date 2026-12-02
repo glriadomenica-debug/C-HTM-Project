@@ -725,12 +725,7 @@ export default function Deposit() {
               <p className="mt-2 text-base text-blue-100">
                 Jestaun kompletu depositu membru kooperativa C-HTM
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
-                <span className="flex items-center gap-1.5">
-                  <DollarSign className="h-4 w-4" />
-                  {deposits.length} Transasaun
-                </span>
-              </div>
+             
             </div>
           </div>
 
@@ -745,7 +740,7 @@ export default function Deposit() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 cursor-pointer">
         <SummaryCard
           title="Total Transaksaun"
           value={deposits.length.toLocaleString()}
@@ -815,7 +810,7 @@ export default function Deposit() {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search transaksaun..."
+                  placeholder="Buka transaksaun..."
                   aria-label="Search deposit transactions"
                   className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 cursor-pointer"
                 />
@@ -1339,8 +1334,8 @@ export default function Deposit() {
                           Transaksaun Levantamentu
                         </p>
                         <p className="mt-1 text-sm leading-5 text-amber-800">
-                          This transaction will be treated as money withdrawn
-                          from member savings in the report calculations.
+                          Tranzasaun ne'e sei trata hanesan osan ne'ebé hasai tiha ona
+                          husi poupansa membru nian iha kálkulu relatóriu nian.
                         </p>
                       </div>
                     </div>
