@@ -1,4 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  PiggyBank,
+  Search,
+  RefreshCw,
+  Sparkles,
+  TrendingUp,
+  DollarSign,
+} from "lucide-react";
 import api from "../../../services/api";
 
 interface Member {
@@ -274,104 +282,88 @@ export default function MemberSavingsReport() {
   return (
     <div
       id="member-savings-report"
-      className="min-h-screen space-y-6 bg-gray-50/70 p-4 sm:p-6 lg:p-8"
+      className="min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:space-y-6 sm:p-5 lg:p-6"
     >
-      {/* Page heading */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-gray-500">
-            <span>Finansas</span>
-            <span>/</span>
-            <span>Relatoriu</span>
-            <span>/</span>
-            <span className="text-blue-700">Membru Savings</span>
+      {/* Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
+        {/* Animated background blobs */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-16 -top-16 h-64 w-64 animate-blob rounded-full bg-blue-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-2000 absolute -left-20 top-20 h-64 w-64 animate-blob rounded-full bg-indigo-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-4000 absolute -bottom-16 left-1/2 h-64 w-64 animate-blob rounded-full bg-purple-400/30 mix-blend-overlay blur-3xl" />
+        </div>
+
+        <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xl ring-1 ring-white/30">
+              <PiggyBank className="h-8 w-8 text-white" strokeWidth={2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-3xl font-bold text-white sm:text-4xl">
+                  Rezumu Poupança Membru
+                </h1>
+                <Sparkles className="h-6 w-6 animate-pulse text-yellow-300" />
+              </div>
+              <p className="mt-2 text-base text-blue-100">
+                Vizualizasaun kompletu kona-ba poupança membru sira C-HTM
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
+                <span className="flex items-center gap-1.5">
+                  <TrendingUp className="h-4 w-4" />
+                  {members.length} Membru
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <DollarSign className="h-4 w-4" />
+                  Total: {formatMoney(totalSavings)}
+                </span>
+              </div>
+            </div>
           </div>
 
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-            Membru Saving
-          </h1>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => void fetchData()}
+              disabled={loading}
+              className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl ring-1 ring-white/30 transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <RefreshCw className={`h-4 w-4 transition group-hover:rotate-180 ${loading ? "animate-spin" : ""}`} strokeWidth={2} />
+              Refresh
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              disabled={loading || Boolean(error)}
+              className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 14h12v7H6z"
+                />
+              </svg>
+              Print Relatoriu
+            </button>
+          </div>
         </div>
+      </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row print:hidden">
-          <button
-            type="button"
-            onClick={() => window.history.back()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:border-gray-300 hover:bg-gray-50 cursor-pointer"
-          >
-            <svg
-              className="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="m15 18-6-6 6-6M9 12h12"
-              />
-            </svg>
-            Back
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void fetchData()}
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:border-blue-200 hover:bg-blue-50 disabled:cursor-not-allowed cursor-pointer disabled:opacity-50"
-          >
-            <svg
-              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M20 7v5h-5M4 17v-5h5"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"
-              />
-            </svg>
-            Refresh
-          </button>
-
-          <button
-            type="button"
-            onClick={() => window.print()}
-            disabled={loading || Boolean(error)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-          >
-            <svg
-              className="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 14h12v7H6z"
-              />
-            </svg>
-            Print Relatoriu
-          </button>
-        </div>
-      </header>
+      <div className="mx-auto max-w-7xl space-y-6">
 
       {/* Error state */}
       {error && (
@@ -559,21 +551,7 @@ export default function MemberSavingsReport() {
 
             <div className="flex flex-col gap-3 sm:flex-row print:hidden">
               <div className="relative sm:min-w-72">
-                <svg
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  aria-hidden="true"
-                >
-                  <circle cx="10.5" cy="10.5" r="6.5" />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="m16 16 4 4"
-                  />
-                </svg>
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
 
                 <input
                   type="search"
@@ -627,21 +605,7 @@ export default function MemberSavingsReport() {
         ) : filteredMembers.length === 0 ? (
           <div className="flex flex-col items-center px-6 py-14 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 text-gray-400">
-              <svg
-                className="h-7 w-7"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-              >
-                <circle cx="10.5" cy="10.5" r="6.5" />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="m16 16 4 4"
-                />
-              </svg>
+              <Search className="h-7 w-7" />
             </div>
 
             <h3 className="mt-4 font-bold text-gray-900">
@@ -795,6 +759,8 @@ export default function MemberSavingsReport() {
           </div>
         )}
       </section>
+
+      </div>
 
       {/* Print styles */}
       <style>{`
