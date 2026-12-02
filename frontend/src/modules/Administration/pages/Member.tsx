@@ -717,7 +717,7 @@ export default function Member() {
                   onClick={() => setExportOpen((open) => !open)}
                   disabled={loading || filteredMembers.length === 0}
                   aria-expanded={exportOpen}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm cursor-pointer font-semibold text-white shadow-lg transition hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm cursor-pointer font-semibold text-white shadow-lg transition hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                 >
                   <Download className="h-5 w-5" strokeWidth={2} />
                   Export
@@ -1045,7 +1045,7 @@ export default function Member() {
                             onClick={() => openEditForm(member)}
                             title="Hadia dadus"
                             aria-label={`Edit ${member.full_name}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-blue-100 bg-white text-blue-700 shadow-sm transition hover:scale-110 hover:border-blue-300 hover:bg-blue-600 hover:text-white hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-100 active:scale-100"
+                            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-blue-100 bg-white text-blue-700 shadow-sm transition hover:scale-110 hover:border-blue-300 hover:bg-blue-600 hover:text-white hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-100 active:scale-100"
                           >
                             <Edit2 className="h-4 w-4" strokeWidth={2} />
                           </button>
@@ -1054,7 +1054,7 @@ export default function Member() {
                             onClick={() => confirmDelete(member)}
                             title="Hamoos membru"
                             aria-label={`Delete ${member.full_name}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-red-100 bg-white text-red-600 shadow-sm transition hover:scale-110 hover:border-red-300 hover:bg-red-600 hover:text-white hover:shadow-md focus:outline-none focus:ring-4 focus:ring-red-100 active:scale-100"
+                            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-red-100 bg-white text-red-600 shadow-sm transition hover:scale-110 hover:border-red-300 hover:bg-red-600 hover:text-white hover:shadow-md focus:outline-none focus:ring-4 focus:ring-red-100 active:scale-100"
                           >
                             <Trash2 className="h-4 w-4" strokeWidth={2} />
                           </button>
@@ -1323,7 +1323,7 @@ export default function Member() {
                   type="button"
                   onClick={closeForm}
                   disabled={saving}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:scale-105 hover:bg-slate-100 hover:shadow-md disabled:opacity-50"
+                  className="rounded-xl border border-slate-300 cursor-pointer bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:scale-105 hover:bg-slate-100 hover:shadow-md disabled:opacity-50"
                 >
                   Kansela
                 </button>
@@ -1331,7 +1331,7 @@ export default function Member() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 cursor-pointer rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                    {saving && <Spinner />}
                   {saving }
