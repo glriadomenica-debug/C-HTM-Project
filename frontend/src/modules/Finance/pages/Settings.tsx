@@ -1,4 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Settings as SettingsIcon,
+  Sparkles,
+  Bell,
+  Globe,
+} from "lucide-react";
 import api from "../../../services/api";
 
 type Tab = "profile" | "password";
@@ -160,7 +166,7 @@ function Field({
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${name}-error` : undefined}
-          className={`w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:ring-4 ${
+          className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:ring-4 ${
             suffix ? "pr-24" : ""
           } ${
             error
@@ -675,7 +681,7 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-slate-50 px-4 py-6 sm:px-6 lg:px-8 xl:px-10">
+    <div className="min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:space-y-6 sm:p-5 lg:p-6">
       {modal && (
         <AppModal
           modal={modal}
@@ -684,20 +690,46 @@ export default function Settings() {
         />
       )}
 
+      {/* Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
+        {/* Animated background blobs */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-16 -top-16 h-64 w-64 animate-blob rounded-full bg-blue-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-2000 absolute -left-20 top-20 h-64 w-64 animate-blob rounded-full bg-indigo-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-4000 absolute -bottom-16 left-1/2 h-64 w-64 animate-blob rounded-full bg-purple-400/30 mix-blend-overlay blur-3xl" />
+        </div>
+
+        <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xl ring-1 ring-white/30">
+              <SettingsIcon className="h-8 w-8 text-white" strokeWidth={2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-3xl font-bold text-white sm:text-4xl">
+                  Konfigurasaun Sistema
+                </h1>
+                <Sparkles className="h-6 w-6 animate-pulse text-yellow-300" />
+              </div>
+              <p className="mt-2 text-base text-blue-100">
+                Konfigurasaun jerál no preferénsia sistema
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
+                <span className="flex items-center gap-1.5">
+                  <Bell className="h-4 w-4" />
+                  Notifikasaun
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Globe className="h-4 w-4" />
+                  Preferénsia
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="w-full">
-        <header className="mb-7">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">
-            Jestaun Konta
-          </p>
-
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Settings
-          </h1>
-
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-            Jere ita-boot nia informasaun pesoál no seguransa konta C-HTM nian
-          </p>
-        </header>
 
         <div className="grid w-full grid-cols-1 items-start gap-5 xl:grid-cols-[280px_minmax(0,1fr)]">
           <aside className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
