@@ -8,6 +8,7 @@ import Deposit from "./pages/Deposit";
 import DepositReport from "./pages/DepositReport";
 import MemberSaving from "./pages/MemberSavingSummary";
 import Loans from "./pages/Loans";
+import LoanReport from "./pages/LoanReport";
 import LoanPayments from "./pages/LoanPayments";
 import LoanPayReport from "./pages/LoanPayReport";
 import Settings from "./pages/Settings";
@@ -49,6 +50,10 @@ const ManagerRoutes: RouteObject[] = [
           {
             path: "loans",
             element: <Loans/>,
+          },
+          {
+            path: "loanreport",
+            element: <LoanReport/>,
           },
           {
             path: "loanpayments",
