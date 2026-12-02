@@ -326,7 +326,7 @@ export default function MemberSavingsReport() {
               type="button"
               onClick={() => void fetchData()}
               disabled={loading}
-              className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl ring-1 ring-white/30 transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-50"
+              className="group inline-flex items-center cursor-pointer justify-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl ring-1 ring-white/30 transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RefreshCw className={`h-4 w-4 transition group-hover:rotate-180 ${loading ? "animate-spin" : ""}`} strokeWidth={2} />
               Refresh
@@ -557,9 +557,9 @@ export default function MemberSavingsReport() {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search numeru membru ka naran.."
+                  placeholder="Buka numeru membru ka naran.."
                   aria-label="Search members"
-                  className={`${inputClass} pl-10`}
+                  className={`${inputClass} pl-10 cursor-pointer`}
                 />
               </div>
 
@@ -569,7 +569,7 @@ export default function MemberSavingsReport() {
                   setStatusFilter(event.target.value as MembershipFilter)
                 }
                 aria-label="Filter by membership status"
-                className={`${inputClass} sm:w-40`}
+                className={`${inputClass} sm:w-40 cursor-pointer`}
               >
                 <option value="All">Hili Status</option>
                 <option value="Active">Aktiva</option>
@@ -580,7 +580,7 @@ export default function MemberSavingsReport() {
                 type="button"
                 onClick={clearFilters}
                 disabled={!search && statusFilter === "All"}
-                className="rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-xl border border-gray-200 cursor-pointer px-4 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Fila ba inisiu
               </button>
