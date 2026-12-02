@@ -76,7 +76,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               Finance Panel
             </h2>
             <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">
-              Manage financial operations with ease
+              Jere Operasaun Finanseira sira ho fasil
             </p>
           </div>
         </div>
