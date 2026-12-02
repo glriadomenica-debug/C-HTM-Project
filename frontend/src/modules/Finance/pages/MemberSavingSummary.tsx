@@ -201,7 +201,7 @@ export default function MemberSavingsReport() {
     } catch (err: any) {
       setError(
         err?.response?.data?.message ||
-          "Labele atu karrega membru savings. Favor cek ita-nia koneksaun internet no koko fila-fali.",
+          "Labele atu karrega dadus membru savings. Favor check ita-nia koneksaun internet no koko fila fali.",
       );
     } finally {
       setLoading(false);
@@ -311,7 +311,7 @@ export default function MemberSavingsReport() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <TrendingUp className="h-4 w-4" />
-                  {members.length} Membru
+                  Membru {members.length}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <DollarSign className="h-4 w-4" />
@@ -326,7 +326,7 @@ export default function MemberSavingsReport() {
               type="button"
               onClick={() => void fetchData()}
               disabled={loading}
-              className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl ring-1 ring-white/30 transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-50"
+              className="group inline-flex items-center cursor-pointer justify-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl ring-1 ring-white/30 transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RefreshCw className={`h-4 w-4 transition group-hover:rotate-180 ${loading ? "animate-spin" : ""}`} strokeWidth={2} />
               Refresh
@@ -420,7 +420,7 @@ export default function MemberSavingsReport() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 cursor-pointer">
           <SummaryCard
             title="Total saving husi membru sira"
             value={formatMoney(totalSavings)}
@@ -557,9 +557,9 @@ export default function MemberSavingsReport() {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search numeru membru ka naran.."
+                  placeholder="Buka numeru membru ka naran.."
                   aria-label="Search members"
-                  className={`${inputClass} pl-10`}
+                  className={`${inputClass} pl-10 cursor-pointer`}
                 />
               </div>
 
@@ -569,7 +569,7 @@ export default function MemberSavingsReport() {
                   setStatusFilter(event.target.value as MembershipFilter)
                 }
                 aria-label="Filter by membership status"
-                className={`${inputClass} sm:w-40`}
+                className={`${inputClass} sm:w-40 cursor-pointer`}
               >
                 <option value="All">Hili Status</option>
                 <option value="Active">Aktiva</option>
@@ -580,7 +580,7 @@ export default function MemberSavingsReport() {
                 type="button"
                 onClick={clearFilters}
                 disabled={!search && statusFilter === "All"}
-                className="rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-xl border border-gray-200 cursor-pointer px-4 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Fila ba inisiu
               </button>
