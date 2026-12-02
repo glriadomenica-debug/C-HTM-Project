@@ -76,7 +76,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               Administration Panel
             </h2>
             <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">
-              Manage your C-HTM workspace with ease
+              Jere Servisu Administrasaun sira ho fasil
             </p>
           </div>
         </div>

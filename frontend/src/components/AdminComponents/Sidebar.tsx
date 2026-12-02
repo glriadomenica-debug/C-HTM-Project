@@ -116,7 +116,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                 C-HTM
               </h1>
               <p className="mt-1 text-[11px] font-medium text-blue-200/80">
-                Management System
+                Sistema Jestaun
               </p>
             </div>
           </div>
