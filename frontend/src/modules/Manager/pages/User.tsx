@@ -6,6 +6,14 @@ import {
   type FormEvent,
   type ChangeEvent,
 } from "react";
+import {
+  UserCog,
+  Plus,
+  Search,
+  Sparkles,
+  Shield,
+  Mail,
+} from "lucide-react";
 import api from "../../../services/api";
 
 interface Role {
@@ -121,102 +129,7 @@ function getFriendlyError(error: any, action: ActionType): string {
     delete: "Labele hamoos utilizadór ida-ne'e. Favór koko fali.",
   }[action];
 }
-function Icon({ name }: { name: string }) {
-  const common = {
-    className: "h-5 w-5",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    viewBox: "0 0 24 24",
-    "aria-hidden": true as const,
-  };
-  switch (name) {
-    case "plus":
-      return (
-        <svg {...common}>
-          <path strokeLinecap="round" d="M12 5v14M5 12h14" />
-        </svg>
-      );
-    case "search":
-      return (
-        <svg {...common}>
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path strokeLinecap="round" strokeLinejoin="round" d="m16 16 4 4" />
-        </svg>
-      );
-    case "edit":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"
-          />
-        </svg>
-      );
-    case "trash":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6"
-          />
-        </svg>
-      );
-    case "refresh":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"
-          />
-        </svg>
-      );
-    case "users":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm10 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
-          />
-        </svg>
-      );
-    case "check":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="m5 12 4 4L19 6"
-          />
-        </svg>
-      );
-    default:
-      return (
-        <svg {...common}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 8v4m0 4h.01" />
-        </svg>
-      );
-  }
-}
-// function SummaryCard({ title, value, icon, color }: { title: string; value: number; icon: string; color: "blue" | "green" | "purple" }) {
-//   const colors = {
-//     blue: "bg-blue-50 text-blue-700 ring-blue-100",
-//     green: "bg-emerald-50 text-emerald-700 ring-emerald-100",
-//     purple: "bg-purple-50 text-purple-700 ring-purple-100",
-//   };
-//   return <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-//     <div className="flex items-center justify-between gap-3">
-//       <p className="text-sm font-medium text-slate-500">{title}</p>
-//       <span className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ring-inset ${colors[color]}`}><Icon name={icon} /></span>
-//     </div>
-//     <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">{value}</p>
-//   </div>;
-// }
+
 function RoleBadge({ role }: { role: string }) {
   return (
     <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold capitalize text-blue-700 ring-1 ring-inset ring-blue-100">
@@ -505,45 +418,77 @@ export default function Users() {
     "-";
 
   return (
-    <div className="min-h-full space-y-5 bg-slate-50/80 p-3 sm:space-y-6 sm:p-5 lg:p-6">
+    <div className="min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:space-y-6 sm:p-5 lg:p-6">
       {notice && (
         <NoticeToast notice={notice} onClose={() => setNotice(null)} />
       )}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">
-            C-HTM / Jestaun Utilizador
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Dadus Utilizador
-          </h1>
+
+      {/* Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
+        {/* Animated background blobs */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-16 -top-16 h-64 w-64 animate-blob rounded-full bg-blue-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-2000 absolute -left-20 top-20 h-64 w-64 animate-blob rounded-full bg-indigo-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-4000 absolute -bottom-16 left-1/2 h-64 w-64 animate-blob rounded-full bg-purple-400/30 mix-blend-overlay blur-3xl" />
         </div>
 
-        <button
-          type="button"
-          disabled={
-            loading ||
-            usersLoadFailed ||
-            rolesLoadFailed ||
-            saving ||
-            deletingId !== null
-          }
-          onClick={() =>
-            showForm
-              ? resetForm()
-              : (setForm(emptyForm),
-                setEditingId(null),
-                setFieldErrors({}),
-                setShowForm(true))
-          }
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed cursor-pointer disabled:opacity-50"
-        >
-          <Icon name="plus" /> {showForm ? "Kansela" : "Aumenta Utilizador"}
-        </button>
-      </header>
+        <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xl ring-1 ring-white/30">
+              <UserCog className="h-8 w-8 text-white" strokeWidth={2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-3xl font-bold text-white sm:text-4xl">
+                  Jestaun Utilizador
+                </h1>
+                <Sparkles className="h-6 w-6 animate-pulse text-yellow-300" />
+              </div>
+              <p className="mt-2 text-base text-blue-100">
+                Jestaun kompletu utilizador sistema C-HTM
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
+                <span className="flex items-center gap-1.5">
+                  <Shield className="h-4 w-4" />
+                  {users.length} Utilizador
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Mail className="h-4 w-4" />
+                  Ativos
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={
+              loading ||
+              usersLoadFailed ||
+              rolesLoadFailed ||
+              saving ||
+              deletingId !== null
+            }
+            onClick={() =>
+              showForm
+                ? resetForm()
+                : (setForm(emptyForm),
+                  setEditingId(null),
+                  setFieldErrors({}),
+                  setShowForm(true))
+            }
+            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            {showForm ? "Kansela" : "Aumenta Utilizador"}
+          </button>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-7xl space-y-6">
 
       {showForm && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg sm:p-6">
           <div className="mb-5">
             <h2 className="text-lg font-bold text-slate-900">
               {editingId !== null
@@ -767,7 +712,7 @@ export default function Users() {
         </section>
       )}
 
-      <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg">
         <div className="border-b border-slate-200 bg-white p-4 sm:p-5 print:hidden">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div>
@@ -779,7 +724,7 @@ export default function Users() {
             </div>
             <div className="relative w-full sm:w-72">
               <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
-                <Icon name="search" />
+                <Search className="h-5 w-5" />
               </span>
               <input
                 type="search"
@@ -807,7 +752,10 @@ export default function Users() {
         ) : usersLoadFailed ? (
           <div className="flex min-h-56 flex-col items-center justify-center px-4 py-10 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
-              <Icon name="warning" />
+              <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 8v4m0 4h.01" />
+              </svg>
             </div>
             <h3 className="mt-3 text-sm font-semibold text-slate-900">
               Labela karrega lista utilizador sira
@@ -819,7 +767,7 @@ export default function Users() {
             <button
               type="button"
               onClick={() => void fetchData()}
-              className="mt-5 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+              className="mt-5 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:scale-105 hover:bg-blue-700 transition"
             >
               Try Again
             </button>
@@ -827,7 +775,7 @@ export default function Users() {
         ) : filteredUsers.length === 0 ? (
           <div className="px-4 py-16 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
-              <Icon name="users" />
+              <UserCog className="h-7 w-7" />
             </div>
             <h3 className="mt-4 font-semibold text-slate-900">
               {search.trim()
@@ -843,7 +791,7 @@ export default function Users() {
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="mt-4 rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+                className="mt-4 rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 hover:scale-105 transition"
               >
                 Fila ba inisiu
               </button>
@@ -892,18 +840,24 @@ export default function Users() {
                         onClick={() => handleEdit(user)}
                         disabled={saving || deletingId !== null}
                         aria-label={`Edit ${user.name}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 hover:scale-105 hover:bg-blue-50 disabled:opacity-50 transition"
                       >
-                        <Icon name="edit" /> Edit
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z" />
+                        </svg>
+                        Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => openDeleteModal(user)}
                         disabled={saving || deletingId !== null}
                         aria-label={`Delete ${user.name}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 hover:scale-105 hover:bg-red-50 disabled:opacity-50 transition"
                       >
-                        <Icon name="trash" /> Delete
+                        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6" />
+                        </svg>
+                        Delete
                       </button>
                     </div>
                   </div>
@@ -976,9 +930,11 @@ export default function Users() {
                             disabled={saving || deletingId !== null}
                             title="Hadia Utilizador"
                             aria-label={`Edit ${user.name}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-blue-100 bg-white text-blue-700 transition hover:border-blue-300 hover:bg-blue-600 cursor-pointer hover:text-white disabled:opacity-50 curso-pointer"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-blue-100 bg-white text-blue-700 transition hover:scale-105 hover:border-blue-300 hover:bg-blue-600 cursor-pointer hover:text-white disabled:opacity-50"
                           >
-                            <Icon name="edit" />
+                            <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z" />
+                            </svg>
                           </button>
                           <button
                             type="button"
@@ -986,9 +942,11 @@ export default function Users() {
                             disabled={saving || deletingId !== null}
                             title="Hamoos Utilizador"
                             aria-label={`Delete ${user.name}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-100 bg-white text-red-600 transition hover:border-red-300 hover:bg-red-600 hover:text-white disabled:opacity-50 cursor-pointer"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-100 bg-white text-red-600 transition hover:scale-105 hover:border-red-300 hover:bg-red-600 hover:text-white disabled:opacity-50 cursor-pointer"
                           >
-                            <Icon name="trash" />
+                            <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6" />
+                            </svg>
                           </button>
                         </div>
                       </td>
@@ -1011,9 +969,12 @@ export default function Users() {
             type="button"
             onClick={() => void fetchData()}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+            className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:scale-105 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
           >
-            <Icon name="refresh" /> Refresh listaa
+            <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3" />
+            </svg>
+            Refresh listaa
           </button>
         </footer>
       </section>
@@ -1035,7 +996,16 @@ export default function Users() {
               <div
                 className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${deleteError ? "bg-red-100 text-red-600" : "bg-amber-100 text-amber-700"}`}
               >
-                <Icon name={deleteError ? "warning" : "trash"} />
+                <svg className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                  {deleteError ? (
+                    <>
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 8v4m0 4h.01" />
+                    </>
+                  ) : (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6" />
+                  )}
+                </svg>
               </div>
               <div className="mt-5 text-center">
                 <h2
@@ -1098,6 +1068,7 @@ export default function Users() {
           </section>
         </div>
       )}
+      </div>
     </div>
   );
 }
