@@ -80,11 +80,11 @@ const menuGroups: MenuGroup[] = [
         path: "/manager/loanpayments",
         iconElement: <MdPayments/>,
       },
-      {
-        name: "Konta Transaksaun",
-        path: "/manager/transactions",
-        iconElement: <FcMoneyTransfer />,
-      },
+      // {
+      //   name: "Konta Transaksaun",
+      //   path: "/manager/transactions",
+      //   iconElement: <FcMoneyTransfer />,
+      // },
     ],
   },
    {
