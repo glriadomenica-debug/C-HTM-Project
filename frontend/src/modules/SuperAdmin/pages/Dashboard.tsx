@@ -280,7 +280,6 @@ export default function Dashboard() {
     {
       title: "Total Utilizador",
       value: counts.users.toLocaleString(),
-      description: "System users",
       icon: Users,
       color: "text-blue-600",
       bgColor: "from-blue-50 to-blue-100",
@@ -289,7 +288,6 @@ export default function Dashboard() {
     {
       title: "Total Membru",
       value: counts.members.toLocaleString(),
-      description: "Active members",
       icon: UserCheck,
       color: "text-emerald-600",
       bgColor: "from-emerald-50 to-emerald-100",
@@ -298,7 +296,6 @@ export default function Dashboard() {
     {
       title: "Total Non-Members",
       value: counts.nonmembers.toLocaleString(),
-      description: "Non-member users",
       icon: UserX,
       color: "text-slate-600",
       bgColor: "from-slate-50 to-slate-100",
@@ -307,7 +304,6 @@ export default function Dashboard() {
     {
       title: "Emprestimu Aktiva",
       value: counts.activeLoans.toLocaleString(),
-      description: "Outstanding loans",
       icon: DollarSign,
       color: "text-amber-600",
       bgColor: "from-amber-50 to-amber-100",
@@ -413,7 +409,7 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={() => navigate("/administration/loan")}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 hover:shadow-md"
+              className="inline-flex items-center gap-2 cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 hover:shadow-md"
             >
               <TrendingUp size={16} />
               Haree Emprestimu
@@ -421,7 +417,7 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={() => navigate("/administration/loanpayment")}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-all hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl hover:scale-105"
+              className="inline-flex items-center gap-2 cursor-pointer rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-all hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl hover:scale-105"
             >
               <Sparkles size={16} />
               Haree Pagamentu
