@@ -703,7 +703,7 @@ export default function Loan() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <TrendingUp className="h-4 w-4" />
-                  {loans.length} Emprestimu
+                  Emprestimu {loans.length}
                 </span>
               </div>
             </div>
@@ -726,7 +726,7 @@ export default function Loan() {
         {/* Summary Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {/* Total Loans */}
-          <div className="group relative overflow-hidden rounded-2xl border border-blue-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="group relative overflow-hidden cursor-pointer rounded-2xl border border-blue-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <div className="absolute inset-x-0 top-0 h-1 bg-blue-500" />
 
             <div className="flex items-start justify-between gap-3">
@@ -764,7 +764,7 @@ export default function Loan() {
           </div>
 
           {/* Total Principal */}
-          <div className="group relative overflow-hidden rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="group relative overflow-hidden cursor-pointer rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <div className="absolute inset-x-0 top-0 h-1 bg-emerald-500" />
 
             <div className="flex items-start justify-between gap-3">
@@ -797,7 +797,7 @@ export default function Loan() {
             </div>
           </div>
 
-          <div className="group relative overflow-hidden rounded-2xl border border-amber-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="group relative overflow-hidden cursor-pointer rounded-2xl border border-amber-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <div className="absolute inset-x-0 top-0 h-1 bg-amber-500" />
 
             <div className="flex items-start justify-between gap-3">
@@ -830,7 +830,7 @@ export default function Loan() {
           </div>
 
           {/* Total Loan Amount */}
-          <div className="group relative overflow-hidden rounded-2xl border border-violet-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="group relative overflow-hidden cursor-pointer rounded-2xl border border-violet-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <div className="absolute inset-x-0 top-0 h-1 bg-violet-500" />
 
             <div className="flex items-start justify-between gap-3">
@@ -868,7 +868,7 @@ export default function Loan() {
         {/* Payments Summary Cards */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {/* Payments Received */}
-          <div className="group relative overflow-hidden rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="group relative overflow-hidden cursor-pointer rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <div className="absolute inset-x-0 top-0 h-1 bg-emerald-500" />
 
             <div className="flex items-start justify-between gap-3">
@@ -902,7 +902,7 @@ export default function Loan() {
           </div>
 
           {/* Balansu Outstading */}
-          <div className="group relative overflow-hidden rounded-2xl border border-rose-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+          <div className="group relative overflow-hidden cursor-pointer rounded-2xl border border-rose-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <div className="absolute inset-x-0 top-0 h-1 bg-rose-500" />
 
             <div className="flex items-start justify-between gap-3">
