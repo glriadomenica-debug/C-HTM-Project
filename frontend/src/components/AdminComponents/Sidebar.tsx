@@ -1,16 +1,17 @@
+
 import { NavLink } from "react-router-dom";
 import {
-  LayoutDashboard,
-  Settings,
-  UserRound,
-  UserRoundX,
-  CreditCard,
-  ReceiptText,
   X,
   Building2,
   ChevronRight,
   Sparkles,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { MdPayments } from "react-icons/md";
+import {GiReceiveMoney} from "react-icons/gi";
+import { FaUsers } from "react-icons/fa6";
+import { IoMdSettings } from "react-icons/io";
+import { RxDashboard } from "react-icons/rx";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -20,18 +21,24 @@ interface SidebarProps {
 interface Menu {
   name: string;
   path: string;
-  icon: typeof LayoutDashboard;
+  icon?: LucideIcon;
+  iconElement?: React.ReactNode;
   badge?: string;
 }
 
-const menuGroups = [
+interface MenuGroup {
+  title: string;
+  menus: Menu[];
+}
+
+const menuGroups: MenuGroup[] = [
   {
     title: "Menu Prinsipal",
     menus: [
       {
         name: "Dashboard",
-        path: "/administration/dashboard",
-        icon: LayoutDashboard,
+        path: "/superadmin/dashboard",
+        iconElement : <RxDashboard />,
         badge: "New",
       },
     ],
@@ -39,35 +46,41 @@ const menuGroups = [
   {
     title: "Jestaun Membru",
     menus: [
-      { name: "Membru", path: "/administration/member", icon: UserRound },
+      {
+        name: "Membru",
+        path: "/administration/members",
+        iconElement : <FaUsers />,
+      },
       {
         name: "Non-Membru",
-        path: "/administration/nonmember",
-        icon: UserRoundX,
+        path: "/administration/nonmembers",
+        iconElement : <FaUsers />,
       },
     ],
   },
   {
     title: "Jestaun Finanseiru",
     menus: [
-      // { name: "Deposits", path: "/administration/deposits", icon: Wallet },
-      { name: "Emprestimu", path: "/administration/loan", icon: CreditCard },
+      {
+        name: "Emprestimu",
+        path: "/administration/loans",
+        iconElement: <GiReceiveMoney/> ,
+      },
       {
         name: "Pagamentu",
-        path: "/administration/loanpayment",
-        icon: ReceiptText,
+        path: "/administration/loanpayments",
+        iconElement: <MdPayments/>,
       },
-      // {
-      //   name: "Transactions",
-      //   path: "/finance/transactions",
-      //   icon: ArrowLeftRight,
-      // },
     ],
   },
-  {
+    {
     title: "Jestaun Perfil",
     menus: [
-      { name: "Settings", path: "/administration/settings", icon: Settings },
+      {
+        name: "Settings",
+        path: "/administration/settings",
+        iconElement : <IoMdSettings/>
+      },
     ],
   },
 ];
@@ -101,20 +114,25 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           lg:w-64 lg:translate-x-0 lg:shadow-none
           ${isOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
-        {/* Brand - Enhanced with animation */}
+        {/* Brand */}
         <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-gradient-to-r from-blue-600/10 to-indigo-600/10 px-4 py-4">
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/30 ring-2 ring-blue-300/30 transition-transform duration-300 hover:scale-110">
               <Building2 size={22} className="text-white" />
+
               <div className="absolute -right-1 -top-1">
-                <Sparkles size={12} className="text-yellow-300 animate-pulse" />
+                <Sparkles
+                  size={12}
+                  className="animate-pulse text-yellow-300"
+                />
               </div>
             </div>
 
             <div className="min-w-0">
-              <h1 className="text-xl font-extrabold leading-5 tracking-wide bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+              <h1 className="bg-gradient-to-r from-white to-blue-200 bg-clip-text text-xl font-extrabold leading-5 tracking-wide text-transparent">
                 C-HTM
               </h1>
+
               <p className="mt-1 text-[11px] font-medium text-blue-200/80">
                 Sistema Jestaun
               </p>
@@ -126,7 +144,8 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
             onClick={onClose}
             aria-label="Close sidebar"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl
-              text-blue-100 transition-all duration-200 hover:bg-white/10 hover:text-white hover:rotate-90
+              text-blue-100 transition-all duration-200 hover:rotate-90
+              hover:bg-white/10 hover:text-white
               focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300
               lg:hidden"
           >
@@ -149,7 +168,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               </h2>
 
               <div className="space-y-0.5">
-                {group.menus.map((menu: Menu) => {
+                {group.menus.map((menu) => {
                   const Icon = menu.icon;
 
                   return (
@@ -165,17 +184,19 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                         focus-visible:ring-inset focus-visible:ring-blue-300
                         ${
                           isActive
-                            ? "bg-gradient-to-r from-blue-500/30 to-indigo-500/30 text-white shadow-lg shadow-blue-500/20 scale-[1.02] ring-1 ring-inset ring-blue-400/40"
-                            : "text-blue-100/85 hover:bg-white/[0.08] hover:text-white hover:scale-[1.01]"
+                            ? "scale-[1.02] bg-gradient-to-r from-blue-500/30 to-indigo-500/30 text-white shadow-lg shadow-blue-500/20 ring-1 ring-inset ring-blue-400/40"
+                            : "text-blue-100/85 hover:scale-[1.01] hover:bg-white/[0.08] hover:text-white"
                         }`
                       }
                     >
                       {({ isActive }) => (
                         <>
+                          {/* Active indicator */}
                           {isActive && (
                             <span className="absolute bottom-2 left-0 top-2 w-1 rounded-r-full bg-gradient-to-b from-sky-300 to-blue-400 shadow-lg shadow-sky-300/50" />
                           )}
 
+                          {/* Menu icon */}
                           <span
                             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200 ${
                               isActive
@@ -183,23 +204,33 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
                                 : "text-blue-200/85 group-hover:bg-white/15 group-hover:text-white"
                             }`}
                           >
-                            <Icon size={18} strokeWidth={isActive ? 2.2 : 1.9} />
+                            {Icon ? (
+                              <Icon
+                                size={18}
+                                strokeWidth={isActive ? 2.2 : 1.9}
+                              />
+                            ) : (
+                              menu.iconElement
+                            )}
                           </span>
 
+                          {/* Menu label */}
                           <span className="min-w-0 flex-1 leading-5 tracking-wide">
                             {menu.name}
                           </span>
 
+                          {/* Optional badge */}
                           {menu.badge && !isActive && (
                             <span className="shrink-0 rounded-full bg-yellow-400/20 px-2 py-0.5 text-[10px] font-bold text-yellow-300 ring-1 ring-yellow-400/30">
                               {menu.badge}
                             </span>
                           )}
 
+                          {/* Active arrow */}
                           {isActive && (
                             <ChevronRight
                               size={15}
-                              className="shrink-0 text-sky-200 animate-pulse"
+                              className="shrink-0 animate-pulse text-sky-200"
                               strokeWidth={2.5}
                             />
                           )}
@@ -213,21 +244,18 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
           ))}
         </nav>
 
-        {/* Fixed footer - Enhanced */}
-        <div className="shrink-0 border-t border-white/10 bg-gradient-to-r from-slate-900/50 to-blue-900/30 p-3">
-          <div className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-blue-500/10 to-indigo-500/10 px-3 py-2.5 ring-1 ring-white/10 transition-all duration-200 hover:ring-white/20">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-sm font-bold text-white shadow-lg shadow-blue-500/30 ring-2 ring-white/20">
-              AD
-            </div>
+        {/* Fixed footer */}
+        <div className="shrink-0 border-t border-white/10 px-3 py-2">
+          <div className="flex items-center gap-2.5 rounded-lg bg-white/[0.06] px-2.5 py-2">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold">
+                Administrasaun
+              </p>
 
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-white">Administration</p>
-              <p className="truncate text-[10px] font-medium text-blue-200/80">
+              <p className="truncate text-[10px] text-blue-200/70">
                 C-HTM Workspace
               </p>
             </div>
-
-            <div className="h-2 w-2 shrink-0 rounded-full bg-green-400 shadow-lg shadow-green-400/50 animate-pulse"></div>
           </div>
         </div>
       </aside>
