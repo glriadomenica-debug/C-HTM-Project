@@ -1,7 +1,6 @@
 
 import { NavLink } from "react-router-dom";
 import {
-  LayoutDashboard,
   ShieldCheck,
   X,
   Building2,
@@ -9,7 +8,6 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { FcMoneyTransfer,  } from "react-icons/fc";
 import { MdPayments } from "react-icons/md";
 import {GiReceiveMoney} from "react-icons/gi";
 import { FaPiggyBank, FaUserEdit} from "react-icons/fa";
