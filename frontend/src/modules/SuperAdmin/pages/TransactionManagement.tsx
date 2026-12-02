@@ -12,6 +12,7 @@ import {
   TrendingUp,
   DollarSign,
   Filter,
+  Plus,
 } from "lucide-react";
 import api from "../../../services/api";
 
@@ -794,7 +795,7 @@ export default function TransactionManagement() {
             onClick={openAddForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Filter className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
             Aumenta dadus transaksaun
           </button>
         </div>
