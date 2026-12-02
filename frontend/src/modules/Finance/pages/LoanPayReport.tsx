@@ -552,7 +552,7 @@ export default function LoanPayReport() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <TrendingUp className="h-4 w-4" />
-                  {filteredRows.length} Pagamentu
+                 Pagamentu  {filteredRows.length} 
                 </span>
               </div>
             </div>
@@ -621,7 +621,7 @@ export default function LoanPayReport() {
       )}
 
       {/* Payment-focused summary cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 cursor-pointer">
         <SummaryCard
           title="Transaksaun pagamentu"
           value={String(summary.transactionCount)}
@@ -683,7 +683,7 @@ export default function LoanPayReport() {
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder=""
-                  className={`${inputClass} pl-9`}
+                  className={`${inputClass} pl-9 cursor-pointer`}
                 />
               </div>
             </div>
@@ -699,7 +699,7 @@ export default function LoanPayReport() {
                 id="payment-report-month"
                 value={selectedMonth}
                 onChange={(event) => setSelectedMonth(event.target.value)}
-                className={inputClass}
+                className={`${inputClass} cursor-pointer`}
               >
                 <option value="All">Hili-Fulan</option>
                 {monthOptions.map((month) => (
@@ -721,7 +721,7 @@ export default function LoanPayReport() {
                 id="payment-report-year"
                 value={selectedYear}
                 onChange={(event) => setSelectedYear(event.target.value)}
-                className={inputClass}
+                className={`${inputClass} cursor-pointer`}
               >
                 <option value="All">Hili Tinan</option>
                 {availableYears.map((year) => (
@@ -743,7 +743,7 @@ export default function LoanPayReport() {
                 id="payment-report-method"
                 value={methodFilter}
                 onChange={(event) => setMethodFilter(event.target.value)}
-                className={inputClass}
+                className={`${inputClass} cursor-pointer`}
               >
                 <option value="All">Hili Metodu Pagamentu</option>
                 <option value="Cash">Kas</option>
@@ -762,7 +762,7 @@ export default function LoanPayReport() {
                 id="payment-report-borrower"
                 value={borrowerFilter}
                 onChange={(event) => setBorrowerFilter(event.target.value)}
-                className={inputClass}
+                className={`${inputClass} cursor-pointer`}
               >
                 <option value="All">Hili</option>
                 <option value="Member">Membru</option>
@@ -781,7 +781,7 @@ export default function LoanPayReport() {
                 id="payment-report-status"
                 value={statusFilter}
                 onChange={(event) => setStatusFilter(event.target.value)}
-                className={inputClass}
+                className={`${inputClass} cursor-pointer`}
               >
                 <option value="All">Hili status</option>
                 <option value="Outstanding">Seidauk selu</option>
@@ -794,7 +794,7 @@ export default function LoanPayReport() {
             <button
               type="button"
               onClick={resetFilters}
-              className="text-xs font-semibold text-blue-700 hover:text-blue-900"
+              className="text-xs font-semibold text-blue-700 hover:text-blue-900 cursor-pointer"
             >
               Fila ba inisiu
             </button>
