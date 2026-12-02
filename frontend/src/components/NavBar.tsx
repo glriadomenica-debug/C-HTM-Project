@@ -76,7 +76,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               Super Admin Panel
             </h2>
             <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">
-              Manage your C-HTM workspace with ease
+            Jere Ita-boot nia serbisu iha Sistema Jestaun C-HTM
             </p>
           </div>
         </div>
