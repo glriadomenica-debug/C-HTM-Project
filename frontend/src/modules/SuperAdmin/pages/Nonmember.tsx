@@ -7,6 +7,23 @@ import {
   type ReactNode,
 } from "react";
 import * as XLSX from "xlsx";
+import {
+  Users,
+  UserPlus,
+  Search,
+  Download,
+  ChevronDown,
+  RefreshCw,
+  Edit2,
+  Trash2,
+  CheckCircle,
+  FileText,
+  Printer,
+  FileSpreadsheet,
+  FileBarChart,
+  UserMinus,
+  Sparkles,
+} from "lucide-react";
 import api from "../../../services/api";
 
 type Gender = "Male" | "Female";
@@ -503,26 +520,54 @@ export default function NonMember() {
   };
 
   return (
-    <div className="nonmember-report-print min-h-full space-y-5 bg-slate-50/80 p-3 sm:space-y-6 sm:p-5 lg:p-6">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">
-            C-HTM / Jestaun Membru
-          </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Non-Membru
-          </h1>
+    <div className="nonmember-report-print min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-orange-50/30 to-amber-50/40 p-3 sm:p-5 lg:p-6">
+      {/* Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
+        {/* Animated background blobs */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-16 -top-16 h-64 w-64 animate-blob rounded-full bg-blue-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-2000 absolute -left-20 top-20 h-64 w-64 animate-blob rounded-full bg-indigo-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-4000 absolute -bottom-16 left-1/2 h-64 w-64 animate-blob rounded-full bg-purple-400/30 mix-blend-overlay blur-3xl" />
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateForm}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.98] cursor-pointer"
-        >
-          <Icon name="plus" />
-          Aumenta dadus
-        </button>
-      </header>
+        <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xl ring-1 ring-white/30">
+              <UserMinus className="h-8 w-8 text-white" strokeWidth={2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-3xl font-bold text-white sm:text-4xl">
+                  Non-Membru
+                </h1>
+                <Sparkles className="h-6 w-6 animate-pulse text-yellow-300" />
+              </div>
+              <p className="mt-2 text-base text-blue-100">
+                Jestaun kompletu non-membru kooperativa C-HTM
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
+                <span className="flex items-center gap-1.5">
+                  <div className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
+                  {nonMembersWithLoans} Ho emprestimu
+                </span>
+                <span className="text-blue-200">•</span>
+                <span>{nonMembersWithoutLoans} La empresta</span>
+                <span className="text-blue-200">•</span>
+                <span>{nonMembers.length} Total</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={openCreateForm}
+            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
+          >
+            <UserPlus className="h-5 w-5 transition group-hover:rotate-12" strokeWidth={2} />
+            Aumenta Non-Membru Foun
+          </button>
+        </div>
+      </div>
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 print:hidden">
@@ -530,49 +575,53 @@ export default function NonMember() {
           title="Total Non-Membru"
           value={nonMembers.length}
           color="blue"
-          icon="users"
+          icon={<Users className="h-6 w-6" strokeWidth={2} />}
+          delay="0"
         />
         <SummaryCard
-          title="Total non-membru ne'ebe empresta "
+          title="Total non-membru ne'ebe empresta"
           value={nonMembersWithLoans}
           color="green"
-          icon="loan"
+          icon={<CheckCircle className="h-6 w-6" strokeWidth={2} />}
+          delay="100"
         />
         <SummaryCard
-          title="Total non-membru la empresta "
+          title="Total non-membru la empresta"
           value={nonMembersWithoutLoans}
           color="gray"
-          icon="users"
+          icon={<UserMinus className="h-6 w-6" strokeWidth={2} />}
+          delay="200"
         />
       </div>
 
       {/* Registry table */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 bg-white p-4 sm:p-5 print:hidden">
+      <section className="animate-fade-in-up overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg backdrop-blur-xl transition-all duration-300 hover:shadow-xl" style={{ animationDelay: "300ms" }}>
+        <div className="border-b border-slate-200 bg-gradient-to-r from-white to-blue-50/50 p-4 sm:p-5 print:hidden">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-bold tracking-tight text-slate-900">
                   Lista Non-Membru
                 </h2>
-                <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 ring-1 ring-inset ring-blue-100">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 px-3 py-1 text-xs font-bold text-white shadow-sm">
+                  <Users className="h-3 w-3" strokeWidth={2} />
                   {filteredNonMembers.length}
                 </span>
               </div>
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <div className="relative w-full sm:w-72">
-                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
-                  <Icon name="search" />
+              <div className="group relative w-full sm:w-72">
+                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400 transition group-focus-within:text-blue-500">
+                  <Search className="h-5 w-5" strokeWidth={2} />
                 </span>
                 <input
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search non-members..."
+                  placeholder="Buka non-membru..."
                   aria-label="Search non-members"
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 cursor-pointer"
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 cursor-text"
                 />
               </div>
 
@@ -584,9 +633,9 @@ export default function NonMember() {
                   aria-expanded={exportOpen}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto cursor-pointer"
                 >
-                  <Icon name="download" />
+                  <Download className="h-5 w-5" strokeWidth={2} />
                   Export
-                  <Icon name="chevron" />
+                  <ChevronDown className={`h-4 w-4 transition ${exportOpen ? 'rotate-180' : ''}`} strokeWidth={2} />
                 </button>
 
                 {exportOpen && (
@@ -597,30 +646,30 @@ export default function NonMember() {
                       className="fixed inset-0 z-10 cursor-default"
                       onClick={closeExportMenu}
                     />
-                    <div className="absolute right-0 z-20 mt-2 w-60 overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                    <div className="absolute right-0 z-20 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl">
                       <ExportOption
-                        icon="print"
+                        icon={<Printer className="h-5 w-5" strokeWidth={2} />}
                         title="Print"
                         description="Print-ready report"
                         color="slate"
                         onClick={printReport}
                       />
                       <ExportOption
-                        icon="excel"
+                        icon={<FileSpreadsheet className="h-5 w-5" strokeWidth={2} />}
                         title="Excel"
                         description="Download .xlsx file"
                         color="green"
                         onClick={exportExcel}
                       />
                       <ExportOption
-                        icon="word"
+                        icon={<FileText className="h-5 w-5" strokeWidth={2} />}
                         title="Word"
                         description="Download .doc file"
                         color="blue"
                         onClick={exportWord}
                       />
                       <ExportOption
-                        icon="csv"
+                        icon={<FileBarChart className="h-5 w-5" strokeWidth={2} />}
                         title="CSV"
                         description="Download .csv file"
                         color="purple"
@@ -684,7 +733,7 @@ export default function NonMember() {
         ) : filteredNonMembers.length === 0 ? (
           <div className="px-4 py-16 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
-              <Icon name="users" />
+              <Users className="h-10 w-10" strokeWidth={1.5} />
             </div>
             <h3 className="mt-4 font-semibold text-slate-900">
               {search.trim()
@@ -768,7 +817,7 @@ export default function NonMember() {
                       aria-label={`Edit ${nonMember.full_name}`}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 cursor-pointer"
                     >
-                      <Icon name="edit" />
+                      <Edit2 className="h-4 w-4" strokeWidth={2} />
                       Hadia
                     </button>
                     <button
@@ -777,7 +826,7 @@ export default function NonMember() {
                       aria-label={`Delete ${nonMember.full_name}`}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 cursor-pointer"
                     >
-                      <Icon name="trash" />
+                      <Trash2 className="h-4 w-4" strokeWidth={2} />
                       Hamoos
                     </button>
                   </div>
@@ -893,7 +942,7 @@ export default function NonMember() {
                             aria-label={`Edit ${nonMember.full_name}`}
                             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-blue-100 bg-white text-blue-700 transition hover:border-blue-300 hover:bg-blue-600 hover:text-white focus:outline-none focus:ring-4 focus:ring-blue-100 cursor-pointer"
                           >
-                            <Icon name="edit" />
+                            <Edit2 className="h-4 w-4" strokeWidth={2} />
                           </button>
                           <button
                             type="button"
@@ -902,7 +951,7 @@ export default function NonMember() {
                             aria-label={`Delete ${nonMember.full_name}`}
                             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-100 bg-white text-red-600 transition hover:border-red-300 hover:bg-red-600 hover:text-white focus:outline-none focus:ring-4 focus:ring-red-100 cursor-pointer"
                           >
-                            <Icon name="trash" />
+                            <Trash2 className="h-4 w-4" strokeWidth={2} />
                           </button>
                         </div>
                       </td>
@@ -931,7 +980,7 @@ export default function NonMember() {
             disabled={loading}
             className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto cursor-pointer"
           >
-            <Icon name="refresh" />
+            <RefreshCw className={`h-4 w-4 transition ${loading ? 'animate-spin' : 'group-hover:rotate-180'}`} strokeWidth={2} />
             Refresh listaa
           </button>
         </footer>
@@ -1263,36 +1312,39 @@ function SummaryCard({
   value,
   color,
   icon,
+  delay,
 }: {
   title: string;
   value: number;
   color: "blue" | "green" | "gray";
-  icon: "users" | "check" | "loan";
+  icon: ReactNode;
+  delay: string;
 }) {
   const colors = {
     blue: {
-      iconBox: "bg-blue-100 text-blue-700",
+      iconBox: "bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-700",
       number: "text-blue-700",
       border: "border-blue-100",
-      accent: "bg-blue-500",
+      accent: "bg-gradient-to-r from-blue-500 to-indigo-500",
     },
     green: {
-      iconBox: "bg-green-100 text-green-700",
+      iconBox: "bg-gradient-to-br from-green-100 to-emerald-100 text-green-700",
       number: "text-green-700",
       border: "border-green-100",
-      accent: "bg-green-500",
+      accent: "bg-gradient-to-r from-green-500 to-emerald-500",
     },
     gray: {
-      iconBox: "bg-slate-100 text-slate-600",
+      iconBox: "bg-gradient-to-br from-slate-100 to-slate-200 text-slate-600",
       number: "text-slate-800",
       border: "border-slate-200",
-      accent: "bg-slate-400",
+      accent: "bg-gradient-to-r from-slate-400 to-slate-500",
     },
   }[color];
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border ${colors.border} bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-5`}
+      className={`animate-fade-in-up relative overflow-hidden rounded-2xl border ${colors.border} bg-white p-4 shadow-lg backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-5`}
+      style={{ animationDelay: `${delay}ms` }}
     >
       <div className={`absolute inset-x-0 top-0 h-1 ${colors.accent}`} />
       <div className="flex items-start justify-between gap-3">
@@ -1305,9 +1357,9 @@ function SummaryCard({
           </p>
         </div>
         <div
-          className={`flex h-11 w-11 items-center justify-center rounded-xl ${colors.iconBox}`}
+          className={`flex h-12 w-12 items-center justify-center rounded-xl shadow-sm ${colors.iconBox}`}
         >
-          <Icon name={icon} />
+          {icon}
         </div>
       </div>
     </div>
@@ -1357,32 +1409,32 @@ function ExportOption({
   color,
   onClick,
 }: {
-  icon: string;
+  icon: ReactNode;
   title: string;
   description: string;
   color: "slate" | "green" | "blue" | "purple";
   onClick: () => void;
 }) {
   const colors = {
-    slate: "bg-slate-100 text-slate-700 group-hover:bg-slate-200",
-    green: "bg-green-100 text-green-700 group-hover:bg-green-200",
-    blue: "bg-blue-100 text-blue-700 group-hover:bg-blue-200",
-    purple: "bg-purple-100 text-purple-700 group-hover:bg-purple-200",
+    slate: "bg-gradient-to-br from-slate-100 to-slate-200 text-slate-700 group-hover:from-slate-200 group-hover:to-slate-300",
+    green: "bg-gradient-to-br from-green-100 to-emerald-100 text-green-700 group-hover:from-green-200 group-hover:to-emerald-200",
+    blue: "bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-700 group-hover:from-blue-200 group-hover:to-indigo-200",
+    purple: "bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 group-hover:from-purple-200 group-hover:to-fuchsia-200",
   };
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-200"
+      className="group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-gradient-to-r hover:from-slate-50 hover:to-blue-50/30 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-blue-200"
     >
       <span
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition ${colors[color]}`}
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-sm transition ${colors[color]}`}
       >
-        <Icon name={icon} />
+        {icon}
       </span>
       <span>
-        <span className="block text-sm font-semibold text-slate-800">
+        <span className="block text-sm font-semibold text-slate-900">
           {title}
         </span>
         <span className="mt-0.5 block text-xs text-slate-500">
