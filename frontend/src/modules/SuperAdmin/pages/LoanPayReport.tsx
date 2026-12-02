@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  RefreshCw,
-  Printer,
-  Download,
+  Receipt,
   Search,
+  RefreshCw,
+  Sparkles,
+  TrendingUp,
+  Download,
+  Printer,
   ReceiptText,
   Wallet,
-  Landmark,
   CreditCard,
+  Landmark,
   CalendarDays,
-  AlertCircle,
 } from "lucide-react";
 import api from "../../../services/api";
 
@@ -216,7 +218,7 @@ export default function LoanPayReport() {
   const [loans, setLoans] = useState<Loan[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
-  const [loanWarning, setLoanWarning] = useState("");
+  const [_loanWarning, setLoanWarning] = useState("");
 
   const [search, setSearch] = useState("");
   const [selectedMonth, setSelectedMonth] = useState("All");
@@ -521,79 +523,72 @@ export default function LoanPayReport() {
   };
 
   return (
-    <div className="min-w-0 space-y-5 p-3 sm:p-5 lg:p-7">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-blue-700">
-            C-HTM / Jestaun Finanseiru
-          </p>
-
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Relatoriu Pagamentu
-          </h1>
+    <div className="min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:space-y-6 sm:p-5 lg:p-6">
+      {/* Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
+        {/* Animated background blobs */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -right-16 -top-16 h-64 w-64 animate-blob rounded-full bg-blue-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-2000 absolute -left-20 top-20 h-64 w-64 animate-blob rounded-full bg-indigo-400/30 mix-blend-overlay blur-3xl" />
+          <div className="animation-delay-4000 absolute -bottom-16 left-1/2 h-64 w-64 animate-blob rounded-full bg-purple-400/30 mix-blend-overlay blur-3xl" />
         </div>
 
-        <div className="flex flex-wrap gap-2 print:hidden">
-          <button
-            type="button"
-            onClick={() => void fetchReport()}
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
-          >
-            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-            Refresh
-          </button>
+        <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xl ring-1 ring-white/30">
+              <Receipt className="h-8 w-8 text-white" strokeWidth={2} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-3xl font-bold text-white sm:text-4xl">
+                  Relatóriu Pagamentu
+                </h1>
+                <Sparkles className="h-6 w-6 animate-pulse text-yellow-300" />
+              </div>
+              <p className="mt-2 text-base text-blue-100">
+                Relatóriu kompletu pagamentu emprestimu C-HTM
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
+                <span className="flex items-center gap-1.5">
+                  <TrendingUp className="h-4 w-4" />
+                  {filteredRows.length} Pagamentu
+                </span>
+              </div>
+            </div>
+          </div>
 
-          <button
-            type="button"
-            onClick={exportCsv}
-            disabled={loading || filteredRows.length === 0}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-sm font-semibold text-blue-700 transition hover:bg-blue-100 disabled:opacity-50"
-          >
-            <Download size={16} />
-            Export CSV
-          </button>
-
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
-          >
-            <Printer size={16} />
-            Print
-          </button>
-        </div>
-      </div>
-
-      {/* Errors and warnings */}
-      {errorMessage && (
-        <div
-          role="alert"
-          className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-          <AlertCircle size={19} className="mt-0.5 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">
-              Labele atu karrega rejistu pagamentu sira
-            </p>
-            <p className="mt-1">{errorMessage}</p>
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => void fetchReport()}
-              className="mt-2 font-semibold underline"
+              disabled={loading}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/20 backdrop-blur-xl px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/30 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Koko fila-fali
+              <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+              Refresh
+            </button>
+
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={loading || filteredRows.length === 0}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Download size={16} />
+              Export CSV
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
+            >
+              <Printer size={16} />
+              Print
             </button>
           </div>
         </div>
-      )}
-
-      {loanWarning && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          {loanWarning}
-        </div>
-      )}
+      </div>
 
       {/* Payment-focused summary cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
