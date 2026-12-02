@@ -336,7 +336,7 @@ export default function Dashboard() {
             Bemvindu mai Sistema Manajementu C-HTM
           </h1>
           <p className="mt-3 text-base text-white/80 max-w-2xl">
-            Monitoriza Operasaun Finanseiru, Transaksaun no Jere ho Efisiente.
+            Monitoriza operasaun sira, akompaña dezempeñu no jere knaar administrativu sira ho efisiente. 
           </p>
         </div>
       </div>
