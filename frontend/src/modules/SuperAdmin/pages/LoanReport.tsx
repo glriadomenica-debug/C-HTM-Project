@@ -560,7 +560,7 @@ export default function LoanReport() {
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search ema nebe empresta, numeru..."
+                placeholder="Buka ema nebe empresta, numeru..."
                 className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 cursor-pointer"
               />
             </div>
@@ -569,7 +569,7 @@ export default function LoanReport() {
               aria-label="Filter by month"
               value={selectedMonth}
               onChange={(event) => setSelectedMonth(event.target.value)}
-              className="rounded-xl cursor-pointer border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="rounded-lg cursor-pointer border border-gray-300 bg-white px-3 py-2.5 text-sm"
             >
               <option value="all">Fulan hotu-hotu</option>
               {MONTHS.map((month) => (
@@ -583,7 +583,7 @@ export default function LoanReport() {
               aria-label="Filter by year"
               value={selectedYear}
               onChange={(event) => setSelectedYear(event.target.value)}
-              className="rounded-xl cursor-pointer border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="rounded-lg cursor-pointer border border-gray-300 bg-white px-3 py-2.5 text-sm"
             >
               <option value="all">Tinan hotu-hotu</option>
               {availableYears.map((year) => (
@@ -597,7 +597,7 @@ export default function LoanReport() {
               aria-label="Filter by borrower type"
               value={owner}
               onChange={(event) => setOwner(event.target.value)}
-              className="rounded-xl cursor-pointer border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="rounded-lg cursor-pointer border border-gray-300 bg-white px-3 py-2.5 text-sm"
             >
               <option value="all">Tipu membru</option>
               <option value="member">Membru</option>
@@ -608,7 +608,7 @@ export default function LoanReport() {
               aria-label="Filter by payment status"
               value={status}
               onChange={(event) => setStatus(event.target.value)}
-              className="rounded-xl cursor-pointer border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="rounded-lg cursor-pointer border border-gray-300 bg-white px-3 py-2.5 text-sm"
             >
               <option value="all">Status hotu-hotu</option>
               <option value="paid">Selu kompletu</option>
@@ -619,7 +619,7 @@ export default function LoanReport() {
             <button
               type="button"
               onClick={resetFilters}
-              className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              className="cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
             >
               Fila ba inisiu
             </button>
@@ -717,7 +717,7 @@ export default function LoanReport() {
                                   ? `Hide payments for ${name}`
                                   : `Show payments for ${name}`
                               }
-                              className="rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm font-bold text-blue-700 hover:bg-blue-50 print:hidden"
+                              className="rounded-lg border border-gray-200 cursor-pointer px-2.5 py-1.5 text-sm font-bold text-blue-700 hover:bg-blue-50 print:hidden"
                             >
                               {isExpanded ? "−" : "+"}
                             </button>
