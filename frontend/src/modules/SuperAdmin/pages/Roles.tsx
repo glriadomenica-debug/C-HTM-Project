@@ -394,16 +394,16 @@ export default function Roles() {
                 <Sparkles className="h-6 w-6 animate-pulse text-yellow-300" />
               </div>
               <p className="mt-2 text-base text-blue-100">
-                Konfigurasaun roles no permisaun utilizador
+                Konfigurasaun role no permisaun utilizador
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
-                  <Lock className="h-4 w-4" />
-                  {roles.length} Roles
-                </span>
-                <span className="flex items-center gap-1.5">
                   <Users className="h-4 w-4" />
                   Permisaun Sistema
+                </span>
+                 <span className="flex items-center gap-1.5">
+                  <Lock className="h-4 w-4" />
+                 Role {roles.length} 
                 </span>
               </div>
             </div>
@@ -507,7 +507,7 @@ export default function Roles() {
                 aria-label="Search roles"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search role name..."
+                placeholder="Buka naran role..."
                 disabled={loading || loadFailed}
                 className={`${inputClass} mt-0 pl-9`}
               />
