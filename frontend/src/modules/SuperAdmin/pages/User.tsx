@@ -405,27 +405,27 @@ export default function Users() {
   };
   const validateForm = () => {
     const errors: Partial<Record<keyof UserForm, string>> = {};
-    if (!form.name.trim()) errors.name = "Please enter the user's full name.";
-    if (!form.email.trim()) errors.email = "Please enter an email address.";
+    if (!form.name.trim()) errors.name = "Favor prienxe utilizador nia naran kompletu.";
+    if (!form.email.trim()) errors.email = "Favor prienxe email address.";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
-      errors.email = "Please enter a valid email address.";
+      errors.email = "Favor prienxe email address ne'ebe validu .";
     if (!form.phone_number.trim())
-      errors.phone_number = "Please enter a phone number.";
-    if (!form.role_id) errors.role_id = "Please select a role for this user.";
+      errors.phone_number = "Favor prienxe numeru telfone.";
+    if (!form.role_id) errors.role_id = "Favor hili role ba Utilizador ida-ne'e.";
     else if (!roles.some((role) => String(role.id) === form.role_id))
-      errors.role_id = "Please select an available role.";
+      errors.role_id = "Favor hili role ne'ebe mak Iha.";
     if (editingId === null || form.password || form.password_confirmation) {
       if (form.password.length < 8)
-        errors.password = "Your password must contain at least 8 characters.";
+        errors.password = "Ita-nia password tenki pelumenus karakter 8.";
       if (form.password !== form.password_confirmation)
-        errors.password_confirmation = "The passwords do not match.";
+        errors.password_confirmation = "Password la hanesan.";
     }
     setFieldErrors(errors);
     if (Object.keys(errors).length) {
       showNotice(
         "warning",
-        "Check the information",
-        "Some information is missing or incorrect. Please review the highlighted fields.",
+        "Verifika Informasaun",
+        "Informasaun balun la iha ka sala. Favor verifika fila fali.",
       );
       return false;
     }
@@ -437,8 +437,8 @@ export default function Users() {
     if (rolesLoadFailed || roles.length === 0) {
       showNotice(
         "warning",
-        "Role selection unavailable",
-        "You need an available role to create or update a user. Please reload the roles and try again.",
+        "Role ne'ebe hili la disponivel",
+        "Ita presiza role ida ne'ebe disponivel atu kria ka atualiza utilizador. Favor karrega no koko fila fali.",
       );
       return;
     }
@@ -540,16 +540,16 @@ export default function Users() {
                 <Sparkles className="h-6 w-6 animate-pulse text-yellow-300" />
               </div>
               <p className="mt-2 text-base text-blue-100">
-                Jestaun kompletu utilizador sistema C-HTM
+                Jestaun kompletu ba utilizador sistema C-HTM
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <Shield className="h-4 w-4" />
-                  {users.length} Utilizador
+                  Utilizador {users.length} 
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Mail className="h-4 w-4" />
-                  {roles.length} Roles
+                  Roles {roles.length} 
                 </span>
               </div>
             </div>
@@ -821,7 +821,7 @@ export default function Users() {
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search users..."
+                placeholder="Buka utilizador..."
                 aria-label="Search users"
                 disabled={loading || usersLoadFailed}
                 className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:bg-slate-100"
