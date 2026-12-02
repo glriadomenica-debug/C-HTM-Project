@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   Settings as SettingsIcon,
+  RefreshCw,
   Sparkles,
   Bell,
   Globe,
@@ -276,9 +277,9 @@ function AppModal({
               type="button"
               onClick={onClose}
               disabled={busy}
-              className="rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              className="rounded-lg border border-slate-200 px-5 py-2.5 text-sm cursor-pointer font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
             >
-              {modal.cancelText || "Cancel"}
+              {modal.cancelText || "Kansela"}
             </button>
           )}
 
@@ -726,16 +727,25 @@ export default function Settings() {
               </div>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => void fetchProfile()}
+            disabled={loading}
+            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RefreshCw className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            Refresh
+          </button>
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl w-full">
-
+      <div className="w-full">
         <div className="grid w-full grid-cols-1 items-start gap-5 xl:grid-cols-[280px_minmax(0,1fr)]">
           <aside className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg">
             <div className="p-5">
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Account
+                Konta
               </p>
 
               <div className="mt-4 flex items-center gap-3">
@@ -745,7 +755,7 @@ export default function Settings() {
 
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-slate-800">
-                    {profile?.name || "My Account"}
+                    {profile?.name || "Hau nia Konta"}
                   </p>
 
                   <p className="mt-1 truncate text-xs text-slate-500">
@@ -764,15 +774,15 @@ export default function Settings() {
                 <TabButton
                   active={activeTab === "profile"}
                   onClick={() => setActiveTab("profile")}
-                  icon="♙"
-                  title="Profile"
+                  icon="👤"
+                  title="Perfil"
                   description="Maneje ita-nia informasaun"
                 />
 
                 <TabButton
                   active={activeTab === "password"}
                   onClick={() => setActiveTab("password")}
-                  icon="⌑"
+                  icon="🔒"
                   title="Troka Password"
                   description="Hadia ita-nia password"
                 />
@@ -812,7 +822,7 @@ export default function Settings() {
                 </div>
 
                 <h2 className="mt-4 text-lg font-bold text-slate-900">
-                  Perfil la disponivel
+                  Perfil la disponível
                 </h2>
 
                 <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
@@ -830,10 +840,10 @@ export default function Settings() {
                 </button>
               </section>
             ) : activeTab === "profile" ? (
-              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg">
+              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="border-b border-slate-100 px-5 py-5 sm:px-7">
                   <h2 className="text-lg font-bold text-slate-900">
-                    My Profile
+                    Hau nia Perfil
                   </h2>
 
                   <p className="mt-1 text-sm leading-6 text-slate-500">
@@ -949,7 +959,7 @@ export default function Settings() {
                 </form>
               </section>
             ) : (
-              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg">
+              <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="border-b border-slate-100 px-5 py-5 sm:px-7">
                   <h2 className="text-lg font-bold text-slate-900">
                     Troka Password
