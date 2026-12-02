@@ -9,7 +9,6 @@ import {
   FileText,
   TrendingUp,
   Activity,
-  ArrowUpRight,
   Clock,
   Sparkles
 } from "lucide-react";
