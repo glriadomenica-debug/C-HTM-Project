@@ -94,13 +94,105 @@ function getFriendlyError(error: any, action: ActionType): string {
   if (status >= 500)
     return "Problema ida akontese durante prosesu ita-nia pedidu. Favór koko fali depois.";
   return {
-    load: "Labele Refresh listaa role sira. Favór koko fali.",
+    load: "Labele refresh lista role sira. Favór koko fali.",
     create: "Labele kria dadus ida-ne'e. Favór koko fali.",
     update: "Labele atualiza dadus ida-ne'e. Favór koko fali.",
     delete: "Labele hamoos dadus ida-ne'e. Favór koko fali.",
   }[action];
 }
-
+function Icon({
+  name,
+  className = "h-5 w-5",
+}: {
+  name: string;
+  className?: string;
+}) {
+  const common = {
+    className,
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    viewBox: "0 0 24 24",
+    "aria-hidden": true as const,
+  };
+  switch (name) {
+    case "plus":
+      return (
+        <svg {...common}>
+          <path strokeLinecap="round" d="M12 5v14M5 12h14" />
+        </svg>
+      );
+    case "search":
+      return (
+        <svg {...common}>
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="m16 16 4 4" />
+        </svg>
+      );
+    case "edit":
+      return (
+        <svg {...common}>
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"
+          />
+        </svg>
+      );
+    case "trash":
+      return (
+        <svg {...common}>
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6"
+          />
+        </svg>
+      );
+    case "refresh":
+      return (
+        <svg {...common}>
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"
+          />
+        </svg>
+      );
+    case "shield":
+      return (
+        <svg {...common}>
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"
+          />
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="m9 12 2 2 4-4"
+          />
+        </svg>
+      );
+    case "close":
+      return (
+        <svg {...common}>
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="m18 6-12 12M6 6l12 12"
+          />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 8v4m0 4h.01" />
+        </svg>
+      );
+  }
+}
 
 function NoticeToast({
   notice,
@@ -134,9 +226,7 @@ function NoticeToast({
         onClick={onClose}
         className="rounded-lg p-1 opacity-70 hover:bg-white/70"
       >
-        <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="m18 6-12 12M6 6l12 12" />
-        </svg>
+        <Icon name="close" className="h-4 w-4" />
       </button>
     </div>
   );
@@ -232,13 +322,13 @@ export default function Roles() {
       showNotice(
         "success",
         editing ? "Role atualizadu" : "Role kria",
-        `Role "${name}" atu hadia ${editing ? "atualiza" : "kria"} ho susesu.`,
+        `Role"${name}" atu hadia ${editing ? "atualiza" : "kria"} ho susesu.`,
       );
       await fetchRoles(false);
     } catch (error: any) {
       showNotice(
         "error",
-        editing ? "Labele atu muda role" : "Labele atu kria role",
+        editing ? "Labele atu atualiza dadus role" : "Labele atu kria role",
         getFriendlyError(error, editing ? "update" : "create"),
       );
     } finally {
@@ -281,7 +371,7 @@ export default function Roles() {
       {notice && (
         <NoticeToast notice={notice} onClose={() => setNotice(null)} />
       )}
-
+      
       {/* Hero Banner */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
         {/* Animated background blobs */}
@@ -304,16 +394,16 @@ export default function Roles() {
                 <Sparkles className="h-6 w-6 animate-pulse text-yellow-300" />
               </div>
               <p className="mt-2 text-base text-blue-100">
-                Konfigurasaun roles no permisaun utilizador
+                Konfigurasaun role no permisaun utilizador
               </p>
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <Users className="h-4 w-4" />
-                  {roles.length} Roles
+                  Permisaun Sistema
                 </span>
-                <span className="flex items-center gap-1.5">
+                 <span className="flex items-center gap-1.5">
                   <Lock className="h-4 w-4" />
-                  Seguransa
+                 Role {roles.length} 
                 </span>
               </div>
             </div>
@@ -337,8 +427,12 @@ export default function Roles() {
           </button>
         </div>
       </div>
-
-      <div className="mx-auto max-w-7xl space-y-6">
+      {/* 
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+      <SummaryCard title="Total Roles" value={roles.length} icon="shield" color="blue" />
+      <SummaryCard title="Roles Shown" value={filteredRoles.length} icon="search" color="green" />
+      <SummaryCard title="Role Names" value={new Set(roles.map((role) => role.role_name.trim().toLowerCase())).size} icon="check" color="purple" />
+    </div> */}
 
       {showForm && (
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg sm:p-6">
@@ -407,17 +501,15 @@ export default function Roles() {
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="relative w-full sm:w-64">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                <Search className="h-4 w-4" />
-              </span>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="search"
                 aria-label="Search roles"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search role name..."
+                placeholder="Buka naran role..."
                 disabled={loading || loadFailed}
-                className={`${inputClass} mt-0 pl-9 rounded-xl`}
+                className={`${inputClass} mt-0 pl-9`}
               />
             </div>
 
@@ -443,10 +535,7 @@ export default function Roles() {
         ) : loadFailed ? (
           <div className="flex min-h-60 flex-col items-center justify-center p-8 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600">
-              <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 8v4m0 4h.01" />
-              </svg>
+              <Icon name="alert" className="h-6 w-6" />
             </span>
             <h3 className="mt-3 font-bold text-slate-900">
               Labele karrega lista role nian
@@ -465,7 +554,7 @@ export default function Roles() {
         ) : filteredRoles.length === 0 ? (
           <div className="flex min-h-60 flex-col items-center justify-center p-8 text-center">
             <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-              <Search className="h-6 w-6" />
+              <Icon name="search" className="h-6 w-6" />
             </span>
             <h3 className="mt-3 font-bold text-slate-900">
               {search.trim() ? "No matching roles" : "No roles yet"}
@@ -482,9 +571,9 @@ export default function Roles() {
                   setShowForm(true);
                   setRoleName("");
                 }}
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 hover:scale-105 transition"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
               >
-                <Plus className="h-4 w-4" />
+                <Icon name="plus" className="h-4 w-4" />
                 Aumenta role
               </button>
             )}
@@ -510,7 +599,7 @@ export default function Roles() {
                     <td className="px-4 py-4 sm:px-5">
                       <div className="flex items-center gap-3">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                          <Shield className="h-5 w-5" />
+                          <Icon name="shield" />
                         </span>
                         <div>
                           <p className="font-semibold capitalize text-slate-900">
@@ -530,11 +619,9 @@ export default function Roles() {
                           aria-label={`Edit ${role.role_name}`}
                           onClick={() => handleEdit(role)}
                           disabled={!canInteract}
-                          className="inline-flex items-center cursor-pointer gap-1.5 rounded-lg border border-blue-100 px-3 py-2 text-xs font-bold text-blue-700 transition hover:scale-105 hover:bg-blue-50 disabled:opacity-50"
+                          className="inline-flex items-center cursor-pointer gap-1.5 rounded-lg border border-blue-100 px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-50 disabled:opacity-50"
                         >
-                          <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z" />
-                          </svg>
+                          <Icon name="edit" className="h-5 w-5" />
                         </button>
                         <button
                           type="button"
@@ -545,11 +632,9 @@ export default function Roles() {
                             setDeleteError("");
                           }}
                           disabled={!canInteract}
-                          className="inline-flex items-center cursor-pointer gap-1.5 rounded-lg border border-red-100 px-3 py-2 text-xs font-bold text-red-700 transition hover:scale-105 hover:bg-red-50 disabled:opacity-50"
+                          className="inline-flex items-center cursor-pointer gap-1.5 rounded-lg border border-red-100 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
                         >
-                          <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6" />
-                          </svg>
+                          <Icon name="trash" className="h-5 w-5" />
                         </button>
                       </div>
                     </td>
@@ -582,16 +667,10 @@ export default function Roles() {
                 className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl 
           ${deleteError ? "bg-red-100 text-red-600" : "bg-amber-100 text-amber-700"}`}
               >
-                <svg className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
-                  {deleteError ? (
-                    <>
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M12 8v4m0 4h.01" />
-                    </>
-                  ) : (
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6" />
-                  )}
-                </svg>
+                <Icon
+                  name={deleteError ? "alert" : "trash"}
+                  className="h-7 w-7"
+                />
               </div>
               <div className="mt-5 text-center">
                 <h2
@@ -662,7 +741,6 @@ export default function Roles() {
           </section>
         </div>
       )}
-      </div>
     </div>
   );
 }
