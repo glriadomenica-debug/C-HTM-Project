@@ -1045,7 +1045,7 @@ export default function Member() {
                             onClick={() => openEditForm(member)}
                             title="Hadia dadus"
                             aria-label={`Edit ${member.full_name}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-blue-100 bg-white text-blue-700 shadow-sm transition hover:scale-110 hover:border-blue-300 hover:bg-blue-600 hover:text-white hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-100 active:scale-100"
+                            className="inline-flex h-9 w-9 items-center cursor-pointer justify-center rounded-xl border border-blue-100 bg-white text-blue-700 shadow-sm transition hover:scale-110 hover:border-blue-300 hover:bg-blue-600 hover:text-white hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-100 active:scale-100"
                           >
                             <Edit2 className="h-4 w-4" strokeWidth={2} />
                           </button>
@@ -1054,7 +1054,7 @@ export default function Member() {
                             onClick={() => confirmDelete(member)}
                             title="Hamoos membru"
                             aria-label={`Delete ${member.full_name}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-red-100 bg-white text-red-600 shadow-sm transition hover:scale-110 hover:border-red-300 hover:bg-red-600 hover:text-white hover:shadow-md focus:outline-none focus:ring-4 focus:ring-red-100 active:scale-100"
+                            className="inline-flex h-9 w-9 items-center cursor-pointer justify-center rounded-xl border border-red-100 bg-white text-red-600 shadow-sm transition hover:scale-110 hover:border-red-300 hover:bg-red-600 hover:text-white hover:shadow-md focus:outline-none focus:ring-4 focus:ring-red-100 active:scale-100"
                           >
                             <Trash2 className="h-4 w-4" strokeWidth={2} />
                           </button>
@@ -1143,7 +1143,7 @@ export default function Member() {
             type="button"
             onClick={() => void fetchMembers()}
             disabled={loading}
-            className="group inline-flex items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2 font-semibold text-slate-700 shadow-sm transition hover:scale-105 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+            className="group inline-flex items-center cursor-pointer justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2 font-semibold text-slate-700 shadow-sm transition hover:scale-105 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
           >
             <RefreshCw className={`h-4 w-4 transition ${loading ? 'animate-spin' : 'group-hover:rotate-180'}`} strokeWidth={2} />
             Refresh lista
