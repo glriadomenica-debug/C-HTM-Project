@@ -866,7 +866,7 @@ export default function LoanPayment() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <TrendingUp className="h-4 w-4" />
-                  {paymentTotals.count} Transaksaun
+                 Transaksaun {paymentTotals.count}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <DollarSign className="h-4 w-4" />
@@ -902,7 +902,7 @@ export default function LoanPayment() {
       )}
 
       {/* Summary cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 cursor-pointer">
         {[
           {
             title: "Transaksaun Pagamentu",
