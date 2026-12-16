@@ -192,17 +192,46 @@ class MemberController extends Controller
     public function destroy(string $id)
     {
         try {
-            $member = Member::find($id);
+            return DB::transaction(function () use ($id) {
+                $member = Member::whereKey($id)
+                    ->lockForUpdate()
+                    ->first();
 
-            if (!$member) {
-                return ApiMessage::error('Member not found', 404);
-            }
+                if (!$member) {
+                    return ApiMessage::error('Member not found', 404);
+                }
 
-            $member->delete();
+                $hasDeposits = $member->deposits()->exists();
+                $hasLoans = $member->loans()->exists();
+                $hasLoanPayments = DB::table('loanpayments')
+                    ->join('loans', 'loanpayments.loan_id', '=', 'loans.id')
+                    ->where('loans.member_number', $member->member_number)
+                    ->exists();
 
-            return ApiMessage::success('Member deleted successfully',null, 200);
+                if ($hasDeposits || $hasLoans || $hasLoanPayments) {
+                    return ApiMessage::error(
+                        'Cannot delete member because they have deposits, loans, or loan payments.',
+                        null,
+                        409
+                    );
+                }
+
+                $member->delete();
+
+                return ApiMessage::success(
+                    'Member deleted successfully',
+                    null,
+                    200
+                );
+            });
         } catch (\Throwable $th) {
-            return ApiMessage::error('Unable to delete member. Check whether the member still has deposits or loans.', 409  );
+            report($th);
+
+            return ApiMessage::error(
+                'Unable to delete member. They may have related financial records.',
+                null,
+                409
+            );
         }
     }
 }
