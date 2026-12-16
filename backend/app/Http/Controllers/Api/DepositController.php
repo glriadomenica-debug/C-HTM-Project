@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Helpers\ApiMessage;
 use App\Http\Controllers\Controller;
 use App\Models\Deposit;
+use App\Models\Member;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class DepositController extends Controller
@@ -40,12 +42,40 @@ class DepositController extends Controller
         }
 
         try {
-            $deposit = Deposit::create($validator->validated());
-            $deposit->load('member');
+            $data = $validator->validated();
+            $result = DB::transaction(function () use ($data) {
+                Member::where('member_number', $data['member_number'])
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                if ($data['deposit_type'] === 'Withdrawal') {
+                    $availableBalance = $this->getBalanceInCents(
+                        $data['member_number']
+                    );
+                    $amount = (int) round((float) $data['amount'] * 100);
+
+                    if ($amount > $availableBalance) {
+                        return [
+                            'error' => $this->insufficientBalanceMessage(
+                                $availableBalance
+                            ),
+                        ];
+                    }
+                }
+
+                $deposit = Deposit::create($data);
+                $deposit->load('member');
+
+                return ['deposit' => $deposit];
+            });
+
+            if (isset($result['error'])) {
+                return ApiMessage::error($result['error'], null, 422);
+            }
 
             return ApiMessage::success(
                 'Deposit created successfully',
-                $deposit,
+                $result['deposit'],
                 201
             );
         } catch (\Throwable $th) {
@@ -93,12 +123,68 @@ class DepositController extends Controller
         }
 
         try {
-            $deposit->update($validator->validated());
-            $deposit->load('member');
+            $data = $validator->validated();
+            $result = DB::transaction(function () use ($id, $data) {
+                $deposit = Deposit::where('id', $id)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$deposit) {
+                    return ['error' => 'Deposit not found', 'status' => 404];
+                }
+
+                $memberNumber = $data['member_number']
+                    ?? $deposit->member_number;
+                $memberNumbers = array_unique([
+                    $deposit->member_number,
+                    $memberNumber,
+                ]);
+                sort($memberNumbers, SORT_STRING);
+
+                foreach ($memberNumbers as $number) {
+                    Member::where('member_number', $number)
+                        ->lockForUpdate()
+                        ->firstOrFail();
+                }
+
+                $depositType = $data['deposit_type']
+                    ?? $deposit->deposit_type;
+                $amount = (float) ($data['amount'] ?? $deposit->amount);
+
+                if ($depositType === 'Withdrawal') {
+                    $availableBalance = $this->getBalanceInCents(
+                        $memberNumber,
+                        (int) $deposit->id
+                    );
+                    $amountInCents = (int) round($amount * 100);
+
+                    if ($amountInCents > $availableBalance) {
+                        return [
+                            'error' => $this->insufficientBalanceMessage(
+                                $availableBalance
+                            ),
+                            'status' => 422,
+                        ];
+                    }
+                }
+
+                $deposit->update($data);
+                $deposit->load('member');
+
+                return ['deposit' => $deposit];
+            });
+
+            if (isset($result['error'])) {
+                return ApiMessage::error(
+                    $result['error'],
+                    null,
+                    $result['status']
+                );
+            }
 
             return ApiMessage::success(
                 'Deposit updated successfully',
-                $deposit,
+                $result['deposit'],
                 200
             );
         } catch (\Throwable $th) {
@@ -109,13 +195,27 @@ class DepositController extends Controller
     public function destroy(string $id)
     {
         try {
-            $deposit = Deposit::find($id);
+            $deleted = DB::transaction(function () use ($id) {
+                $deposit = Deposit::where('id', $id)
+                    ->lockForUpdate()
+                    ->first();
 
-            if (!$deposit) {
+                if (!$deposit) {
+                    return false;
+                }
+
+                Member::where('member_number', $deposit->member_number)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $deposit->delete();
+
+                return true;
+            });
+
+            if (!$deleted) {
                 return ApiMessage::error('Deposit not found', 404);
             }
-
-            $deposit->delete();
 
             return ApiMessage::success(
                 'Deposit deleted successfully',
@@ -125,5 +225,32 @@ class DepositController extends Controller
         } catch (\Throwable $th) {
             return ApiMessage::error($th->getMessage(), 500);
         }
+    }
+
+    private function getBalanceInCents(
+        string $memberNumber,
+        ?int $exceptDepositId = null
+    ): int {
+        $query = Deposit::where('member_number', $memberNumber);
+
+        if ($exceptDepositId !== null) {
+            $query->where('id', '!=', $exceptDepositId);
+        }
+
+        $balance = (float) $query
+            ->selectRaw(
+                "COALESCE(SUM(CASE WHEN deposit_type = 'Withdrawal' THEN -amount ELSE amount END), 0) as balance"
+            )
+            ->value('balance');
+
+        return (int) round($balance * 100);
+    }
+
+    private function insufficientBalanceMessage(int $availableBalance): string
+    {
+        return sprintf(
+            'Insufficient funds. Available balance is $%s.',
+            number_format($availableBalance / 100, 2, '.', ',')
+        );
     }
 }

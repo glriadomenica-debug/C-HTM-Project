@@ -444,6 +444,7 @@ export default function Deposit() {
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<"All" | DepositType>("All");
+  const [monthFilter, setMonthFilter] = useState("All");
 
   const [showForm, setShowForm] = useState(false);
   const [editingDeposit, setEditingDeposit] = useState<Deposit | null>(null);
@@ -498,10 +499,35 @@ export default function Deposit() {
     void fetchMembers();
   }, [fetchDeposits, fetchMembers]);
 
+  const monthOptions = useMemo(
+    () => {
+      const months = deposits
+        .map((deposit) => deposit.deposit_date.slice(0, 7))
+        .filter((month) => /^\d{4}-\d{2}$/.test(month));
+
+      if (monthFilter !== "All") months.push(monthFilter);
+
+      return Array.from(new Set(months)).sort((a, b) =>
+        b.localeCompare(a),
+      );
+    },
+    [deposits, monthFilter],
+  );
+
+  const monthlyDeposits = useMemo(
+    () =>
+      deposits.filter(
+        (deposit) =>
+          monthFilter === "All" ||
+          deposit.deposit_date.slice(0, 7) === monthFilter,
+      ),
+    [deposits, monthFilter],
+  );
+
   const filteredDeposits = useMemo(() => {
     const keyword = search.toLowerCase().trim();
 
-    return [...deposits]
+    return [...monthlyDeposits]
       .filter((deposit) => {
         const matchesType =
           typeFilter === "All" || deposit.deposit_type === typeFilter;
@@ -530,29 +556,53 @@ export default function Deposit() {
 
         return dateDifference || b.id - a.id;
       });
-  }, [deposits, members, search, typeFilter]);
+  }, [members, monthlyDeposits, search, typeFilter]);
 
   const totalDeposits = useMemo(
     () =>
-      deposits.reduce(
+      monthlyDeposits.reduce(
         (total, deposit) =>
           total + (isWithdrawal(deposit) ? 0 : getDepositAmount(deposit)),
         0,
       ),
-    [deposits],
+    [monthlyDeposits],
   );
 
   const totalWithdrawals = useMemo(
     () =>
-      deposits.reduce(
+      monthlyDeposits.reduce(
         (total, deposit) =>
           total + (isWithdrawal(deposit) ? getDepositAmount(deposit) : 0),
         0,
       ),
-    [deposits],
+    [monthlyDeposits],
   );
 
   const totalNet = totalDeposits - totalWithdrawals;
+
+  const withdrawalBalanceCents = useMemo(() => {
+    if (!form.member_number) return 0;
+
+    return deposits.reduce((balance, deposit) => {
+      if (
+        deposit.member_number !== form.member_number ||
+        deposit.id === editingDeposit?.id
+      ) {
+        return balance;
+      }
+
+      const amountCents = Math.round(getDepositAmount(deposit) * 100);
+      return balance + (isWithdrawal(deposit) ? -amountCents : amountCents);
+    }, 0);
+  }, [deposits, editingDeposit, form.member_number]);
+
+  const amountInCents = Math.round(Number(form.amount) * 100);
+  const withdrawalExceedsBalance =
+    form.deposit_type === "Withdrawal" &&
+    form.amount.trim() !== "" &&
+    Number(form.amount) > 0 &&
+    Number.isFinite(amountInCents) &&
+    amountInCents > withdrawalBalanceCents;
 
   const openCreateForm = () => {
     setEditingDeposit(null);
@@ -613,6 +663,17 @@ export default function Deposit() {
 
     if (!Number.isFinite(amount) || amount <= 0) {
       setMessage("Montante tenki bo'ot liu zero .");
+      setModal("error");
+      return;
+    }
+
+    if (
+      form.deposit_type === "Withdrawal" &&
+      Math.round(amount * 100) > withdrawalBalanceCents
+    ) {
+      setMessage(
+        `Fundus la sufisiente. Ita-nia balansu disponivel mak ${formatAmount(withdrawalBalanceCents / 100)}.`,
+      );
       setModal("error");
       return;
     }
@@ -701,7 +762,7 @@ export default function Deposit() {
 
   return (
     <div className="min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:space-y-6 sm:p-5 lg:p-6">
-            {/* Hero Banner */}
+      {/* Hero Banner */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
         {/* Animated background blobs */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -728,7 +789,7 @@ export default function Deposit() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <DollarSign className="h-4 w-4" />
-                  {deposits.length} Transasaun
+                  {monthlyDeposits.length} Transasaun
                 </span>
               </div>
             </div>
@@ -739,7 +800,10 @@ export default function Deposit() {
             onClick={openCreateForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
           >
-            <Plus className="h-5 w-5 transition group-hover:rotate-12" strokeWidth={2} />
+            <Plus
+              className="h-5 w-5 transition group-hover:rotate-12"
+              strokeWidth={2}
+            />
             Aumenta Depositu Foun
           </button>
         </div>
@@ -748,7 +812,7 @@ export default function Deposit() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           title="Total Transaksaun"
-          value={deposits.length.toLocaleString()}
+          value={monthlyDeposits.length.toLocaleString()}
           color="blue"
           icon="transactions"
         />
@@ -805,7 +869,7 @@ export default function Deposit() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <div className="relative w-full sm:w-64">
                 <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
                   <Search className="h-5 w-5" strokeWidth={2} />
@@ -820,6 +884,23 @@ export default function Deposit() {
                   className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 cursor-pointer"
                 />
               </div>
+
+              <select
+                value={monthFilter}
+                onChange={(event) => setMonthFilter(event.target.value)}
+                aria-label="Filter by month"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:w-48 cursor-pointer"
+              >
+                <option value="All">Fulan hotu</option>
+                {monthOptions.map((month) => (
+                  <option key={month} value={month}>
+                    {new Date(`${month}-01T00:00:00`).toLocaleDateString(
+                      "en-US",
+                      { month: "long", year: "numeric" },
+                    )}
+                  </option>
+                ))}
+              </select>
 
               <select
                 value={typeFilter}
@@ -861,7 +942,7 @@ export default function Deposit() {
               <strong className="text-slate-800">
                 {filteredDeposits.length}
               </strong>{" "}
-              husi {deposits.length}
+              husi {monthlyDeposits.length}
             </span>
           </div>
         </div>
@@ -883,21 +964,28 @@ export default function Deposit() {
             <h3 className="mt-4 font-semibold text-slate-900">
               {search.trim() || typeFilter !== "All"
                 ? "La iha transaksaun ne'ebe korresponde"
+                : monthFilter !== "All"
+                  ? "La iha transaksaun iha fulan ne'e"
                 : "Seidauk iha transaksaun depositu"}
             </h3>
 
             <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-slate-500">
               {search.trim() || typeFilter !== "All"
-                ? "Koko muda filtru tipu transaksaun."
+                ? "Koko muda filtru fulan ka tipu transaksaun."
+                : monthFilter !== "All"
+                  ? "Hili fulan seluk ka haree fulan hotu."
                 : "Aumenta transaksaun ida atu hahu rejistu depositu membru nian."}
             </p>
 
-            {(search.trim() || typeFilter !== "All") && (
+            {(search.trim() ||
+              typeFilter !== "All" ||
+              monthFilter !== "All") && (
               <button
                 type="button"
                 onClick={() => {
                   setSearch("");
                   setTypeFilter("All");
+                  setMonthFilter("All");
                 }}
                 className="mt-4 rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
               >
@@ -1175,7 +1263,10 @@ export default function Deposit() {
             <strong className="text-slate-800">
               {filteredDeposits.length}
             </strong>{" "}
-            of <strong className="text-slate-800">{deposits.length}</strong>{" "}
+            of{" "}
+            <strong className="text-slate-800">
+              {monthlyDeposits.length}
+            </strong>{" "}
             transactions
           </p>
 
@@ -1339,9 +1430,19 @@ export default function Deposit() {
                           Transaksaun Levantamentu
                         </p>
                         <p className="mt-1 text-sm leading-5 text-amber-800">
-                          This transaction will be treated as money withdrawn
-                          from member savings in the report calculations.
+                          Balansu disponivel:{" "}
+                          {formatAmount(withdrawalBalanceCents / 100)}.
                         </p>
+                        {withdrawalExceedsBalance && (
+                          <p
+                            role="alert"
+                            className="mt-2 text-sm font-semibold text-red-700"
+                          >
+                            Fundus la sufisiente. Membru ne'e la bele halo
+                            transaksaun levantamentu. Favor hatama montante
+                            ne'ebe la iha liu husi balansu.
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1360,7 +1461,12 @@ export default function Deposit() {
 
                 <button
                   type="submit"
-                  disabled={saving || loadingMembers || members.length === 0}
+                  disabled={
+                    saving ||
+                    loadingMembers ||
+                    members.length === 0 ||
+                    withdrawalExceedsBalance
+                  }
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                 >
                   {saving && <Spinner />}
