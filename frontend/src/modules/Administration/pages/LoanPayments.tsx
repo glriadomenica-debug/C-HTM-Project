@@ -15,6 +15,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import api from "../../../services/api";
+import { calculateLoanAccrual } from "../../../services/loanAccrual";
 
 type ModalType = "confirm" | "success" | "error" | "warning";
 type PaymentMethod = "Cash" | "Bank Transfer";
@@ -185,45 +186,6 @@ const getBorrowerNumber = (loan: Loan): string =>
 const roundMoney = (value: number): number =>
   Math.round((value + Number.EPSILON) * 100) / 100;
 
-const getLoanTotal = (loan: Loan): number => {
-  const principal = toNumber(loan.loan_amount);
-  const storedTotal = toNumber(loan.total_amount ?? loan.total_loan_amount);
-
-  // Use the stored total when it includes interest.
-  if (storedTotal > principal) {
-    return roundMoney(storedTotal);
-  }
-
-  // Match the interest tiers used in loan.tsx.
-  const isMember = Boolean(loan.member_number);
-  const savedRate = toNumber(loan.interest_rate ?? loan.interest_percentage);
-
-  let rate = savedRate;
-
-  if (rate <= 0) {
-    if (isMember) {
-      if (principal < 1000) rate = 4.0;
-      else if (principal < 3000) rate = 3.5;
-      else if (principal < 5000) rate = 2.75;
-      else if (principal < 7500) rate = 2.0;
-      else if (principal < 10000) rate = 1.5;
-      else rate = 1.0;
-    } else {
-      if (principal < 5000) rate = 5.0;
-      else if (principal < 10000) rate = 4.0;
-      else rate = 3.5;
-    }
-  }
-
-  const calculatedInterest = roundMoney((principal * rate) / 100);
-
-  const savedInterest = toNumber(loan.interest_amount ?? loan.interest);
-
-  const interest = savedInterest > 0 ? savedInterest : calculatedInterest;
-
-  return roundMoney(principal + interest);
-};
-
 const getPaymentLoan = (payment: LoanPayment, loans: Loan[]): Loan | null => {
   const listedLoan = loans.find(
     (item) => Number(item.id) === Number(payment.loan_id),
@@ -251,63 +213,55 @@ const getPaymentLoan = (payment: LoanPayment, loans: Loan[]): Loan | null => {
   };
 };
 
-const getLoanPaid = (loan: Loan, payments: LoanPayment[]): number => {
+const getLoanPayments = (loan: Loan, payments: LoanPayment[]): LoanPayment[] => {
   const loanPayments = payments.filter(
     (payment) => Number(payment.loan_id) === Number(loan.id),
   );
 
-  if (loanPayments.length > 0) {
-    return roundMoney(
-      loanPayments.reduce((sum, payment) => sum + toNumber(payment.amount), 0),
-    );
-  }
-
-  return roundMoney(
-    (loan.payments || []).reduce(
-      (sum, payment) => sum + toNumber(payment.amount),
-      0,
-    ),
-  );
+  return loanPayments.length > 0 ? loanPayments : loan.payments || [];
 };
 
-const getLoanBalance = (loan: Loan, paid: number): number =>
-  Math.max(0, roundMoney(getLoanTotal(loan) - paid));
+const getLoanAccrual = (
+  loan: Loan,
+  payments: LoanPayment[],
+  asOfDate = today(),
+  excludedPaymentId?: number,
+  throughPaymentId?: number,
+) =>
+  calculateLoanAccrual(
+    loan,
+    asOfDate,
+    getLoanPayments(loan, payments),
+    excludedPaymentId,
+    throughPaymentId,
+  );
 
-const isFullyPaid = (loan: Loan, paid: number): boolean =>
-  getLoanBalance(loan, paid) <= 0.009;
+const getLoanBalance = (
+  loan: Loan,
+  payments: LoanPayment[],
+  asOfDate = today(),
+  excludedPaymentId?: number,
+): number =>
+  getLoanAccrual(loan, payments, asOfDate, excludedPaymentId).balance;
 
 const getPaymentProgress = (
   payment: LoanPayment,
   loan: Loan,
   payments: LoanPayment[],
 ): PaymentProgress => {
-  const loanTotal = getLoanTotal(loan);
-  const currentDate = (payment.payment_date || "").slice(0, 10);
-
-  const paidCents = payments.reduce((sum, item) => {
-    if (Number(item.loan_id) !== Number(payment.loan_id)) {
-      return sum;
-    }
-
-    const itemDate = (item.payment_date || "").slice(0, 10);
-
-    const occurredBeforeOrAt =
-      itemDate < currentDate ||
-      (itemDate === currentDate && Number(item.id) <= Number(payment.id));
-
-    if (!occurredBeforeOrAt) return sum;
-
-    return sum + Math.round(toNumber(item.amount) * 100);
-  }, 0);
-
-  const totalCents = Math.round(loanTotal * 100);
-  const balanceCents = Math.max(0, totalCents - paidCents);
+  const progress = getLoanAccrual(
+    loan,
+    payments,
+    payment.payment_date,
+    undefined,
+    payment.id,
+  );
 
   return {
-    total: totalCents / 100,
-    paid: paidCents / 100,
-    balance: balanceCents / 100,
-    fullyPaid: balanceCents <= 0,
+    total: progress.totalDue,
+    paid: progress.paid,
+    balance: progress.balance,
+    fullyPaid: progress.balance <= 0.009,
   };
 };
 
@@ -506,8 +460,7 @@ export default function LoanPayment() {
               return false;
             }
 
-            const paid = getLoanPaid(loan, payments);
-            const remaining = getLoanBalance(loan, paid);
+            const remaining = getLoanBalance(loan, payments);
 
             return remaining > 0.009;
           });
@@ -529,8 +482,7 @@ export default function LoanPayment() {
               return false;
             }
 
-            const paid = getLoanPaid(loan, payments);
-            const remaining = getLoanBalance(loan, paid);
+            const remaining = getLoanBalance(loan, payments);
 
             return remaining > 0.009;
           });
@@ -574,25 +526,22 @@ export default function LoanPayment() {
       };
     }
 
-    const paid = getLoanPaid(selectedLoan, payments);
-    const total = getLoanTotal(selectedLoan);
-    const balance = getLoanBalance(selectedLoan, paid);
+    const progress = getLoanAccrual(
+      selectedLoan,
+      payments,
+      form.payment_date || today(),
+      editingPayment?.id,
+    );
 
     return {
-      paid,
-      total,
-      balance,
-      fullyPaid: isFullyPaid(selectedLoan, paid),
+      paid: progress.paid,
+      total: progress.totalDue,
+      balance: progress.balance,
+      fullyPaid: progress.balance <= 0.009,
     };
-  }, [selectedLoan, payments]);
+  }, [selectedLoan, payments, form.payment_date, editingPayment]);
 
-  const previousPaymentAmount = editingPayment
-    ? toNumber(editingPayment.amount)
-    : 0;
-
-  const maximumAllowedPayment = roundMoney(
-    selectedLoanProgress.balance + previousPaymentAmount,
-  );
+  const maximumAllowedPayment = selectedLoanProgress.balance;
 
   const enteredPaymentAmount = Number(form.amount);
 
@@ -692,8 +641,9 @@ export default function LoanPayment() {
   const handleLoanChange = (value: string) => {
     const loan = loans.find((item) => String(item.id) === value);
 
-    const paid = loan ? getLoanPaid(loan, payments) : 0;
-    const balance = loan ? getLoanBalance(loan, paid) : 0;
+    const balance = loan
+      ? getLoanBalance(loan, payments, form.payment_date)
+      : 0;
 
     setForm((previous) => ({
       ...previous,
@@ -742,8 +692,7 @@ export default function LoanPayment() {
       return;
     }
 
-    const paid = getLoanPaid(selectedLoan, payments);
-    const remaining = getLoanBalance(selectedLoan, paid);
+    const remaining = selectedLoanProgress.balance;
     const maximumAllowed = maximumAllowedPayment;
 
     if (!editingPayment && remaining <= 0.009) {
@@ -1499,10 +1448,14 @@ export default function LoanPayment() {
                     </option>
 
                     {availableLoans.map((loan) => {
-                      const paid = getLoanPaid(loan, payments);
-                      const total = getLoanTotal(loan);
-                      const remaining = getLoanBalance(loan, paid);
-                      const fullyPaid = isFullyPaid(loan, paid);
+                      const progress = getLoanAccrual(
+                        loan,
+                        payments,
+                        form.payment_date,
+                      );
+                      const total = progress.totalDue;
+                      const remaining = progress.balance;
+                      const fullyPaid = progress.balance <= 0.009;
 
                       return (
                         <option key={loan.id} value={loan.id}>
