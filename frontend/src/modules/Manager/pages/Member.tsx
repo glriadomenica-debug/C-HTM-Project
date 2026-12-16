@@ -186,6 +186,10 @@ function getLoanCount(member: Member): number {
   return member.loans_count ?? member.loans?.length ?? 0;
 }
 
+function hasFinancialRecords(member: Member): boolean {
+  return getDepositCount(member) > 0 || getLoanCount(member) > 0;
+}
+
 function reportRows(members: Member[]): MemberReportRow[] {
   return members.map((member, index) => ({
     "No.": index + 1,
@@ -632,7 +636,7 @@ export default function Member() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <div className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
-                  Aktivu {activeMembers} 
+                  Aktivu {activeMembers}
                 </span>
                 <span className="text-blue-200">•</span>
                 <span>La Aktivu {inactiveMembers} </span>
@@ -647,7 +651,10 @@ export default function Member() {
             onClick={openCreateForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg cursor-pointer transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100"
           >
-            <UserPlus className="h-5 w-5 transition group-hover:rotate-12" strokeWidth={2} />
+            <UserPlus
+              className="h-5 w-5 transition group-hover:rotate-12"
+              strokeWidth={2}
+            />
             Aumenta Membru Foun
           </button>
         </div>
@@ -680,7 +687,10 @@ export default function Member() {
         />
       </div>
 
-      <section className="animate-fade-in-up overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg backdrop-blur-xl transition-all duration-300 hover:shadow-xl" style={{ animationDelay: "300ms" }}>
+      <section
+        className="animate-fade-in-up overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg backdrop-blur-xl transition-all duration-300 hover:shadow-xl"
+        style={{ animationDelay: "300ms" }}
+      >
         <div className="border-b border-slate-200 bg-gradient-to-r from-white to-slate-50/50 p-4 sm:p-5 print:hidden">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div>
@@ -721,7 +731,10 @@ export default function Member() {
                 >
                   <Download className="h-5 w-5" strokeWidth={2} />
                   Export
-                  <ChevronDown className={`h-4 w-4 transition ${exportOpen ? 'rotate-180' : ''}`} strokeWidth={2} />
+                  <ChevronDown
+                    className={`h-4 w-4 transition ${exportOpen ? "rotate-180" : ""}`}
+                    strokeWidth={2}
+                  />
                 </button>
 
                 {exportOpen && (
@@ -741,7 +754,12 @@ export default function Member() {
                         onClick={printReport}
                       />
                       <ExportOption
-                        icon={<FileSpreadsheet className="h-5 w-5" strokeWidth={2} />}
+                        icon={
+                          <FileSpreadsheet
+                            className="h-5 w-5"
+                            strokeWidth={2}
+                          />
+                        }
                         title="Excel"
                         description="Download .xlsx file"
                         color="green"
@@ -755,7 +773,9 @@ export default function Member() {
                         onClick={exportWord}
                       />
                       <ExportOption
-                        icon={<FileBarChart className="h-5 w-5" strokeWidth={2} />}
+                        icon={
+                          <FileBarChart className="h-5 w-5" strokeWidth={2} />
+                        }
                         title="CSV"
                         description="Download .csv file"
                         color="purple"
@@ -915,8 +935,14 @@ export default function Member() {
                       <button
                         type="button"
                         onClick={() => confirmDelete(member)}
+                        disabled={hasFinancialRecords(member)}
+                        title={
+                          hasFinancialRecords(member)
+                            ? "Labele hamoos membru ne'ebé iha depositu, emprestimu ka loan payment."
+                            : "Hamoos membru"
+                        }
                         aria-label={`Delete ${member.full_name}`}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 shadow-sm transition hover:scale-105 hover:border-red-300 hover:bg-red-50 hover:shadow-md active:scale-100 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 shadow-sm transition hover:scale-105 hover:border-red-300 hover:bg-red-50 hover:shadow-md active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
                       >
                         <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
                         Hamoos
@@ -1052,9 +1078,14 @@ export default function Member() {
                           <button
                             type="button"
                             onClick={() => confirmDelete(member)}
-                            title="Hamoos membru"
+                            disabled={hasFinancialRecords(member)}
+                            title={
+                              hasFinancialRecords(member)
+                                ? "Labele hamoos membru ne'ebé iha depositu, emprestimu ka loan payment."
+                                : "Hamoos membru"
+                            }
                             aria-label={`Delete ${member.full_name}`}
-                            className="inline-flex h-9 w-9 items-center cursor-pointer justify-center rounded-xl border border-red-100 bg-white text-red-600 shadow-sm transition hover:scale-110 hover:border-red-300 hover:bg-red-600 hover:text-white hover:shadow-md focus:outline-none focus:ring-4 focus:ring-red-100 active:scale-100"
+                            className="inline-flex h-9 w-9 items-center cursor-pointer justify-center rounded-xl border border-red-100 bg-white text-red-600 shadow-sm transition hover:scale-110 hover:border-red-300 hover:bg-red-600 hover:text-white hover:shadow-md focus:outline-none focus:ring-4 focus:ring-red-100 active:scale-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
                           >
                             <Trash2 className="h-4 w-4" strokeWidth={2} />
                           </button>
@@ -1145,7 +1176,10 @@ export default function Member() {
             disabled={loading}
             className="group inline-flex items-center cursor-pointer justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2 font-semibold text-slate-700 shadow-sm transition hover:scale-105 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
           >
-            <RefreshCw className={`h-4 w-4 transition ${loading ? 'animate-spin' : 'group-hover:rotate-180'}`} strokeWidth={2} />
+            <RefreshCw
+              className={`h-4 w-4 transition ${loading ? "animate-spin" : "group-hover:rotate-180"}`}
+              strokeWidth={2}
+            />
             Refresh lista
           </button>
         </footer>
@@ -1192,7 +1226,10 @@ export default function Member() {
                 ) : (
                   <FormField label="Numeru Membru">
                     <div className="mt-1 flex min-h-[42px] items-center gap-2 rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50 px-3.5 py-2.5">
-                      <CheckCircle className="h-5 w-5 text-blue-600" strokeWidth={2} />
+                      <CheckCircle
+                        className="h-5 w-5 text-blue-600"
+                        strokeWidth={2}
+                      />
                       <span className="text-sm font-medium text-blue-800">
                         Sistema mak kria automatika
                       </span>
@@ -1333,8 +1370,8 @@ export default function Member() {
                   disabled={saving}
                   className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                   {saving && <Spinner />}
-                  {saving }
+                  {saving && <Spinner />}
+                  {saving}
                   {saving
                     ? "Rai dadus..."
                     : editingMember
@@ -1401,8 +1438,8 @@ export default function Member() {
                     disabled={deleting}
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-200 disabled:cursor-not-allowed cursor-pointer disabled:opacity-60"
                   >
-                     {deleting && <Spinner />}
-                    {deleting }
+                    {deleting && <Spinner />}
+                    {deleting}
                     {deleting ? "Hamoos..." : "Konfirma"}
                   </button>
                 </>
@@ -1581,7 +1618,9 @@ function StatusBadge({ status }: { status?: MembershipStatus }) {
     >
       <span
         className={`h-2 w-2 rounded-full ${
-          active ? "animate-pulse bg-green-500 shadow-sm shadow-green-500/50" : "bg-slate-400"
+          active
+            ? "animate-pulse bg-green-500 shadow-sm shadow-green-500/50"
+            : "bg-slate-400"
         }`}
       />
 
@@ -1642,10 +1681,13 @@ function ExportOption({
   onClick: () => void;
 }) {
   const colors = {
-    slate: "bg-gradient-to-br from-slate-100 to-slate-200 text-slate-700 group-hover:from-slate-200 group-hover:to-slate-300",
-    green: "bg-gradient-to-br from-green-100 to-emerald-100 text-green-700 group-hover:from-green-200 group-hover:to-emerald-200",
+    slate:
+      "bg-gradient-to-br from-slate-100 to-slate-200 text-slate-700 group-hover:from-slate-200 group-hover:to-slate-300",
+    green:
+      "bg-gradient-to-br from-green-100 to-emerald-100 text-green-700 group-hover:from-green-200 group-hover:to-emerald-200",
     blue: "bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-700 group-hover:from-blue-200 group-hover:to-indigo-200",
-    purple: "bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 group-hover:from-purple-200 group-hover:to-fuchsia-200",
+    purple:
+      "bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 group-hover:from-purple-200 group-hover:to-fuchsia-200",
   };
 
   return (
