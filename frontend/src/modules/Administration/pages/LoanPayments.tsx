@@ -58,7 +58,7 @@ interface LoanPayment {
 }
 
 interface PaymentProgress {
-  total: number;
+  amountDue: number;
   paid: number;
   balance: number;
   fullyPaid: boolean;
@@ -84,6 +84,10 @@ interface ApiError {
 }
 
 const today = () => new Date().toISOString().slice(0, 10);
+const currentMonth = () => {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+};
 
 const emptyForm: PaymentForm = {
   borrower_type: "",
@@ -213,7 +217,10 @@ const getPaymentLoan = (payment: LoanPayment, loans: Loan[]): Loan | null => {
   };
 };
 
-const getLoanPayments = (loan: Loan, payments: LoanPayment[]): LoanPayment[] => {
+const getLoanPayments = (
+  loan: Loan,
+  payments: LoanPayment[],
+): LoanPayment[] => {
   const loanPayments = payments.filter(
     (payment) => Number(payment.loan_id) === Number(loan.id),
   );
@@ -244,6 +251,9 @@ const getLoanBalance = (
 ): number =>
   getLoanAccrual(loan, payments, asOfDate, excludedPaymentId).balance;
 
+/**
+ * Calculate accrued progress at the payment date, in payment order.
+ */
 const getPaymentProgress = (
   payment: LoanPayment,
   loan: Loan,
@@ -256,9 +266,16 @@ const getPaymentProgress = (
     undefined,
     payment.id,
   );
+  const beforePayment = getLoanAccrual(
+    loan,
+    payments,
+    payment.payment_date,
+    payment.id,
+    payment.id,
+  );
 
   return {
-    total: progress.totalDue,
+    amountDue: beforePayment.balance,
     paid: progress.paid,
     balance: progress.balance,
     fullyPaid: progress.balance <= 0.009,
@@ -279,6 +296,7 @@ export default function LoanPayment() {
   const [search, setSearch] = useState("");
   const [methodFilter, setMethodFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [monthFilter, setMonthFilter] = useState(currentMonth());
 
   const [showForm, setShowForm] = useState(false);
   const [editingPayment, setEditingPayment] = useState<LoanPayment | null>(
@@ -380,30 +398,41 @@ export default function LoanPayment() {
     void fetchBorrowers();
   }, [refreshData, fetchBorrowers]);
 
+  const monthlyPayments = useMemo(
+    () =>
+      payments.filter(
+        (payment) => payment.payment_date.slice(0, 7) === monthFilter,
+      ),
+    [payments, monthFilter],
+  );
+
   const paymentTotals = useMemo(() => {
-    const cash = payments
+    const cash = monthlyPayments
       .filter((payment) => payment.payment_method === "Cash")
       .reduce((sum, payment) => sum + toNumber(payment.amount), 0);
 
-    const bankTransfer = payments
+    const bankTransfer = monthlyPayments
       .filter((payment) => payment.payment_method === "Bank Transfer")
       .reduce((sum, payment) => sum + toNumber(payment.amount), 0);
 
     return {
-      count: payments.length,
+      count: monthlyPayments.length,
       total: roundMoney(
-        payments.reduce((sum, payment) => sum + toNumber(payment.amount), 0),
+        monthlyPayments.reduce(
+          (sum, payment) => sum + toNumber(payment.amount),
+          0,
+        ),
       ),
       cash: roundMoney(cash),
       bankTransfer: roundMoney(bankTransfer),
     };
-  }, [payments]);
+  }, [monthlyPayments]);
 
   const filteredPayments = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
     // Newest transaction first; ID breaks ties on the same date.
-    const orderedPayments = [...payments].sort((a, b) => {
+    const orderedPayments = [...monthlyPayments].sort((a, b) => {
       const dateA = (a.payment_date || "").slice(0, 10);
       const dateB = (b.payment_date || "").slice(0, 10);
 
@@ -446,7 +475,7 @@ export default function LoanPayment() {
 
       return matchesSearch && matchesMethod && matchesStatus;
     });
-  }, [payments, loans, search, methodFilter, statusFilter]);
+  }, [monthlyPayments, payments, loans, search, methodFilter, statusFilter]);
 
   const borrowerOptions = useMemo(() => {
     if (form.borrower_type === "member") {
@@ -808,7 +837,7 @@ export default function LoanPayment() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <TrendingUp className="h-4 w-4" />
-                  {paymentTotals.count} Transaksaun
+                  Transaksaun {paymentTotals.count}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <DollarSign className="h-4 w-4" />
@@ -823,7 +852,10 @@ export default function LoanPayment() {
             onClick={openCreateForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
           >
-            <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            <Plus
+              className="h-5 w-5 transition group-hover:rotate-90"
+              strokeWidth={2}
+            />
             Aumenta dadus
           </button>
         </div>
@@ -844,7 +876,7 @@ export default function LoanPayment() {
       )}
 
       {/* Summary cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 cursor-pointer">
         {[
           {
             title: "Transaksaun Pagamentu",
@@ -933,7 +965,7 @@ export default function LoanPayment() {
               <button
                 type="button"
                 onClick={() => {
-                  window.location.href = "/administration/loanpayreport";
+                  window.location.href = "/superadmin/loanpayreport";
                 }}
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white"
               >
@@ -965,13 +997,16 @@ export default function LoanPayment() {
                 disabled={loading}
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl active:scale-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} strokeWidth={2} />
+                <RefreshCw
+                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                  strokeWidth={2}
+                />
                 {loading ? "Refreshing..." : "Refresh"}
               </button>
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-4">
             <div>
               <label
                 htmlFor="payment-search"
@@ -980,7 +1015,10 @@ export default function LoanPayment() {
                 Search
               </label>
               <div className="group relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition group-focus-within:text-blue-500" strokeWidth={2} />
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition group-focus-within:text-blue-500"
+                  strokeWidth={2}
+                />
                 <input
                   id="payment-search"
                   type="search"
@@ -990,6 +1028,27 @@ export default function LoanPayment() {
                   className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 cursor-pointer"
                 />
               </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="payment-month-filter"
+                className="mb-1.5 block text-sm font-medium text-gray-700"
+              >
+                Fulan pagamentu
+              </label>
+              <input
+                id="payment-month-filter"
+                type="month"
+                value={monthFilter}
+                onChange={(event) => {
+                  if (event.target.value) {
+                    setMonthFilter(event.target.value);
+                  }
+                }}
+                className="w-full cursor-pointer rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                aria-label="Filter payments by month"
+              />
             </div>
 
             <div>
@@ -1050,7 +1109,9 @@ export default function LoanPayment() {
             <p className="mt-1 text-sm text-gray-500">
               {search || methodFilter !== "All" || statusFilter !== "All"
                 ? "Muda filtru no koko fila-fali."
-                : "Aumenta pagamentu ida atu hahu. "}
+                : monthlyPayments.length === 0
+                  ? "La iha pagamentu ba fulan ne'e."
+                  : "Aumenta pagamentu ida atu hahu. "}
             </p>
           </div>
         ) : (
@@ -1124,7 +1185,7 @@ export default function LoanPayment() {
                       </td>
 
                       <td className="whitespace-nowrap px-5 py-4 text-right font-medium text-gray-900">
-                        {progress ? formatCurrency(progress.total) : "-"}
+                        {progress ? formatCurrency(progress.amountDue) : "-"}
                       </td>
 
                       {/* The amount received in this individual transaction */}
@@ -1217,8 +1278,8 @@ export default function LoanPayment() {
 
         {!loading && filteredPayments.length > 0 && (
           <div className="border-t border-gray-200 px-5 py-3 text-xs text-gray-500">
-            Showing {filteredPayments.length} of {payments.length} payment
-            records
+            Showing {filteredPayments.length} of {monthlyPayments.length}{" "}
+            payment records
           </div>
         )}
       </section>
