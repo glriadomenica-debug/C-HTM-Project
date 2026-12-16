@@ -7,6 +7,7 @@ use App\Models\LoanPayment;
 use App\Helpers\ApiMessage;
 use App\Http\Controllers\Controller;
 use App\Services\AutomaticLedgerService;
+use App\Services\LoanAccrualCalculator;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,8 @@ class LoanpaymentController extends Controller
      */
     public function store(
         Request $request,
-        AutomaticLedgerService $ledgerService
+        AutomaticLedgerService $ledgerService,
+        LoanAccrualCalculator $accrualCalculator
     ) {
         $validator = Validator::make($request->all(), [
             'loan_id' => 'required|exists:loans,id',
@@ -70,7 +72,8 @@ class LoanpaymentController extends Controller
         $result = DB::transaction(function () use (
             $data,
             $ledgerService,
-            $paymentDate
+            $paymentDate,
+            $accrualCalculator
         ) {
             $loan = Loan::where('id', $data['loan_id'])
                 ->lockForUpdate()
@@ -83,17 +86,8 @@ class LoanpaymentController extends Controller
                 ];
             }
 
-            $loanTotal = $this->getLoanTotal($loan);
-
-            $alreadyPaid = (float) LoanPayment::where(
-                'loan_id',
-                $loan->id
-            )->sum('amount');
-
-            $remaining = round(
-                max(0, $loanTotal - $alreadyPaid),
-                2
-            );
+            $remaining = $accrualCalculator
+                ->snapshot($loan, $paymentDate)['balance'];
 
             $amount = round(
                 (float) $data['amount'],
@@ -136,6 +130,7 @@ class LoanpaymentController extends Controller
         if (isset($result['error'])) {
             return ApiMessage::error(
                 $result['error'],
+                null,
                 $result['status']
             );
         }
@@ -152,7 +147,8 @@ class LoanpaymentController extends Controller
     public function update(
         Request $request,
         $id,
-        AutomaticLedgerService $ledgerService
+        AutomaticLedgerService $ledgerService,
+        LoanAccrualCalculator $accrualCalculator
     ) {
         $validator = Validator::make($request->all(), [
             'loan_id' => 'sometimes|required|exists:loans,id',
@@ -189,7 +185,8 @@ class LoanpaymentController extends Controller
         $result = DB::transaction(function () use (
             $data,
             $id,
-            $ledgerService
+            $ledgerService,
+            $accrualCalculator
         ) {
             $payment = LoanPayment::where('id', $id)
                 ->lockForUpdate()
@@ -223,19 +220,13 @@ class LoanpaymentController extends Controller
                 ];
             }
 
-            $loanTotal = $this->getLoanTotal($loan);
-
-            $otherPayments = (float) LoanPayment::where(
-                'loan_id',
-                $targetLoanId
-            )
-                ->where('id', '!=', $payment->id)
-                ->sum('amount');
-
-            $remaining = round(
-                max(0, $loanTotal - $otherPayments),
-                2
-            );
+            $targetDate = $data['payment_date']
+                ?? Carbon::parse($payment->payment_date)->toDateString();
+            $remaining = $accrualCalculator->snapshot(
+                $loan,
+                $targetDate,
+                (int) $payment->id
+            )['balance'];
 
             $newAmount = round(
                 (float) ($data['amount'] ?? $payment->amount),
@@ -289,6 +280,7 @@ class LoanpaymentController extends Controller
         if (isset($result['error'])) {
             return ApiMessage::error(
                 $result['error'],
+                null,
                 $result['status']
             );
         }
@@ -354,83 +346,4 @@ class LoanpaymentController extends Controller
         );
     }
 
-    /**
-     * Calculate the full loan total, including interest.
-     */
-    private function getLoanTotal(Loan $loan): float
-    {
-        $principal = round(
-            (float) ($loan->loan_amount ?? 0),
-            2
-        );
-
-        $storedTotal = round(
-            (float) ($loan->total_amount ?? 0),
-            2
-        );
-
-        $interest = round(
-            (float) ($loan->interest_amount ?? 0),
-            2
-        );
-
-        $rate = (float) ($loan->interest_rate ?? 0);
-
-        if ($storedTotal > $principal) {
-            return $storedTotal;
-        }
-
-        if ($interest > 0) {
-            return round($principal + $interest, 2);
-        }
-
-        if ($rate > 0 && $rate < 1) {
-            $rate *= 100;
-        }
-
-        if ($rate > 0) {
-            $interest = round(
-                $principal * $rate / 100,
-                2
-            );
-
-            return round($principal + $interest, 2);
-        }
-
-        $isMember = $loan->member()->exists();
-
-        if ($isMember) {
-            if ($principal < 1000) {
-                $rate = 4;
-            } elseif ($principal < 3000) {
-                $rate = 3.5;
-            } elseif ($principal < 5000) {
-                $rate = 2.75;
-            } elseif ($principal < 7500) {
-                $rate = 2;
-            } elseif ($principal < 10000) {
-                $rate = 1.5;
-            } else {
-                $rate = 1;
-            }
-        } else {
-            if ($principal < 5000) {
-                $rate = 5;
-            } elseif ($principal < 10000) {
-                $rate = 4;
-            } else {
-                $rate = 3.5;
-            }
-        }
-
-        $interest = round(
-            $principal * $rate / 100,
-            2
-        );
-
-        return round(
-            $principal + $interest,
-            2
-        );
-    }
 }
