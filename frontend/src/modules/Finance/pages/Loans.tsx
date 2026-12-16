@@ -16,6 +16,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import api from "../../../services/api";
+import { calculateLoanAccrual } from "../../../services/loanAccrual";
 
 type ModalType = "confirm" | "success" | "error" | "warning";
 type OwnerType = "member" | "nonmember";
@@ -78,6 +79,21 @@ const emptyForm: LoanForm = {
   loan_date: new Date().toISOString().slice(0, 10),
   loan_amount: "",
 };
+
+const monthNames = [
+  "Janeiru",
+  "Fevereiru",
+  "Marsu",
+  "Abril",
+  "Maiu",
+  "Juñu",
+  "Jullu",
+  "Agustu",
+  "Setembru",
+  "Outubru",
+  "Novembru",
+  "Dezembru",
+];
 
 const toNumber = (value: number | string | null | undefined): number => {
   const number = Number(value ?? 0);
@@ -223,112 +239,7 @@ const getLoanInterest = (loan: Loan): number => {
 const getLoanTotal = (loan: Loan): number =>
   roundMoney(toNumber(loan.loan_amount) + getLoanInterest(loan));
 
-/**
- * Sum all payment records belonging to a loan.
- */
-const getPaidAmount = (loan: Loan): number =>
-  roundMoney(
-    (loan.payments || []).reduce(
-      (total, payment) => total + toNumber(payment.amount),
-      0,
-    ),
-  );
-
-/**
- * Remaining balance = total loan - payments.
- */
-const getLoanBalance = (loan: Loan): number =>
-  roundMoney(Math.max(0, getLoanTotal(loan) - getPaidAmount(loan)));
-
-/**
- * Calculate interest for a specific month chronologically
- * This considers all payments made up to that month
- */
-const getMonthInterest = (
-  loan: Loan,
-  selectedMonth: number,
-  selectedYear: number,
-): number => {
-  // Check if loan exists in selected month
-  const loanDate = new Date(loan.loan_date);
-  const selectedDate = new Date(selectedYear, selectedMonth - 1, 1);
-  
-  // If selected month is before loan date, no interest
-  if (selectedDate < new Date(loanDate.getFullYear(), loanDate.getMonth(), 1)) {
-    return 0;
-  }
-
-  const monthlyRate = getLoanRate(loan) / 100;
-  const principal = toNumber(loan.loan_amount);
-  const initialInterest = getLoanInterest(loan);
-  
-  // Start with principal + initial interest
-  let runningBalance = principal + initialInterest;
-  
-  // Get loan start month/year
-  const loanStartMonth = loanDate.getMonth() + 1; // 1-12
-  const loanStartYear = loanDate.getFullYear();
-  
-  // Sort payments by date
-  const sortedPayments = (loan.payments || [])
-    .map(p => ({
-      ...p,
-      date: new Date(p.payment_date),
-    }))
-    .sort((a, b) => a.date.getTime() - b.date.getTime());
-  
-  // Track which month we're calculating
-  let currentMonth = loanStartMonth;
-  let currentYear = loanStartYear;
-  
-  // Iterate through each month from loan date to selected month
-  while (
-    currentYear < selectedYear ||
-    (currentYear === selectedYear && currentMonth <= selectedMonth)
-  ) {
-    // Apply interest for this month (if not the first month)
-    if (currentYear !== loanStartYear || currentMonth !== loanStartMonth) {
-      const monthInterest = runningBalance * monthlyRate;
-      runningBalance += monthInterest;
-    }
-    
-    // Apply all payments made during this month
-    sortedPayments.forEach(payment => {
-      const paymentMonth = payment.date.getMonth() + 1;
-      const paymentYear = payment.date.getFullYear();
-      
-      if (paymentYear === currentYear && paymentMonth === currentMonth) {
-        runningBalance -= toNumber(payment.amount);
-        runningBalance = Math.max(0, runningBalance); // Can't go negative
-      }
-    });
-    
-    // If this is the selected month, calculate and return its interest
-    if (currentYear === selectedYear && currentMonth === selectedMonth) {
-      // Interest for the selected month is based on balance at start of month
-      // Before applying this month's interest
-      const balanceBeforeThisMonth = runningBalance;
-      
-      // If balance is 0 or negative, no interest
-      if (balanceBeforeThisMonth <= 0) return 0;
-      
-      return roundMoney(balanceBeforeThisMonth * monthlyRate);
-    }
-    
-    // Move to next month
-    currentMonth++;
-    if (currentMonth > 12) {
-      currentMonth = 1;
-      currentYear++;
-    }
-  }
-  
-  return 0;
-};
-
 export default function Loan() {
-  const monthNames = ["Janeiru", "Fevereiru", "Marsu", "Abril", "Maiu", "Juñu", "Jullu", "Agustu", "Setembru", "Outubru", "Novembru", "Dezembru"];
-
   const [loans, setLoans] = useState<Loan[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [nonmembers, setNonmembers] = useState<NonMember[]>([]);
@@ -340,10 +251,10 @@ export default function Loan() {
 
   const [search, setSearch] = useState("");
   const [ownerFilter, setOwnerFilter] = useState("all");
-  
-  // Month filter states
   const currentDate = new Date();
-  const [selectedMonth, setSelectedMonth] = useState(currentDate.getMonth() + 1); // 1-12
+  const [selectedMonth, setSelectedMonth] = useState(
+    currentDate.getMonth() + 1,
+  );
   const [selectedYear, setSelectedYear] = useState(currentDate.getFullYear());
 
   const [showForm, setShowForm] = useState(false);
@@ -406,6 +317,54 @@ export default function Loan() {
     void fetchOwners();
   }, [fetchLoans, fetchOwners]);
 
+  const selectedMonthKey = `${selectedYear}-${String(selectedMonth).padStart(2, "0")}`;
+  const selectedMonthEnd = `${selectedMonthKey}-${new Date(
+    selectedYear,
+    selectedMonth,
+    0,
+  )
+    .getDate()
+    .toString()
+    .padStart(2, "0")}`;
+
+  const monthlyLoans = useMemo(
+    () =>
+      loans.filter((loan) => loan.loan_date.slice(0, 7) <= selectedMonthKey),
+    [loans, selectedMonthKey],
+  );
+
+  const monthlySnapshots = useMemo(
+    () =>
+      new Map(
+        monthlyLoans.map((loan) => [
+          loan.id,
+          calculateLoanAccrual(loan, selectedMonthEnd, loan.payments || []),
+        ]),
+      ),
+    [monthlyLoans, selectedMonthEnd],
+  );
+
+  const selectableYears = useMemo(() => {
+    const loanYears = loans
+      .map((loan) => Number(loan.loan_date.slice(0, 4)))
+      .filter((year) => Number.isInteger(year));
+    const minimumYear = Math.min(
+      currentDate.getFullYear() - 5,
+      selectedYear,
+      ...loanYears,
+    );
+    const maximumYear = Math.max(
+      currentDate.getFullYear() + 4,
+      selectedYear,
+      ...loanYears,
+    );
+
+    return Array.from(
+      { length: maximumYear - minimumYear + 1 },
+      (_, index) => minimumYear + index,
+    );
+  }, [loans, selectedYear]);
+
   const preview = useMemo(() => {
     const principal = toNumber(form.loan_amount);
 
@@ -431,58 +390,97 @@ export default function Loan() {
   const totalPrincipal = useMemo(
     () =>
       roundMoney(
-        loans.reduce((sum, loan) => sum + toNumber(loan.loan_amount), 0),
+        monthlyLoans.reduce((sum, loan) => sum + toNumber(loan.loan_amount), 0),
       ),
-    [loans],
+    [monthlyLoans],
   );
 
   const totalInterest = useMemo(
     () =>
-      roundMoney(loans.reduce((sum, loan) => sum + getLoanInterest(loan), 0)),
-    [loans],
+      roundMoney(
+        monthlyLoans.reduce(
+          (sum, loan) =>
+            sum +
+            (monthlySnapshots.get(loan.id)?.totalDue ??
+              toNumber(loan.loan_amount)) -
+            toNumber(loan.loan_amount),
+          0,
+        ),
+      ),
+    [monthlyLoans, monthlySnapshots],
   );
 
   const totalLoanAmount = useMemo(
-    () => roundMoney(loans.reduce((sum, loan) => sum + getLoanTotal(loan), 0)),
-    [loans],
+    () =>
+      roundMoney(
+        monthlyLoans.reduce(
+          (sum, loan) =>
+            sum +
+            (monthlySnapshots.get(loan.id)?.totalDue ??
+              toNumber(loan.loan_amount)),
+          0,
+        ),
+      ),
+    [monthlyLoans, monthlySnapshots],
   );
 
   const totalPaid = useMemo(
-    () => roundMoney(loans.reduce((sum, loan) => sum + getPaidAmount(loan), 0)),
-    [loans],
+    () =>
+      roundMoney(
+        monthlyLoans.reduce(
+          (sum, loan) => sum + (monthlySnapshots.get(loan.id)?.paid ?? 0),
+          0,
+        ),
+      ),
+    [monthlyLoans, monthlySnapshots],
   );
 
   const totalBalance = useMemo(
     () =>
-      roundMoney(loans.reduce((sum, loan) => sum + getLoanBalance(loan), 0)),
-    [loans],
+      roundMoney(
+        monthlyLoans.reduce(
+          (sum, loan) => sum + (monthlySnapshots.get(loan.id)?.balance ?? 0),
+          0,
+        ),
+      ),
+    [monthlyLoans, monthlySnapshots],
   );
 
-  // Calculate total monthly interest for selected month (only for active loans)
   const totalMonthlyInterest = useMemo(
     () =>
       roundMoney(
-        loans
-          .filter((loan) => getLoanBalance(loan) > 0) // Only active loans
-          .reduce(
-            (sum, loan) =>
-              sum + getMonthInterest(loan, selectedMonth, selectedYear),
-            0,
-          ),
+        monthlyLoans.reduce(
+          (sum, loan) =>
+            sum + (monthlySnapshots.get(loan.id)?.monthlyInterest ?? 0),
+          0,
+        ),
       ),
-    [loans, selectedMonth, selectedYear],
+    [monthlyLoans, monthlySnapshots],
   );
 
-  // Count active loans
+  const totalMonthlyDue = useMemo(
+    () =>
+      roundMoney(
+        monthlyLoans.reduce(
+          (sum, loan) => sum + (monthlySnapshots.get(loan.id)?.amountDue ?? 0),
+          0,
+        ),
+      ),
+    [monthlyLoans, monthlySnapshots],
+  );
+
   const activeLoansCount = useMemo(
-    () => loans.filter((loan) => getLoanBalance(loan) > 0).length,
-    [loans],
+    () =>
+      monthlyLoans.filter(
+        (loan) => (monthlySnapshots.get(loan.id)?.amountDue ?? 0) > 0.009,
+      ).length,
+    [monthlyLoans, monthlySnapshots],
   );
 
   const filteredLoans = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
-    return loans.filter((loan) => {
+    return monthlyLoans.filter((loan) => {
       const borrowerName =
         loan.member?.full_name || loan.nonmember?.full_name || "";
 
@@ -493,7 +491,9 @@ export default function Loan() {
         borrowerNumber.toLowerCase().includes(keyword) ||
         String(loan.id).includes(keyword) ||
         String(loan.loan_amount).includes(keyword) ||
-        String(getLoanTotal(loan)).includes(keyword);
+        String(
+          monthlySnapshots.get(loan.id)?.totalDue ?? getLoanTotal(loan),
+        ).includes(keyword);
 
       const matchesOwner =
         ownerFilter === "all" ||
@@ -502,7 +502,7 @@ export default function Loan() {
 
       return matchesSearch && matchesOwner;
     });
-  }, [loans, search, ownerFilter]);
+  }, [monthlyLoans, monthlySnapshots, search, ownerFilter]);
 
   const openCreateForm = () => {
     setEditingLoan(null);
@@ -608,6 +608,8 @@ export default function Loan() {
         editingLoan ? "Dadus hadia ho susesu." : "Dadus aumenta ho susesu.",
       );
       setSelectedLoan(null);
+      setSelectedMonth(Number(form.loan_date.slice(5, 7)));
+      setSelectedYear(Number(form.loan_date.slice(0, 4)));
 
       await fetchLoans();
     } catch (error) {
@@ -703,7 +705,7 @@ export default function Loan() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <TrendingUp className="h-4 w-4" />
-                  Emprestimu {loans.length}
+                  {monthlyLoans.length} Emprestimu
                 </span>
               </div>
             </div>
@@ -715,14 +717,16 @@ export default function Loan() {
             disabled={loadingOwners}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            <Plus
+              className="h-5 w-5 transition group-hover:rotate-90"
+              strokeWidth={2}
+            />
             Aumenta dadus
           </button>
         </div>
       </div>
 
       <div className="mx-auto max-w-7xl space-y-6">
-
         {/* Summary Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {/* Total Loans */}
@@ -735,7 +739,7 @@ export default function Loan() {
                   Total Emprestimu
                 </p>
                 <p className="mt-3 text-3xl font-bold tracking-tight text-gray-900">
-                  {loans.length}
+                  {monthlyLoans.length}
                 </p>
               </div>
 
@@ -866,7 +870,7 @@ export default function Loan() {
         </div>
 
         {/* Payments Summary Cards */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {/* Payments Received */}
           <div className="group relative overflow-hidden cursor-pointer rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
             <div className="absolute inset-x-0 top-0 h-1 bg-emerald-500" />
@@ -934,34 +938,45 @@ export default function Loan() {
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Monthly Interest Due */}
-          <div className="group relative overflow-hidden rounded-2xl border border-purple-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="relative overflow-hidden rounded-2xl border border-purple-100 bg-white p-5 shadow-sm">
             <div className="absolute inset-x-0 top-0 h-1 bg-purple-500" />
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-gray-500">
-                  Funan ba fulan ne'e
-                </p>
-                <p className="mt-1 text-xs text-gray-400">
-                  {monthNames[selectedMonth - 1]} {selectedYear} ({activeLoansCount} emprestimu ativu)
-                </p>
-                <p className="mt-2 break-words text-2xl font-bold tracking-tight text-purple-700">
-                  {formatCurrency(totalMonthlyInterest)}
-                </p>
-              </div>
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-purple-600 transition group-hover:bg-purple-600 group-hover:text-white">
-                <Calendar className="h-6 w-6" strokeWidth={2} />
-              </div>
-            </div>
+            <p className="text-sm font-medium text-gray-500">
+              Funan ba fulan ne'e
+            </p>
+            <p className="mt-1 text-xs text-gray-400">
+              {monthNames[selectedMonth - 1]} {selectedYear} ({activeLoansCount}{" "}
+              emprestimu ativu)
+            </p>
+            <p className="mt-2 text-2xl font-bold tracking-tight text-purple-700">
+              {formatCurrency(totalMonthlyInterest)}
+            </p>
+          </div>
+
+          <div className="relative overflow-hidden rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm">
+            <div className="absolute inset-x-0 top-0 h-1 bg-indigo-500" />
+            <p className="text-sm font-medium text-gray-500">
+              Total atu selu iha fulan ne'e
+            </p>
+            <p className="mt-1 text-xs text-gray-400">
+              Saldu iha fulan ne'e inklui funan mensal
+            </p>
+            <p className="mt-2 text-2xl font-bold tracking-tight text-indigo-700">
+              {formatCurrency(totalMonthlyDue)}
+            </p>
           </div>
         </div>
 
         {/* Search and Filters */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-lg backdrop-blur-xl">
           <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
-            <div className="group relative flex-1 md:min-w-[300px]">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition group-focus-within:text-blue-500" strokeWidth={2} />
+            <div className="group relative flex-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition group-focus-within:text-blue-500"
+                strokeWidth={2}
+              />
 
               <input
                 type="text"
@@ -972,36 +987,32 @@ export default function Loan() {
               />
             </div>
 
-            {/* Month/Year Selector */}
             <div className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-gradient-to-r from-indigo-50 to-blue-50 px-3 py-2 md:w-auto">
               <Calendar className="h-5 w-5 text-indigo-600" strokeWidth={2} />
               <select
                 value={selectedMonth}
-                onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                onChange={(event) =>
+                  setSelectedMonth(Number(event.target.value))
+                }
                 className="cursor-pointer rounded-lg border-0 bg-transparent px-2 py-1 text-sm font-semibold text-indigo-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-indigo-300"
-                aria-label="Hili fulan"
+                aria-label="Filter by month"
               >
-                <option value={1}>Janeiru</option>
-                <option value={2}>Fevereiru</option>
-                <option value={3}>Marsu</option>
-                <option value={4}>Abril</option>
-                <option value={5}>Maiu</option>
-                <option value={6}>Juñu</option>
-                <option value={7}>Jullu</option>
-                <option value={8}>Agustu</option>
-                <option value={9}>Setembru</option>
-                <option value={10}>Outubru</option>
-                <option value={11}>Novembru</option>
-                <option value={12}>Dezembru</option>
+                {monthNames.map((month, index) => (
+                  <option key={month} value={index + 1}>
+                    {month}
+                  </option>
+                ))}
               </select>
               <ChevronDown className="h-4 w-4 text-indigo-600" />
               <select
                 value={selectedYear}
-                onChange={(e) => setSelectedYear(Number(e.target.value))}
+                onChange={(event) =>
+                  setSelectedYear(Number(event.target.value))
+                }
                 className="cursor-pointer rounded-lg border-0 bg-transparent px-2 py-1 text-sm font-semibold text-indigo-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-indigo-300"
-                aria-label="Hili tinan"
+                aria-label="Filter by year"
               >
-                {Array.from({ length: 10 }, (_, i) => currentDate.getFullYear() - 5 + i).map((year) => (
+                {selectableYears.map((year) => (
                   <option key={year} value={year}>
                     {year}
                   </option>
@@ -1026,7 +1037,10 @@ export default function Loan() {
               disabled={loading}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} strokeWidth={2} />
+              <RefreshCw
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                strokeWidth={2}
+              />
               {loading ? "Halo refresh..." : "Refresh"}
             </button>
 
@@ -1035,6 +1049,8 @@ export default function Loan() {
               onClick={() => {
                 setSearch("");
                 setOwnerFilter("all");
+                setSelectedMonth(currentDate.getMonth() + 1);
+                setSelectedYear(currentDate.getFullYear());
                 void fetchLoans();
               }}
               className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
@@ -1057,7 +1073,7 @@ export default function Loan() {
               <button
                 type="button"
                 onClick={() => {
-                  window.location.href = "/finance/loanreport";
+                  window.location.href = "/superadmin/loanreport";
                 }}
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:scale-105 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
               >
@@ -1070,7 +1086,10 @@ export default function Loan() {
                 disabled={loading}
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:scale-105 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} strokeWidth={2} />
+                <RefreshCw
+                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                  strokeWidth={2}
+                />
                 {loading ? "Refreshing..." : "Refresh"}
               </button>
             </div>
@@ -1109,16 +1128,20 @@ export default function Loan() {
               </div>
 
               <h3 className="mt-4 text-base font-bold text-slate-800">
-                Dadus Emprestimu la iha.
+                {monthlyLoans.length === 0
+                  ? "La iha emprestimu iha fulan ne'e."
+                  : "Dadus Emprestimu la iha."}
               </h3>
 
               <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
-                {search || ownerFilter !== "all"
-                  ? "La hetan dadus emprestimu ne'ebe hanesan ho ita buka ka filtru. Koko muda kriteria buka nian."
-                  : "Dadus emprestimu seidauk iha."}
+                {monthlyLoans.length === 0
+                  ? "Hili fulan seluk atu haree emprestimu sira ne'ebe iha ona."
+                  : search || ownerFilter !== "all"
+                    ? "La hetan dadus emprestimu ne'ebe hanesan ho ita buka ka filtru. Koko muda kriteria buka nian."
+                    : "Dadus emprestimu seidauk iha."}
               </p>
 
-              {!search && ownerFilter === "all" && (
+              {!search && ownerFilter === "all" && loans.length === 0 && (
                 <button
                   type="button"
                   onClick={openCreateForm}
@@ -1132,7 +1155,7 @@ export default function Loan() {
           ) : (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1400px] border-collapse text-left">
+                <table className="w-full min-w-[1650px] border-collapse text-left">
                   <thead>
                     <tr className="bg-slate-800 text-white">
                       {[
@@ -1143,7 +1166,8 @@ export default function Loan() {
                         "Funan %",
                         "Funan iha $",
                         "Total Empresta (inc. funan)",
-                        "Funan Fulan Ne'e",
+                        "Funan fulan ne'e",
+                        "Total selu iha fulan ne'e",
                         "Pagamentu",
                         "Montante seidauk selu",
                         "Aksaun",
@@ -1172,15 +1196,24 @@ export default function Loan() {
                       const borrowerNumber =
                         loan.member_number || loan.non_member_number || "-";
 
-                      const paymentCount = (loan.payments || []).length;
-                      const paidAmount = getPaidAmount(loan);
+                      const snapshot = monthlySnapshots.get(loan.id);
+                      const paymentRecords = loan.payments || [];
+                      const paymentCount = paymentRecords.filter(
+                        (payment) =>
+                          payment.payment_date.slice(0, 7) <= selectedMonthKey,
+                      ).length;
+                      const paidAmount = snapshot?.paid ?? 0;
                       const principal = toNumber(loan.loan_amount);
                       const rate = getLoanRate(loan);
-                      const interest = getLoanInterest(loan);
-                      const total = getLoanTotal(loan);
-                      const balance = getLoanBalance(loan);
+                      const interest =
+                        (snapshot?.totalDue ?? principal) - principal;
+                      const accruedTotal = snapshot?.totalDue ?? principal;
+                      const monthlyInterest = snapshot?.monthlyInterest ?? 0;
+                      const amountDue = snapshot?.amountDue ?? 0;
+                      const balance = snapshot?.balance ?? 0;
+                      const remainingTotal = balance;
 
-                      const isPaid = balance <= 0 && total > 0;
+                      const isPaid = balance <= 0 && accruedTotal > 0;
                       const hasPayments = paymentCount > 0;
 
                       return (
@@ -1260,18 +1293,20 @@ export default function Loan() {
 
                           <td className="whitespace-nowrap px-4 py-4">
                             <span className="text-sm font-bold tabular-nums text-blue-700">
-                              {formatCurrency(total)}
+                              {formatCurrency(remainingTotal)}
                             </span>
                           </td>
 
                           <td className="whitespace-nowrap px-4 py-4">
-                            {balance > 0 ? (
-                              <span className="text-sm font-semibold tabular-nums text-purple-700">
-                                {formatCurrency(getMonthInterest(loan, selectedMonth, selectedYear))}
-                              </span>
-                            ) : (
-                              <span className="text-xs font-medium text-gray-400">-</span>
-                            )}
+                            <span className="text-sm font-semibold tabular-nums text-purple-700">
+                              {formatCurrency(monthlyInterest)}
+                            </span>
+                          </td>
+
+                          <td className="whitespace-nowrap px-4 py-4">
+                            <span className="text-sm font-bold tabular-nums text-indigo-700">
+                              {formatCurrency(amountDue)}
+                            </span>
                           </td>
 
                           <td className="whitespace-nowrap px-4 py-4">
