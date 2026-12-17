@@ -13,6 +13,7 @@ import LoanPayments from "./pages/LoanPayments";
 import LoanPayReport from "./pages/LoanPayReport";
 import Settings from "./pages/Settings";
 import Roles from "./pages/Roles";
+import Transactions from "./pages/TransactionManagement";
 import Users from "./pages/User";
 
 const ManagerRoutes: RouteObject[] = [
@@ -33,47 +34,51 @@ const ManagerRoutes: RouteObject[] = [
           },
           {
             path: "nonmembers",
-            element: <NonMember/>,
+            element: <NonMember />,
           },
           {
             path: "deposits",
-            element: <Deposit/>,
+            element: <Deposit />,
           },
           {
             path: "depositreport",
-            element: <DepositReport/>,
+            element: <DepositReport />,
           },
           {
             path: "membersaving",
-            element: <MemberSaving/>,
+            element: <MemberSaving />,
           },
           {
             path: "loans",
-            element: <Loans/>,
+            element: <Loans />,
           },
           {
             path: "loanreport",
-            element: <LoanReport/>,
+            element: <LoanReport />,
           },
           {
             path: "loanpayments",
-            element: <LoanPayments/>,
+            element: <LoanPayments />,
           },
           {
             path: "loanpayreport",
-            element: <LoanPayReport/>,
+            element: <LoanPayReport />,
           },
           {
             path: "settings",
-            element:<Settings/>,
+            element: <Settings />,
           },
           {
             path: "roles",
-            element:<Roles/>,
+            element: <Roles />,
           },
           {
             path: "users",
-            element: <Users/>,
+            element: <Users />,
+          },
+          {
+            path: "transactions",
+            element: <Transactions />,
           },
         ],
       },
