@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 import {
   ShieldCheck,
@@ -9,11 +8,12 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { MdPayments } from "react-icons/md";
-import {GiReceiveMoney} from "react-icons/gi";
-import { FaPiggyBank, FaUserEdit} from "react-icons/fa";
+import { GiReceiveMoney } from "react-icons/gi";
+import { FaPiggyBank, FaUserEdit } from "react-icons/fa";
 import { FaUsers } from "react-icons/fa6";
 import { IoMdSettings } from "react-icons/io";
 import { RxDashboard } from "react-icons/rx";
+import { FcMoneyTransfer } from "react-icons/fc";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -40,7 +40,7 @@ const menuGroups: MenuGroup[] = [
       {
         name: "Dashboard",
         path: "/manager/dashboard",
-        iconElement : <RxDashboard />,
+        iconElement: <RxDashboard />,
         badge: "New",
       },
     ],
@@ -51,12 +51,12 @@ const menuGroups: MenuGroup[] = [
       {
         name: "Membru",
         path: "/manager/members",
-        iconElement : <FaUsers />,
+        iconElement: <FaUsers />,
       },
       {
         name: "Non-Membru",
         path: "/manager/nonmembers",
-        iconElement : <FaUsers />,
+        iconElement: <FaUsers />,
       },
     ],
   },
@@ -66,26 +66,26 @@ const menuGroups: MenuGroup[] = [
       {
         name: "Depositu",
         path: "/manager/deposits",
-        iconElement : <FaPiggyBank />,
+        iconElement: <FaPiggyBank />,
       },
       {
         name: "Emprestimu",
         path: "/manager/loans",
-        iconElement: <GiReceiveMoney/> ,
+        iconElement: <GiReceiveMoney />,
       },
       {
         name: "Pagamentu",
         path: "/manager/loanpayments",
-        iconElement: <MdPayments/>,
+        iconElement: <MdPayments />,
       },
-      // {
-      //   name: "Konta Transaksaun",
-      //   path: "/manager/transactions",
-      //   iconElement: <FcMoneyTransfer />,
-      // },
+      {
+        name: "Konta Transaksaun",
+        path: "/manager/transactions",
+        iconElement: <FcMoneyTransfer />,
+      },
     ],
   },
-   {
+  {
     title: "Jestaun Utilizador",
     menus: [
       {
@@ -101,7 +101,7 @@ const menuGroups: MenuGroup[] = [
       {
         name: "Settings",
         path: "/manager/settings",
-        iconElement : <IoMdSettings/>
+        iconElement: <IoMdSettings />,
       },
     ],
   },
@@ -143,10 +143,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
               <Building2 size={22} className="text-white" />
 
               <div className="absolute -right-1 -top-1">
-                <Sparkles
-                  size={12}
-                  className="animate-pulse text-yellow-300"
-                />
+                <Sparkles size={12} className="animate-pulse text-yellow-300" />
               </div>
             </div>
 
@@ -270,9 +267,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className="shrink-0 border-t border-white/10 px-3 py-2">
           <div className="flex items-center gap-2.5 rounded-lg bg-white/[0.06] px-2.5 py-2">
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold">
-                Manager
-              </p>
+              <p className="truncate text-xs font-semibold">Manager</p>
 
               <p className="truncate text-[10px] text-blue-200/70">
                 C-HTM Workspace
