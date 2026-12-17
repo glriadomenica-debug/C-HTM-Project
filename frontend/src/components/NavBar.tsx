@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { Menu, UserRound, ShieldCheck } from "lucide-react";
-import { AiOutlineLogout } from "react-icons/ai";
+import { LogOut, Menu, UserRound, ShieldCheck } from "lucide-react";
 
 interface NavbarProps {
   onMenuClick: () => void;
@@ -77,7 +76,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               Super Admin Panel
             </h2>
             <p className="mt-0.5 hidden text-xs text-slate-500 sm:block">
-            Jere Ita-boot nia serbisu iha Sistema Jestaun C-HTM
+              Jere Ita-boot nia serbisu iha Sistema Jestaun C-HTM
             </p>
           </div>
         </div>
@@ -122,14 +121,15 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             onClick={handleLogout}
             aria-label="Log out"
             title="Log out"
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-2
-              rounded-xl border border-red-100 bg-gradient-to-r from-red-50 to-pink-50 px-2.5
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2
+              rounded-xl border border-red-100 bg-gradient-to-r from-red-50 to-pink-50 px-0
               text-sm font-semibold text-red-600 shadow-sm transition-all duration-200
               hover:border-red-200 hover:from-red-100 hover:to-pink-100 hover:text-red-700 hover:shadow-md hover:scale-105
               focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400
-              active:scale-[0.98] sm:px-4 cursor-pointer"
+              active:scale-[0.98] sm:w-auto sm:px-4 cursor-pointer"
           >
-            <span className="hidden sm:inline"><AiOutlineLogout /></span>
+            <LogOut aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <span className="hidden sm:inline">Logout</span>
           </button>
         </div>
       </div>
