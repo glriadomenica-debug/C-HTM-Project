@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\CashAccount;
 use App\Models\Transaction;
+use App\Services\AutomaticLedgerService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -80,8 +81,10 @@ class TransactionController extends Controller
     /**
      * List transactions and calculate monthly summaries.
      */
-    public function index(Request $request)
-    {
+    public function index(
+        Request $request,
+        AutomaticLedgerService $ledgerService
+    ) {
         $this->ensureDefaultAccounts();
 
         $data = $request->validate([
@@ -107,6 +110,11 @@ class TransactionController extends Controller
         $end = $start->copy()->endOfMonth();
 
         $ledgerStart = Carbon::parse($this->ledgerStartDate());
+
+        $ledgerService->syncLedgerForPeriod(
+            $start->toDateString(),
+            $end->toDateString()
+        );
 
         $query = Transaction::with([
             'account:id,name',
