@@ -13,7 +13,10 @@ import {
   DollarSign,
   Filter,
   Plus,
+  FileSpreadsheet,
+  FileText,
 } from "lucide-react";
+import * as XLSX from "xlsx";
 import api from "../../../services/api";
 
 type TransactionType = "income" | "expense" | "transfer";
@@ -232,7 +235,24 @@ function getTransactionAccountId(transaction: Transaction) {
 }
 
 function getEffectiveCategory(transaction: Transaction, kind: AccountKind) {
-  if (transaction.ledger_category) return transaction.ledger_category;
+  if (transaction.ledger_category) {
+    const category = transaction.ledger_category.trim().toLowerCase();
+    const matchingColumn = ACCOUNT_COLUMNS[kind].find(
+      (column) =>
+        column.key === category || column.label.toLowerCase() === category,
+    );
+
+    if (matchingColumn) return matchingColumn.key;
+    if (category === "pagamentu emprestimu") {
+      return kind === "office"
+        ? "office_credit_other"
+        : kind === "bank"
+          ? "bank_income"
+          : "cash_income";
+    }
+
+    return transaction.ledger_category;
+  }
 
   if (transaction.type === "transfer") {
     return kind === "office"
@@ -268,6 +288,204 @@ function transactionBadge(type: string) {
     default:
       return "bg-amber-50 text-amber-800 ring-amber-600/20";
   }
+}
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function buildAccountReport(
+  account: Account,
+  transactions: Transaction[],
+  month: string,
+) {
+  const accountKind = identifyAccount(account);
+  const columns = ACCOUNT_COLUMNS[accountKind];
+  const openingBalance =
+    account.opening_balance === null ||
+    account.opening_balance === undefined
+      ? null
+      : numeric(account.opening_balance);
+  let balance = openingBalance;
+
+  const rows: LedgerRow[] = [
+    {
+      transaction: null,
+      date: `${month}-01`,
+      description: "Opening Balance / Saldo Anterior",
+      type: "OPENING BALANCE",
+      amount: 0,
+      columns: {},
+      credit: 0,
+      debit: 0,
+      balance,
+    },
+  ];
+
+  const accountTransactions = transactions
+    .filter((transaction) => {
+      if (transaction.type === "transfer") {
+        return (
+          transaction.from_account_id === account.id ||
+          transaction.to_account_id === account.id
+        );
+      }
+
+      return transaction.account_id === account.id;
+    })
+    .sort((a, b) => {
+      const dateCompare = a.transaction_date.localeCompare(b.transaction_date);
+      return dateCompare || a.id - b.id;
+    });
+
+  for (const transaction of accountTransactions) {
+    const amount = numeric(transaction.amount);
+    const isTransfer = transaction.type === "transfer";
+    const isTransferOut =
+      isTransfer && transaction.from_account_id === account.id;
+    const isTransferIn = isTransfer && transaction.to_account_id === account.id;
+
+    const credit = isTransfer
+      ? isTransferIn
+        ? amount
+        : 0
+      : transaction.type === "income"
+        ? amount
+        : 0;
+    const debit = isTransfer
+      ? isTransferOut
+        ? amount
+        : 0
+      : transaction.type === "expense"
+        ? amount
+        : 0;
+
+    if (balance !== null) balance += credit - debit;
+
+    const effectiveCategory = getEffectiveCategory(transaction, accountKind);
+    const mappedColumns: Record<string, number> = {};
+
+    if (isTransferIn) {
+      mappedColumns[
+        accountKind === "office"
+          ? "bank"
+          : accountKind === "cash"
+            ? "cash_income"
+            : "bank_income"
+      ] = amount;
+    } else if (isTransferOut) {
+      mappedColumns[
+        accountKind === "cash"
+          ? "transfer_to_office"
+          : accountKind === "bank"
+            ? "bank_withdrawal"
+            : "other_transaction"
+      ] = amount;
+    } else {
+      mappedColumns[effectiveCategory] = amount;
+    }
+
+    const description =
+      transaction.description ||
+      transaction.category ||
+      transaction.ledger_category ||
+      (isTransfer
+        ? isTransferOut
+          ? `Transfer to ${getTransferDestination(transaction)?.name ?? "another account"}`
+          : `Transfer from ${getTransferSource(transaction)?.name ?? "another account"}`
+        : transaction.type);
+
+    rows.push({
+      transaction,
+      date: transaction.transaction_date,
+      description,
+      type: transaction.type.toUpperCase(),
+      amount,
+      columns: mappedColumns,
+      credit,
+      debit,
+      balance,
+    });
+  }
+
+  const totalCredit = rows.reduce((sum, row) => sum + row.credit, 0);
+  const totalDebit = rows.reduce((sum, row) => sum + row.debit, 0);
+  const categoryTotals = Object.fromEntries(
+    columns.map((column) => [
+      column.key,
+      rows.reduce((sum, row) => sum + (row.columns[column.key] ?? 0), 0),
+    ]),
+  );
+  const closingBalance =
+    openingBalance === null ? null : openingBalance + totalCredit - totalDebit;
+
+  rows.push({
+    transaction: null,
+    date: "",
+    description: "TOTAL FULAN",
+    type: "MONTH TOTAL",
+    amount: 0,
+    columns: categoryTotals,
+    credit: totalCredit,
+    debit: totalDebit,
+    balance: closingBalance,
+  });
+
+  return {
+    account,
+    columns,
+    rows,
+    totalCredit,
+    totalDebit,
+    closingBalance,
+  };
+}
+
+function accountReportHeaders(columns: LedgerColumn[]): string[] {
+  return [
+    "Date",
+    "Type",
+    "Description",
+    "Amount",
+    ...columns.map((column) => column.label),
+    "Total Credit",
+    "Total Debit",
+    "Balance",
+  ];
+}
+
+function accountReportValues(
+  row: LedgerRow,
+  columns: LedgerColumn[],
+): Array<string | number> {
+  return [
+    row.date ? formatDate(row.date) : "",
+    row.type,
+    row.description,
+    row.amount,
+    ...columns.map((column) => row.columns[column.key] ?? 0),
+    row.credit,
+    row.debit,
+    row.balance ?? "Not configured",
+  ];
 }
 
 function ColumnAmount({
@@ -578,6 +796,203 @@ export default function TransactionManagement() {
       ),
     [columns, ledgerRows],
   );
+
+  const accountReports = useMemo(
+    () =>
+      accounts
+        .filter(
+          (account) => account.is_active !== false && account.is_active !== 0,
+        )
+        .map((account) => buildAccountReport(account, transactions, month)),
+    [accounts, transactions, month],
+  );
+
+  const exportExcel = () => {
+    if (accountReports.length === 0) return;
+
+    const workbook = XLSX.utils.book_new();
+
+    for (const report of accountReports) {
+      const headers = accountReportHeaders(report.columns);
+      const sheetRows = report.rows.map((row) => {
+        const values = accountReportValues(row, report.columns);
+        return Object.fromEntries(
+          headers.map((header, index) => [header, values[index]]),
+        );
+      });
+      const worksheet = XLSX.utils.json_to_sheet(sheetRows, { header: headers });
+      const currencyColumns = [
+        3,
+        ...report.columns.map((_, index) => index + 4),
+        report.columns.length + 4,
+        report.columns.length + 5,
+        report.columns.length + 6,
+      ];
+
+      for (let rowIndex = 1; rowIndex <= report.rows.length; rowIndex += 1) {
+        for (const columnIndex of currencyColumns) {
+          const address = XLSX.utils.encode_cell({
+            r: rowIndex,
+            c: columnIndex,
+          });
+          const cell = worksheet[address];
+
+          if (cell && typeof cell.v === "number") {
+            cell.z = '"$"#,##0.00;[Red]("$"#,##0.00);-';
+          }
+        }
+      }
+
+      worksheet["!cols"] = headers.map((header) => ({
+        wch:
+          header === "Description"
+            ? 36
+            : header === "Date"
+              ? 14
+              : header === "Type"
+                ? 18
+                : 20,
+      }));
+      worksheet["!autofilter"] = {
+        ref: XLSX.utils.encode_range({
+          s: { r: 0, c: 0 },
+          e: { r: report.rows.length, c: headers.length - 1 },
+        }),
+      };
+
+      XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        report.account.name.slice(0, 31),
+      );
+    }
+
+    XLSX.writeFile(workbook, `CHTM_Cash_Accounts_Report_${month}.xlsx`);
+  };
+
+  const exportCSV = () => {
+    if (accountReports.length === 0) return;
+
+    const categoryColumns = accountReports.flatMap((report) =>
+      report.columns.map((column) => ({
+        accountId: report.account.id,
+        key: column.key,
+        header: `${report.account.name} - ${column.label}`,
+      })),
+    );
+    const rows = accountReports.flatMap((report) =>
+      report.rows.map((row) => {
+        const values: Record<string, string | number> = {
+          Account: report.account.name,
+          Date: row.date ? formatDate(row.date) : "",
+          Type: row.type,
+          Description: row.description,
+          Amount: row.amount,
+          "Total Credit": row.credit,
+          "Total Debit": row.debit,
+          Balance: row.balance ?? "Not configured",
+        };
+
+        for (const categoryColumn of categoryColumns) {
+          values[categoryColumn.header] =
+            categoryColumn.accountId === report.account.id
+              ? (row.columns[categoryColumn.key] ?? 0)
+              : "";
+        }
+
+        return values;
+      }),
+    );
+    const csv = XLSX.utils.sheet_to_csv(XLSX.utils.json_to_sheet(rows));
+
+    downloadBlob(
+      new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }),
+      `CHTM_Cash_Accounts_Report_${month}.csv`,
+    );
+  };
+
+  const exportWord = () => {
+    if (accountReports.length === 0) return;
+
+    const sections = accountReports
+      .map((report) => {
+        const headers = accountReportHeaders(report.columns);
+        const tableHeader = headers
+          .map((header) => `<th>${escapeHtml(header)}</th>`)
+          .join("");
+        const tableRows = report.rows
+          .map((row) => {
+            const values = accountReportValues(row, report.columns).map(
+              (value, index) =>
+                index >= 3 && typeof value === "number"
+                  ? money(value)
+                  : value,
+            );
+
+            return `<tr>${values
+              .map((value) => `<td>${escapeHtml(value)}</td>`)
+              .join("")}</tr>`;
+          })
+          .join("");
+
+        return `
+          <section>
+            <h2>${escapeHtml(report.account.name)}</h2>
+            <p>
+              Opening balance: ${escapeHtml(
+                report.rows[0].balance === null
+                  ? "Not configured"
+                  : money(report.rows[0].balance),
+              )}
+              &nbsp; | &nbsp; Total credit: ${escapeHtml(money(report.totalCredit))}
+              &nbsp; | &nbsp; Total debit: ${escapeHtml(money(report.totalDebit))}
+              &nbsp; | &nbsp; Closing balance: ${escapeHtml(
+                report.closingBalance === null
+                  ? "Not configured"
+                  : money(report.closingBalance),
+              )}
+            </p>
+            <table>
+              <thead><tr>${tableHeader}</tr></thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+          </section>
+        `;
+      })
+      .join("");
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>CHTM Cash Accounts Report - ${escapeHtml(month)}</title>
+        <style>
+          body { font-family: Arial, sans-serif; color: #1e293b; }
+          h1 { color: #1e3a8a; margin-bottom: 5px; }
+          h2 { color: #334155; margin-top: 24px; }
+          p { color: #64748b; font-size: 9pt; }
+          table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+          th { background: #1e293b; color: white; }
+          th, td { border: 1px solid #cbd5e1; padding: 5px; text-align: left; }
+          tr:nth-child(even) { background: #f1f5f9; }
+          section { page-break-after: always; }
+          section:last-child { page-break-after: auto; }
+          @page { size: landscape; margin: 1.2cm; }
+        </style>
+      </head>
+      <body>
+        <h1>C-HTM Cash Accounts Report</h1>
+        <p>Month: ${escapeHtml(month)} | Generated: ${escapeHtml(today())}</p>
+        ${sections}
+      </body>
+      </html>
+    `;
+
+    downloadBlob(
+      new Blob(["\uFEFF", html], { type: "application/msword;charset=utf-8;" }),
+      `CHTM_Cash_Accounts_Report_${month}.doc`,
+    );
+  };
 
   const updateForm = <K extends keyof TransactionForm>(
     key: K,
@@ -1069,27 +1484,64 @@ export default function TransactionManagement() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => void loadTransactions()}
-                disabled={loading}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
-              >
-                <svg
-                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M20 7v5h-5M4 17v-5h5m11-3a8 8 0 0 0-14-2L4 12m0 0a8 8 0 0 0 14 2l1-2"
-                  />
-                </svg>
-                {loading ? "Refreshing..." : "Refresh"}
-              </button>
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
+                <span className="text-xs text-gray-500">
+                  Monthly reports for all accounts · {month}
+                </span>
+                <div className="flex flex-wrap gap-2 sm:justify-end">
+                  <button
+                    type="button"
+                    onClick={exportExcel}
+                    disabled={loading || accountReports.length === 0}
+                    title="Export all account ledgers to an Excel workbook"
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                  >
+                    <FileSpreadsheet className="h-4 w-4" />
+                    Excel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportWord}
+                    disabled={loading || accountReports.length === 0}
+                    title="Export all account ledgers to a Word document"
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-800 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                  >
+                    <FileText className="h-4 w-4" />
+                    Word
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportCSV}
+                    disabled={loading || accountReports.length === 0}
+                    title="Export all account ledgers to a CSV file"
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-800 transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                  >
+                    <FileText className="h-4 w-4" />
+                    CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void loadTransactions()}
+                    disabled={loading}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
+                  >
+                    <svg
+                      className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M20 7v5h-5M4 17v-5h5m11-3a8 8 0 0 0-14-2L4 12m0 0a8 8 0 0 0 14 2l1-2"
+                      />
+                    </svg>
+                    {loading ? "Refreshing..." : "Refresh"}
+                  </button>
+                </div>
+              </div>
             </div>
 
             {loading ? (
