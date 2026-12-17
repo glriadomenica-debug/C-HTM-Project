@@ -13,7 +13,10 @@ import {
   DollarSign,
   Filter,
   Plus,
+  FileSpreadsheet,
+  FileText,
 } from "lucide-react";
+import * as XLSX from "xlsx";
 import api from "../../../services/api";
 
 type TransactionType = "income" | "expense" | "transfer";
@@ -31,7 +34,7 @@ interface Account {
   expense_total?: number | string;
   transfer_in_total?: number | string;
   transfer_out_total?: number | string;
-  is_active?: boolean | number | string;
+  is_active?: boolean | number;
 }
 
 interface Transaction {
@@ -45,24 +48,11 @@ interface Transaction {
   category: string | null;
   ledger_category: string | null;
   description: string | null;
-  source_key?: string | null;
   account?: { id: number; name: string };
   from_account?: { id: number; name: string };
   to_account?: { id: number; name: string };
   fromAccount?: { id: number; name: string };
   toAccount?: { id: number; name: string };
-  is_automatic?: boolean;
-}
-
-interface LedgerLoan {
-  loan_date: string;
-  loan_amount: number | string;
-}
-
-interface LedgerLoanPayment {
-  payment_date: string;
-  amount: number | string;
-  payment_method: string;
 }
 
 interface TransactionForm {
@@ -145,11 +135,6 @@ const ACCOUNT_COLUMNS: Record<AccountKind, LedgerColumn[]> = {
   bank: [
     { key: "bank_income", label: "Total Kreditu", side: "credit" },
     {
-      key: "loan_repayment_bank",
-      label: "Loan Repayment / Pagamentu emprestimu",
-      side: "credit",
-    },
-    {
       key: "bank_withdrawal",
       label: "Levantamento / Cash withdrawal",
       side: "debit",
@@ -168,11 +153,6 @@ const ACCOUNT_COLUMNS: Record<AccountKind, LedgerColumn[]> = {
     { key: "member_deposit", label: "Depositu membru", side: "credit" },
     { key: "liquidation", label: "Likuidasaun", side: "credit" },
     { key: "office_credit_other", label: "Total Kreditu", side: "credit" },
-    {
-      key: "loan_repayment_cash",
-      label: "Loan Repayment / Pagamentu emprestimu",
-      side: "credit",
-    },
     { key: "other_transaction", label: "Transaksaun Seluk", side: "debit" },
     { key: "loan_disbursement", label: "Emprestimu", side: "debit" },
     { key: "expense", label: "Despeza", side: "debit" },
@@ -254,88 +234,25 @@ function getTransactionAccountId(transaction: Transaction) {
   return transaction.account_id;
 }
 
-function getArrayResponseData<T>(data: unknown): T[] {
-  if (Array.isArray(data)) return data as T[];
-  if (!data || typeof data !== "object" || !("data" in data)) return [];
-
-  const nested = data.data;
-  if (Array.isArray(nested)) return nested as T[];
-  if (nested && typeof nested === "object" && "data" in nested) {
-    return Array.isArray(nested.data) ? (nested.data as T[]) : [];
-  }
-
-  return [];
-}
-
-function buildOfficeLoanTransactions(
-  loans: LedgerLoan[],
-  payments: LedgerLoanPayment[],
-  accountId: number,
-  month: string,
-): Transaction[] {
-  const summaries = new Map<string, { amount: number; count: number }>();
-
-  const addToSummary = (
-    date: string,
-    amount: number | string,
-    category: string,
-  ) => {
-    const summary = summaries.get(`${category}:${date}`) ?? {
-      amount: 0,
-      count: 0,
-    };
-    summary.amount += numeric(amount);
-    summary.count += 1;
-    summaries.set(`${category}:${date}`, summary);
-  };
-
-  for (const loan of loans) {
-    const date = loan.loan_date?.slice(0, 10);
-    if (date?.startsWith(`${month}-`)) {
-      addToSummary(date, loan.loan_amount, "loan_disbursement");
-    }
-  }
-
-  for (const payment of payments) {
-    const date = payment.payment_date?.slice(0, 10);
-    if (payment.payment_method === "Cash" && date?.startsWith(`${month}-`)) {
-      addToSummary(date, payment.amount, "loan_repayment_cash");
-    }
-  }
-
-  return Array.from(summaries.entries()).map(([key, summary]) => {
-    const [category, date] = key.split(":");
-    const isRepayment = category === "loan_repayment_cash";
-    const transactionDateId = Number(date.replace(/-/g, ""));
-
-    return {
-      id: -(transactionDateId * 2 + (isRepayment ? 2 : 1)),
-      type: isRepayment ? "income" : "expense",
-      account_id: accountId,
-      from_account_id: null,
-      to_account_id: null,
-      transaction_date: date,
-      amount: Number(summary.amount.toFixed(2)),
-      category,
-      ledger_category: isRepayment ? "Pagamentu emprestimu" : "Emprestimu",
-      description: isRepayment
-        ? `Pagamentu emprestimu ${summary.count}`
-        : `Emprestimu ema ${summary.count}`,
-      is_automatic: true,
-    };
-  });
-}
-
 function getEffectiveCategory(transaction: Transaction, kind: AccountKind) {
-  if (
-    transaction.category === "loan_repayment_cash" ||
-    transaction.category === "loan_repayment_bank" ||
-    transaction.category === "loan_disbursement"
-  ) {
-    return transaction.category;
-  }
+  if (transaction.ledger_category) {
+    const category = transaction.ledger_category.trim().toLowerCase();
+    const matchingColumn = ACCOUNT_COLUMNS[kind].find(
+      (column) =>
+        column.key === category || column.label.toLowerCase() === category,
+    );
 
-  if (transaction.ledger_category) return transaction.ledger_category;
+    if (matchingColumn) return matchingColumn.key;
+    if (category === "pagamentu emprestimu") {
+      return kind === "office"
+        ? "office_credit_other"
+        : kind === "bank"
+          ? "bank_income"
+          : "cash_income";
+    }
+
+    return transaction.ledger_category;
+  }
 
   if (transaction.type === "transfer") {
     return kind === "office"
@@ -373,6 +290,203 @@ function transactionBadge(type: string) {
   }
 }
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function downloadBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function buildAccountReport(
+  account: Account,
+  transactions: Transaction[],
+  month: string,
+) {
+  const accountKind = identifyAccount(account);
+  const columns = ACCOUNT_COLUMNS[accountKind];
+  const openingBalance =
+    account.opening_balance === null || account.opening_balance === undefined
+      ? null
+      : numeric(account.opening_balance);
+  let balance = openingBalance;
+
+  const rows: LedgerRow[] = [
+    {
+      transaction: null,
+      date: `${month}-01`,
+      description: "Opening Balance / Saldo Anterior",
+      type: "OPENING BALANCE",
+      amount: 0,
+      columns: {},
+      credit: 0,
+      debit: 0,
+      balance,
+    },
+  ];
+
+  const accountTransactions = transactions
+    .filter((transaction) => {
+      if (transaction.type === "transfer") {
+        return (
+          transaction.from_account_id === account.id ||
+          transaction.to_account_id === account.id
+        );
+      }
+
+      return transaction.account_id === account.id;
+    })
+    .sort((a, b) => {
+      const dateCompare = a.transaction_date.localeCompare(b.transaction_date);
+      return dateCompare || a.id - b.id;
+    });
+
+  for (const transaction of accountTransactions) {
+    const amount = numeric(transaction.amount);
+    const isTransfer = transaction.type === "transfer";
+    const isTransferOut =
+      isTransfer && transaction.from_account_id === account.id;
+    const isTransferIn = isTransfer && transaction.to_account_id === account.id;
+
+    const credit = isTransfer
+      ? isTransferIn
+        ? amount
+        : 0
+      : transaction.type === "income"
+        ? amount
+        : 0;
+    const debit = isTransfer
+      ? isTransferOut
+        ? amount
+        : 0
+      : transaction.type === "expense"
+        ? amount
+        : 0;
+
+    if (balance !== null) balance += credit - debit;
+
+    const effectiveCategory = getEffectiveCategory(transaction, accountKind);
+    const mappedColumns: Record<string, number> = {};
+
+    if (isTransferIn) {
+      mappedColumns[
+        accountKind === "office"
+          ? "bank"
+          : accountKind === "cash"
+            ? "cash_income"
+            : "bank_income"
+      ] = amount;
+    } else if (isTransferOut) {
+      mappedColumns[
+        accountKind === "cash"
+          ? "transfer_to_office"
+          : accountKind === "bank"
+            ? "bank_withdrawal"
+            : "other_transaction"
+      ] = amount;
+    } else {
+      mappedColumns[effectiveCategory] = amount;
+    }
+
+    const description =
+      transaction.description ||
+      transaction.category ||
+      transaction.ledger_category ||
+      (isTransfer
+        ? isTransferOut
+          ? `Transfer to ${getTransferDestination(transaction)?.name ?? "another account"}`
+          : `Transfer from ${getTransferSource(transaction)?.name ?? "another account"}`
+        : transaction.type);
+
+    rows.push({
+      transaction,
+      date: transaction.transaction_date,
+      description,
+      type: transaction.type.toUpperCase(),
+      amount,
+      columns: mappedColumns,
+      credit,
+      debit,
+      balance,
+    });
+  }
+
+  const totalCredit = rows.reduce((sum, row) => sum + row.credit, 0);
+  const totalDebit = rows.reduce((sum, row) => sum + row.debit, 0);
+  const categoryTotals = Object.fromEntries(
+    columns.map((column) => [
+      column.key,
+      rows.reduce((sum, row) => sum + (row.columns[column.key] ?? 0), 0),
+    ]),
+  );
+  const closingBalance =
+    openingBalance === null ? null : openingBalance + totalCredit - totalDebit;
+
+  rows.push({
+    transaction: null,
+    date: "",
+    description: "TOTAL FULAN",
+    type: "MONTH TOTAL",
+    amount: 0,
+    columns: categoryTotals,
+    credit: totalCredit,
+    debit: totalDebit,
+    balance: closingBalance,
+  });
+
+  return {
+    account,
+    columns,
+    rows,
+    totalCredit,
+    totalDebit,
+    closingBalance,
+  };
+}
+
+function accountReportHeaders(columns: LedgerColumn[]): string[] {
+  return [
+    "Date",
+    "Type",
+    "Description",
+    "Amount",
+    ...columns.map((column) => column.label),
+    "Total Credit",
+    "Total Debit",
+    "Balance",
+  ];
+}
+
+function accountReportValues(
+  row: LedgerRow,
+  columns: LedgerColumn[],
+): Array<string | number> {
+  return [
+    row.date ? formatDate(row.date) : "",
+    row.type,
+    row.description,
+    row.amount,
+    ...columns.map((column) => row.columns[column.key] ?? 0),
+    row.credit,
+    row.debit,
+    row.balance ?? "Not configured",
+  ];
+}
+
 function ColumnAmount({
   column,
   value,
@@ -407,8 +521,6 @@ function formatAmountStatic(value: number) {
 export default function TransactionManagement() {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [loans, setLoans] = useState<LedgerLoan[]>([]);
-  const [loanPayments, setLoanPayments] = useState<LedgerLoanPayment[]>([]);
   const [month, setMonth] = useState(currentMonth());
   const [selectedAccountId, setSelectedAccountId] = useState("");
   const [search, setSearch] = useState("");
@@ -424,72 +536,14 @@ export default function TransactionManagement() {
     setLoading(true);
 
     try {
-      // Load transactions and cash accounts from their own API endpoints.
-      // Do not depend on GET /transactions including an `accounts` property.
-      const [
-        transactionResponse,
-        accountResponse,
-        loanResponse,
-        loanPaymentResponse,
-      ] = await Promise.all([
-        api.get("/transactions", { params: { month } }),
-        api.get("/cash-accounts"),
-        api.get("/loans"),
-        api.get("/loanpayments"),
-      ]);
+      const response = await api.get("/transactions", { params: { month } });
+      const result = response.data;
 
-      const transactionData = transactionResponse.data;
-      const transactionPayload = transactionData?.data;
-      const transactionResult =
-        transactionPayload &&
-        !Array.isArray(transactionPayload) &&
-        typeof transactionPayload === "object"
-          ? transactionPayload
-          : transactionData;
-
-      const transactionCandidates = [
-        transactionData?.transactions,
-        Array.isArray(transactionData?.data) ? transactionData.data : null,
-        transactionResult?.transactions,
-        Array.isArray(transactionResult?.data) ? transactionResult.data : null,
-      ];
-      const returnedTransactions =
-        transactionCandidates.find(Array.isArray) ?? [];
-
-      const accountData = accountResponse.data;
-      const accountNestedData = accountData?.data;
-      const accountResult =
-        accountNestedData &&
-        !Array.isArray(accountNestedData) &&
-        typeof accountNestedData === "object"
-          ? accountNestedData
-          : accountData;
-
-      // Support standard Laravel arrays, ApiMessage wrappers, and paginated data.
-      const accountCandidates = [
-        Array.isArray(accountData) ? accountData : null,
-        Array.isArray(accountData?.data) ? accountData.data : null,
-        Array.isArray(accountData?.cash_accounts)
-          ? accountData.cash_accounts
-          : null,
-        Array.isArray(accountNestedData?.data) ? accountNestedData.data : null,
-        Array.isArray(accountNestedData?.cash_accounts)
-          ? accountNestedData.cash_accounts
-          : null,
-        Array.isArray(accountResult?.data) ? accountResult.data : null,
-        Array.isArray(accountResult?.cash_accounts)
-          ? accountResult.cash_accounts
-          : null,
-      ];
-      const returnedAccounts: Account[] =
-        accountCandidates.find(Array.isArray) ?? [];
-
-      setTransactions(returnedTransactions as Transaction[]);
+      setTransactions(Array.isArray(result?.data) ? result.data : []);
+      const returnedAccounts: Account[] = Array.isArray(result?.accounts)
+        ? result.accounts
+        : [];
       setAccounts(returnedAccounts);
-      setLoans(getArrayResponseData<LedgerLoan>(loanResponse.data));
-      setLoanPayments(
-        getArrayResponseData<LedgerLoanPayment>(loanPaymentResponse.data),
-      );
 
       setSelectedAccountId((previous) => {
         if (
@@ -499,29 +553,21 @@ export default function TransactionManagement() {
           return previous;
         }
 
-        const active = returnedAccounts.find((account) => {
-          const status = account.is_active;
-          return (
-            status !== false &&
-            status !== 0 &&
-            status !== "0" &&
-            status !== "false"
-          );
-        });
+        const active = returnedAccounts.find(
+          (account) => account.is_active !== false && account.is_active !== 0,
+        );
 
         return active ? String(active.id) : "";
       });
     } catch (error: any) {
       setTransactions([]);
       setAccounts([]);
-      setLoans([]);
-      setLoanPayments([]);
       setNotice({
         type: "error",
-        title: "Labela atu karrega dadus transaksaun",
+        title: "Labele atu karrega dadus transaksaun",
         message:
           error?.response?.data?.message ??
-          "Dadus transaksaun ka konta kas labele karrega. Favor verifika koneksaun API.",
+          "Dadus transaksaun labela karrega. Favor verifika koneksaun API no konfigurasaun konta.",
       });
     } finally {
       setLoading(false);
@@ -532,10 +578,13 @@ export default function TransactionManagement() {
     void loadTransactions();
   }, [loadTransactions]);
 
-  // These three ledgers use the cash-account records already returned by the API.
-  // Do not block transactions just because is_active is false, null, or represented
-  // differently by the backend; the ledger screen is not an account-configuration page.
-  const activeAccounts = accounts;
+  const activeAccounts = useMemo(
+    () =>
+      accounts.filter(
+        (account) => account.is_active !== false && account.is_active !== 0,
+      ),
+    [accounts],
+  );
 
   const selectedAccount = useMemo(
     () =>
@@ -575,57 +624,18 @@ export default function TransactionManagement() {
     if (!selectedAccount) return [];
 
     const selectedId = selectedAccount.id;
-    const kind = identifyAccount(selectedAccount);
 
-    const accountTransactions = transactions.filter((transaction) => {
-      if (
-        transaction.category === "loan_disbursement" ||
-        transaction.category === "loan_repayment_cash"
-      ) {
-        return kind === "office";
-      }
+    return transactions
+      .filter((transaction) => {
+        if (transaction.type === "transfer") {
+          return (
+            transaction.from_account_id === selectedId ||
+            transaction.to_account_id === selectedId
+          );
+        }
 
-      if (transaction.category === "loan_repayment_bank") {
-        return kind === "bank";
-      }
-
-      if (transaction.type === "transfer") {
-        return (
-          numeric(transaction.from_account_id) === selectedId ||
-          numeric(transaction.to_account_id) === selectedId
-        );
-      }
-
-      return numeric(getTransactionAccountId(transaction)) === selectedId;
-    });
-
-    const automaticLoanTransactions =
-      kind === "office"
-        ? buildOfficeLoanTransactions(loans, loanPayments, selectedId, month)
-        : [];
-    const existingAutomaticRows = new Set(
-      accountTransactions
-        .filter(
-          (transaction) =>
-            transaction.category === "loan_disbursement" ||
-            transaction.category === "loan_repayment_cash",
-        )
-        .map(
-          (transaction) =>
-            `${transaction.category}:${transaction.transaction_date.slice(0, 10)}`,
-        ),
-    );
-    const allAccountTransactions = [
-      ...accountTransactions,
-      ...automaticLoanTransactions.filter(
-        (transaction) =>
-          !existingAutomaticRows.has(
-            `${transaction.category}:${transaction.transaction_date.slice(0, 10)}`,
-          ),
-      ),
-    ];
-
-    return allAccountTransactions
+        return getTransactionAccountId(transaction) === selectedId;
+      })
       .filter((transaction) => {
         if (typeFilter !== "all" && transaction.type !== typeFilter)
           return false;
@@ -654,15 +664,7 @@ export default function TransactionManagement() {
         );
         return dateCompare || a.id - b.id;
       });
-  }, [
-    transactions,
-    selectedAccount,
-    search,
-    typeFilter,
-    loans,
-    loanPayments,
-    month,
-  ]);
+  }, [transactions, selectedAccount, search, typeFilter]);
 
   const openingBalance = selectedAccount
     ? selectedAccount.opening_balance === null ||
@@ -695,10 +697,9 @@ export default function TransactionManagement() {
       const amount = numeric(transaction.amount);
       const isTransfer = transaction.type === "transfer";
       const isTransferOut =
-        isTransfer &&
-        numeric(transaction.from_account_id) === selectedAccount.id;
+        isTransfer && transaction.from_account_id === selectedAccount.id;
       const isTransferIn =
-        isTransfer && numeric(transaction.to_account_id) === selectedAccount.id;
+        isTransfer && transaction.to_account_id === selectedAccount.id;
 
       const credit = isTransfer
         ? isTransferIn
@@ -795,6 +796,203 @@ export default function TransactionManagement() {
     [columns, ledgerRows],
   );
 
+  const accountReports = useMemo(
+    () =>
+      accounts
+        .filter(
+          (account) => account.is_active !== false && account.is_active !== 0,
+        )
+        .map((account) => buildAccountReport(account, transactions, month)),
+    [accounts, transactions, month],
+  );
+
+  const exportExcel = () => {
+    if (accountReports.length === 0) return;
+
+    const workbook = XLSX.utils.book_new();
+
+    for (const report of accountReports) {
+      const headers = accountReportHeaders(report.columns);
+      const sheetRows = report.rows.map((row) => {
+        const values = accountReportValues(row, report.columns);
+        return Object.fromEntries(
+          headers.map((header, index) => [header, values[index]]),
+        );
+      });
+      const worksheet = XLSX.utils.json_to_sheet(sheetRows, {
+        header: headers,
+      });
+      const currencyColumns = [
+        3,
+        ...report.columns.map((_, index) => index + 4),
+        report.columns.length + 4,
+        report.columns.length + 5,
+        report.columns.length + 6,
+      ];
+
+      for (let rowIndex = 1; rowIndex <= report.rows.length; rowIndex += 1) {
+        for (const columnIndex of currencyColumns) {
+          const address = XLSX.utils.encode_cell({
+            r: rowIndex,
+            c: columnIndex,
+          });
+          const cell = worksheet[address];
+
+          if (cell && typeof cell.v === "number") {
+            cell.z = '"$"#,##0.00;[Red]("$"#,##0.00);-';
+          }
+        }
+      }
+
+      worksheet["!cols"] = headers.map((header) => ({
+        wch:
+          header === "Description"
+            ? 36
+            : header === "Date"
+              ? 14
+              : header === "Type"
+                ? 18
+                : 20,
+      }));
+      worksheet["!autofilter"] = {
+        ref: XLSX.utils.encode_range({
+          s: { r: 0, c: 0 },
+          e: { r: report.rows.length, c: headers.length - 1 },
+        }),
+      };
+
+      XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        report.account.name.slice(0, 31),
+      );
+    }
+
+    XLSX.writeFile(workbook, `CHTM_Cash_Accounts_Report_${month}.xlsx`);
+  };
+
+  const exportCSV = () => {
+    if (accountReports.length === 0) return;
+
+    const categoryColumns = accountReports.flatMap((report) =>
+      report.columns.map((column) => ({
+        accountId: report.account.id,
+        key: column.key,
+        header: `${report.account.name} - ${column.label}`,
+      })),
+    );
+    const rows = accountReports.flatMap((report) =>
+      report.rows.map((row) => {
+        const values: Record<string, string | number> = {
+          Account: report.account.name,
+          Date: row.date ? formatDate(row.date) : "",
+          Type: row.type,
+          Description: row.description,
+          Amount: row.amount,
+          "Total Credit": row.credit,
+          "Total Debit": row.debit,
+          Balance: row.balance ?? "Not configured",
+        };
+
+        for (const categoryColumn of categoryColumns) {
+          values[categoryColumn.header] =
+            categoryColumn.accountId === report.account.id
+              ? (row.columns[categoryColumn.key] ?? 0)
+              : "";
+        }
+
+        return values;
+      }),
+    );
+    const csv = XLSX.utils.sheet_to_csv(XLSX.utils.json_to_sheet(rows));
+
+    downloadBlob(
+      new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }),
+      `CHTM_Cash_Accounts_Report_${month}.csv`,
+    );
+  };
+
+  const exportWord = () => {
+    if (accountReports.length === 0) return;
+
+    const sections = accountReports
+      .map((report) => {
+        const headers = accountReportHeaders(report.columns);
+        const tableHeader = headers
+          .map((header) => `<th>${escapeHtml(header)}</th>`)
+          .join("");
+        const tableRows = report.rows
+          .map((row) => {
+            const values = accountReportValues(row, report.columns).map(
+              (value, index) =>
+                index >= 3 && typeof value === "number" ? money(value) : value,
+            );
+
+            return `<tr>${values
+              .map((value) => `<td>${escapeHtml(value)}</td>`)
+              .join("")}</tr>`;
+          })
+          .join("");
+
+        return `
+          <section>
+            <h2>${escapeHtml(report.account.name)}</h2>
+            <p>
+              Opening balance: ${escapeHtml(
+                report.rows[0].balance === null
+                  ? "Not configured"
+                  : money(report.rows[0].balance),
+              )}
+              &nbsp; | &nbsp; Total credit: ${escapeHtml(money(report.totalCredit))}
+              &nbsp; | &nbsp; Total debit: ${escapeHtml(money(report.totalDebit))}
+              &nbsp; | &nbsp; Closing balance: ${escapeHtml(
+                report.closingBalance === null
+                  ? "Not configured"
+                  : money(report.closingBalance),
+              )}
+            </p>
+            <table>
+              <thead><tr>${tableHeader}</tr></thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+          </section>
+        `;
+      })
+      .join("");
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>CHTM Cash Accounts Report - ${escapeHtml(month)}</title>
+        <style>
+          body { font-family: Arial, sans-serif; color: #1e293b; }
+          h1 { color: #1e3a8a; margin-bottom: 5px; }
+          h2 { color: #334155; margin-top: 24px; }
+          p { color: #64748b; font-size: 9pt; }
+          table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+          th { background: #1e293b; color: white; }
+          th, td { border: 1px solid #cbd5e1; padding: 5px; text-align: left; }
+          tr:nth-child(even) { background: #f1f5f9; }
+          section { page-break-after: always; }
+          section:last-child { page-break-after: auto; }
+          @page { size: landscape; margin: 1.2cm; }
+        </style>
+      </head>
+      <body>
+        <h1>C-HTM Cash Accounts Report</h1>
+        <p>Month: ${escapeHtml(month)} | Generated: ${escapeHtml(today())}</p>
+        ${sections}
+      </body>
+      </html>
+    `;
+
+    downloadBlob(
+      new Blob(["\uFEFF", html], { type: "application/msword;charset=utf-8;" }),
+      `CHTM_Cash_Accounts_Report_${month}.doc`,
+    );
+  };
+
   const updateForm = <K extends keyof TransactionForm>(
     key: K,
     value: TransactionForm[K],
@@ -806,9 +1004,9 @@ export default function TransactionManagement() {
     if (activeAccounts.length === 0) {
       setNotice({
         type: "warning",
-        title: "Dadus ledger seidauk disponivel",
+        title: "Cash account not configured",
         message:
-          "API la fó fila dadus konta BNU, Brankas/Manleu no Office. Favor refresh pajina; se konta sira seidauk iha iha database, transaksaun labele liga ho ledger ida.",
+          "Tambahkan dan aktifkan akun kas terlebih dahulu melalui pengaturan Cash Accounts.",
       });
       return;
     }
@@ -896,7 +1094,7 @@ export default function TransactionManagement() {
       setNotice({
         type: "success",
         title: "Transaksaun rai ona",
-        message: "Transaksaun rai ho susesu.",
+        message: "Transaksaun rai ona ho susesu.",
       });
       await loadTransactions();
     } catch (error: any) {
@@ -908,7 +1106,7 @@ export default function TransactionManagement() {
             Object.values(error?.response?.data?.errors ?? {})
               .flat()
               .join(" ")) ||
-          "Labele atu rai dadus transaksaun. Favor verifika fali dadus ne'ebe prienxe ona.",
+          "Transaksaun rai la ho susesu. Favor verifika fali dadus ne'ebe prienxe ona.",
       });
     } finally {
       setSaving(false);
@@ -923,16 +1121,16 @@ export default function TransactionManagement() {
       setNotice({
         type: "success",
         title: "Transaksaun hamoos ona",
-        message: "Transaksaun hamoos ho susesu.",
+        message: "Transaksaun hamoos ona ho susesu.",
       });
       await loadTransactions();
     } catch (error: any) {
       setNotice({
         type: "error",
-        title: "Labele atu hamoos dadus transaksaun",
+        title: "Labele atu hamoos transaksaun",
         message:
           error?.response?.data?.message ??
-          "Labele atu hamoos dadus transaksaun. Favor koko fila fali.",
+          "Transaksaun labele atu hamoos. Favor koko fila fali.",
       });
     } finally {
       setDeleting(false);
@@ -942,7 +1140,7 @@ export default function TransactionManagement() {
   const requestDelete = (transaction: Transaction) => {
     setNotice({
       type: "confirm",
-      title: "Hamoos dadus transaksaun ne'e?",
+      title: "Hamoos transaksaun ne'e?",
       message:
         "Transaksaun ne'e sei hamoos no saldo konta sei halo kalkulu fali. Aksaun ne'e labele kansela ka fila fali.",
       confirmAction: () => {
@@ -1000,7 +1198,7 @@ export default function TransactionManagement() {
                 </span>
                 <span className="flex items-center gap-1.5">
                   <DollarSign className="h-4 w-4" />
-                  {activeAccounts.length} Konta
+                  {activeAccounts.length} Konta Ativu
                 </span>
               </div>
             </div>
@@ -1009,9 +1207,12 @@ export default function TransactionManagement() {
           <button
             type="button"
             onClick={openAddForm}
-            className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            <Plus
+              className="h-5 w-5 transition group-hover:rotate-90"
+              strokeWidth={2}
+            />
             Aumenta dadus transaksaun
           </button>
         </div>
@@ -1022,7 +1223,7 @@ export default function TransactionManagement() {
         <div className="mb-4 flex items-center gap-2">
           <Filter className="h-4 w-4 text-gray-400" />
           <h2 className="text-sm font-semibold text-gray-800">
-            Buka dadus transaksaun
+            Buka transaksaun ba konta ne'ebe seleciona
           </h2>
         </div>
 
@@ -1044,19 +1245,19 @@ export default function TransactionManagement() {
               Search
             </label>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Description, category, account..."
-                className={`${inputClass} pl-10`}
+                className={`${inputClass} cursor-pointer pl-10`}
               />
             </div>
           </div>
 
           <div className="min-w-0">
             <label className="mb-1.5 block text-xs font-semibold text-gray-500">
-              Tipu Transaksaun
+              Transaction type
             </label>
             <select
               value={typeFilter}
@@ -1075,9 +1276,9 @@ export default function TransactionManagement() {
       {/* Account selector */}
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-gray-800">Ledger accounts</h2>
+          <h2 className="text-sm font-bold text-gray-800">Cash accounts</h2>
           <span className="text-xs text-gray-500">
-            {activeAccounts.length} ledger/account(s)
+            {activeAccounts.length} konta(s) aktivu
           </span>
         </div>
 
@@ -1085,14 +1286,8 @@ export default function TransactionManagement() {
           <div className="flex min-w-max gap-3">
             {accounts.map((account) => {
               const selected = selectedAccountId === String(account.id);
-              const status = account.is_active;
               const active =
-                status !== false &&
-                status !== 0 &&
-                status !== "0" &&
-                status !== "false" &&
-                status !== "inactive" &&
-                status !== "Inactive";
+                account.is_active !== false && account.is_active !== 0;
               const kind = identifyAccount(account);
 
               return (
@@ -1162,13 +1357,6 @@ export default function TransactionManagement() {
                     <span
                       className={`block truncate text-sm font-semibold ${selected ? "text-blue-900" : "text-gray-800"}`}
                     >
-                      {identifyAccount(account) === "bank"
-                        ? "BNU Ledger"
-                        : identifyAccount(account) === "cash"
-                          ? "Brankas / Manleu Ledger"
-                          : "Office Ledger"}
-                    </span>
-                    <span className="block truncate text-xs text-gray-500">
                       {account.name}
                     </span>
                     <span className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
@@ -1220,11 +1408,10 @@ export default function TransactionManagement() {
               </svg>
             </span>
             <div>
-              <h2 className="font-semibold">La iha dadus cash account</h2>
+              <h2 className="font-semibold">Dadus cash account la iha</h2>
               <p className="mt-1 text-sm leading-6">
-                API seidauk fó fila konta ledger. Pajina ida-ne'e uza konta BNU,
-                Brankas/Manleu no Office ne'ebé iha database; la presiza
-                konfigurasaun manual husi pajina ida-ne'e.
+                Konfigura uluk konta osan nian. Konta sira la kria
+                automatikamente husi pájina tranzasaun ida-ne'e.
               </p>
             </div>
           </div>
@@ -1256,7 +1443,7 @@ export default function TransactionManagement() {
             <SummaryCard
               label="Total Debitu"
               value={money(totalDebit)}
-              subtitle="Osan ne'ebe sai ka transfere sai"
+              subtitle="Osan ne'ebe sai ou transfere "
               theme="rose"
               icon="arrow-up"
             />
@@ -1299,27 +1486,64 @@ export default function TransactionManagement() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => void loadTransactions()}
-                disabled={loading}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
-              >
-                <svg
-                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M20 7v5h-5M4 17v-5h5m11-3a8 8 0 0 0-14-2L4 12m0 0a8 8 0 0 0 14 2l1-2"
-                  />
-                </svg>
-                {loading ? "Refreshing..." : "Refresh"}
-              </button>
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
+                <span className="text-xs text-gray-500">
+                  Monthly reports for all accounts · {month}
+                </span>
+                <div className="flex flex-wrap gap-2 sm:justify-end">
+                  <button
+                    type="button"
+                    onClick={exportExcel}
+                    disabled={loading || accountReports.length === 0}
+                    title="Export all account ledgers to an Excel workbook"
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                  >
+                    <FileSpreadsheet className="h-4 w-4" />
+                    Excel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportWord}
+                    disabled={loading || accountReports.length === 0}
+                    title="Export all account ledgers to a Word document"
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-800 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                  >
+                    <FileText className="h-4 w-4" />
+                    Word
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportCSV}
+                    disabled={loading || accountReports.length === 0}
+                    title="Export all account ledgers to a CSV file"
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-800 transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                  >
+                    <FileText className="h-4 w-4" />
+                    CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void loadTransactions()}
+                    disabled={loading}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
+                  >
+                    <svg
+                      className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M20 7v5h-5M4 17v-5h5m11-3a8 8 0 0 0-14-2L4 12m0 0a8 8 0 0 0 14 2l1-2"
+                      />
+                    </svg>
+                    {loading ? "Refreshing..." : "Refresh"}
+                  </button>
+                </div>
+              </div>
             </div>
 
             {loading ? (
@@ -1327,35 +1551,32 @@ export default function TransactionManagement() {
                 <span className="h-8 w-8 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
                 <p className="text-sm">Loading dadus transaksaun...</p>
               </div>
+            ) : openingBalance === null ? (
+              <div className="m-4 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:m-5">
+                <div className="flex gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
+                    !
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-semibold text-amber-900">
+                      Balansu inisiu la iha
+                    </h3>
+                    <p className="mt-1 text-sm leading-6 text-amber-800">
+                      Atur opening balance dan opening date pada pengaturan akun
+                      sebelum menganggap saldo akhir sebagai nilai yang valid.
+                    </p>
+                  </div>
+                </div>
+              </div>
             ) : (
               <>
-                {openingBalance === null && (
-                  <div className="m-4 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:m-5">
-                    <div className="flex gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
-                        !
-                      </span>
-                      <div>
-                        <h3 className="text-sm font-semibold text-amber-900">
-                          Balansu inisiu seidauk konfigura
-                        </h3>
-                        <p className="mt-1 text-sm leading-6 text-amber-800">
-                          Opening balance seidauk hatene. Dadus transaksaun sei
-                          hatudu, maibé saldo atual labele kalkula ho loos to'o
-                          opening balance konfigura.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
                 {/* Desktop ledger table */}
                 <div className="hidden overflow-x-auto md:block">
                   <table className="w-full min-w-max border-collapse text-sm">
                     <thead>
                       <tr className="bg-slate-800 text-left text-xs uppercase tracking-wide text-slate-100">
                         <th className="whitespace-nowrap px-4 py-4">Nu.</th>
-                        <th className="whitespace-nowrap px-4 py-4">Dat</th>
+                        <th className="whitespace-nowrap px-4 py-4">Data</th>
                         <th className="whitespace-nowrap px-4 py-4">Tipu</th>
                         <th className="min-w-[220px] px-4 py-4">Deskrisaun</th>
                         <th className="whitespace-nowrap px-4 py-4 text-right">
@@ -1453,21 +1674,17 @@ export default function TransactionManagement() {
                             {row.balance === null ? "—" : money(row.balance)}
                           </td>
                           <td className="px-4 py-3.5 text-center">
-                            {row.transaction &&
-                              !row.transaction.source_key &&
-                              !row.transaction.is_automatic && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    requestDelete(row.transaction!)
-                                  }
-                                  aria-label="Delete transaction"
-                                  title="Hamoos transaksaun"
-                                  className="inline-flex cursor-pointer h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"
-                                >
-                                  <TrashIcon />
-                                </button>
-                              )}
+                            {row.transaction && (
+                              <button
+                                type="button"
+                                onClick={() => requestDelete(row.transaction!)}
+                                aria-label="Delete transaction"
+                                title="Hamoos transaksaun"
+                                className="inline-flex cursor-pointer h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"
+                              >
+                                <TrashIcon />
+                              </button>
+                            )}
                           </td>
                         </tr>
                       ))}
@@ -1542,7 +1759,7 @@ export default function TransactionManagement() {
                             </div>
                             <div className="min-w-0 flex-1">
                               <p className="text-sm font-bold text-amber-900">
-                                Opening Balance
+                                Balansu Inisiu
                               </p>
                               <p className="mt-0.5 text-xs text-amber-800">
                                 Saldo anterior · {formatDate(row.date)}
@@ -1633,21 +1850,18 @@ export default function TransactionManagement() {
                                 )}
                               </div>
 
-                              {row.transaction &&
-                                !row.transaction.source_key &&
-                                !row.transaction.is_automatic && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      requestDelete(row.transaction!)
-                                    }
-                                    aria-label="Delete transaction"
-                                    title="Hamoos transaksaun"
-                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"
-                                  >
-                                    <TrashIcon />
-                                  </button>
-                                )}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  row.transaction &&
+                                  requestDelete(row.transaction)
+                                }
+                                aria-label="Delete transaction"
+                                title="Hamoos transaksaun"
+                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"
+                              >
+                                <TrashIcon />
+                              </button>
                             </div>
 
                             <div className="border-t border-gray-100 px-4 py-3">
@@ -1730,11 +1944,11 @@ export default function TransactionManagement() {
                         </svg>
                       </div>
                       <h3 className="mt-3 text-sm font-semibold text-gray-800">
-                        La iha dadus transaksaun
+                        Dadus transaksaun la iha
                       </h3>
                       <p className="mt-1 text-xs leading-5 text-gray-500">
                         La iha dadus transaksaun relasionadu ho fulan ne'ebe
-                        selesionadu no filtru.
+                        seleksionadu no filtru.
                       </p>
                     </div>
                   )}
@@ -1960,7 +2174,7 @@ export default function TransactionManagement() {
               ) : (
                 <div>
                   <label className="mb-1.5 block text-sm font-semibold text-gray-700">
-                    Ledger / Konta *
+                    Cash Account *
                   </label>
                   <select
                     required
@@ -1985,7 +2199,7 @@ export default function TransactionManagement() {
                     }}
                     className={inputClass}
                   >
-                    <option value="">Hili ledger</option>
+                    <option value="">Select account</option>
                     {activeAccounts.map((account) => (
                       <option key={account.id} value={account.id}>
                         {account.name}
@@ -1998,7 +2212,7 @@ export default function TransactionManagement() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-1.5 block text-sm font-semibold text-gray-700">
-                    Data Transaksaun *
+                    Data transaksaun *
                   </label>
                   <input
                     type="date"
@@ -2054,7 +2268,7 @@ export default function TransactionManagement() {
                   ))}
                 </select>
                 <p className="mt-1.5 text-xs leading-5 text-gray-500">
-                  Kategori ne'e determina koluna ledger ne'ebe maka rejista.
+                  Kategoria ne'e determina koluna ledger ne'ebe maka rejista.
                 </p>
               </div>
 
@@ -2082,7 +2296,7 @@ export default function TransactionManagement() {
                     updateForm("description", event.target.value)
                   }
                   rows={3}
-                  placeholder="Detallu transaksaun adisional..."
+                  placeholder="Detaillu transaksaun adisional..."
                   className={`${inputClass} resize-y`}
                 />
               </div>
@@ -2149,7 +2363,7 @@ export default function TransactionManagement() {
                     type="button"
                     disabled={deleting}
                     onClick={() => setNotice(null)}
-                    className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-50 cursor-pointer"
+                    className="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-50"
                   >
                     Kansela
                   </button>
@@ -2160,7 +2374,7 @@ export default function TransactionManagement() {
                     type="button"
                     disabled={deleting}
                     onClick={() => notice.confirmAction?.()}
-                    className="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
+                    className="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
                   >
                     {deleting ? "Hamoos..." : "Sim, Hamoos"}
                   </button>
@@ -2168,7 +2382,7 @@ export default function TransactionManagement() {
                   <button
                     type="button"
                     onClick={() => setNotice(null)}
-                    className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer"
+                    className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
                   >
                     Taka
                   </button>
