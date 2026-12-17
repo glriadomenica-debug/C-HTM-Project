@@ -6,6 +6,7 @@ use App\Helpers\ApiMessage;
 use App\Http\Controllers\Controller;
 use App\Models\Deposit;
 use App\Models\Member;
+use App\Services\AutomaticLedgerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -27,8 +28,10 @@ class DepositController extends Controller
         }
     }
 
-    public function store(Request $request)
-    {
+    public function store(
+        Request $request,
+        AutomaticLedgerService $ledgerService
+    ) {
         $validator = Validator::make($request->all(), [
             'member_number' => 'required|string|exists:members,member_number',
             'amount' => 'required|numeric|gt:0',
@@ -43,7 +46,10 @@ class DepositController extends Controller
 
         try {
             $data = $validator->validated();
-            $result = DB::transaction(function () use ($data) {
+            $result = DB::transaction(function () use (
+                $data,
+                $ledgerService
+            ) {
                 Member::where('member_number', $data['member_number'])
                     ->lockForUpdate()
                     ->firstOrFail();
@@ -64,6 +70,9 @@ class DepositController extends Controller
                 }
 
                 $deposit = Deposit::create($data);
+                $ledgerService->syncDepositDate(
+                    $deposit->deposit_date->toDateString()
+                );
                 $deposit->load('member');
 
                 return ['deposit' => $deposit];
@@ -102,8 +111,11 @@ class DepositController extends Controller
         }
     }
 
-    public function update(Request $request, string $id)
-    {
+    public function update(
+        Request $request,
+        string $id,
+        AutomaticLedgerService $ledgerService
+    ) {
         $deposit = Deposit::find($id);
 
         if (!$deposit) {
@@ -124,7 +136,11 @@ class DepositController extends Controller
 
         try {
             $data = $validator->validated();
-            $result = DB::transaction(function () use ($id, $data) {
+            $result = DB::transaction(function () use (
+                $id,
+                $data,
+                $ledgerService
+            ) {
                 $deposit = Deposit::where('id', $id)
                     ->lockForUpdate()
                     ->first();
@@ -168,7 +184,16 @@ class DepositController extends Controller
                     }
                 }
 
+                $oldDate = $deposit->deposit_date->toDateString();
                 $deposit->update($data);
+                $newDate = $deposit->deposit_date->toDateString();
+
+                $ledgerService->syncDepositDate($oldDate);
+
+                if ($newDate !== $oldDate) {
+                    $ledgerService->syncDepositDate($newDate);
+                }
+
                 $deposit->load('member');
 
                 return ['deposit' => $deposit];
@@ -192,10 +217,15 @@ class DepositController extends Controller
         }
     }
 
-    public function destroy(string $id)
-    {
+    public function destroy(
+        string $id,
+        AutomaticLedgerService $ledgerService
+    ) {
         try {
-            $deleted = DB::transaction(function () use ($id) {
+            $deleted = DB::transaction(function () use (
+                $id,
+                $ledgerService
+            ) {
                 $deposit = Deposit::where('id', $id)
                     ->lockForUpdate()
                     ->first();
@@ -208,7 +238,9 @@ class DepositController extends Controller
                     ->lockForUpdate()
                     ->firstOrFail();
 
+                $date = $deposit->deposit_date->toDateString();
                 $deposit->delete();
+                $ledgerService->syncDepositDate($date);
 
                 return true;
             });
