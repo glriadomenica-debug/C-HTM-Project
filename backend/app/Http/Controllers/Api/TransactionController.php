@@ -158,7 +158,9 @@ class TransactionController extends Controller
                     'office'
                 );
 
-                if (
+                if ($start->toDateString() === $ledgerStart->toDateString()) {
+                    $account->opening_balance = 0.00;
+                } elseif (
                     $previousDay < $ledgerStart->toDateString()
                     && $isOfficeAccount
                     && $account->opening_balance === null
