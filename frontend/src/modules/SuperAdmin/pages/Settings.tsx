@@ -410,7 +410,7 @@ export default function Settings() {
       if (error?.response?.status === 401) {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
-        navigate("/login", { replace: true });
+        navigate("/", { replace: true });
         return;
       }
 
@@ -743,7 +743,10 @@ export default function Settings() {
             disabled={loading}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <RefreshCw className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            <RefreshCw
+              className="h-5 w-5 transition group-hover:rotate-90"
+              strokeWidth={2}
+            />
             Refresh
           </button>
         </div>
