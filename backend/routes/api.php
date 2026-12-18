@@ -55,7 +55,11 @@ Route::get('profile', [
 
 // User Settings
 Route::middleware('auth:sanctum')->group(function () {
-  Route::put('profile', [
+  Route::get('/profile', [
+    AuthenticatedUserSettingsController::class,
+    'show',
+  ]);
+  Route::put('/profile', [
     AuthenticatedUserSettingsController::class,
     'updateProfile',
   ]);
