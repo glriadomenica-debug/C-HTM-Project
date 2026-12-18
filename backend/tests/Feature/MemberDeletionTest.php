@@ -13,6 +13,13 @@ class MemberDeletionTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->signInAs('administration');
+    }
+
     public function test_member_with_deposit_cannot_be_deleted(): void
     {
         $member = $this->createMember();
