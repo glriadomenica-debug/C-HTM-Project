@@ -11,6 +11,13 @@ class DepositWithdrawalBalanceTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->signInAs('finance');
+    }
+
     public function test_withdrawal_over_available_balance_is_rejected(): void
     {
         $member = $this->createMember();
