@@ -47,20 +47,21 @@ Route::post('/transactions', [TransactionController::class,  'store',]);
 
 Route::delete('/transactions/{transaction}', [TransactionController::class,  'destroy',]);
 
+//User settings 
+Route::get('profile', [
+  AuthenticatedUserSettingsController::class,
+  'show',
+]);
+
+Route::put('profile', [
+  AuthenticatedUserSettingsController::class,
+  'updateProfile',
+]);
+
+Route::put('change-password', [
+  AuthenticatedUserSettingsController::class,
+  'changePassword',
+]);
+
 // User Settings
-Route::middleware('auth:sanctum')->group(function () {
-  Route::get('profile', [
-    AuthenticatedUserSettingsController::class,
-    'show',
-  ]);
-
-  Route::put('profile', [
-    AuthenticatedUserSettingsController::class,
-    'updateProfile',
-  ]);
-
-  Route::put('change-password', [
-    AuthenticatedUserSettingsController::class,
-    'changePassword',
-  ]);
-});
+Route::middleware('auth:sanctum')->group(function () {});
