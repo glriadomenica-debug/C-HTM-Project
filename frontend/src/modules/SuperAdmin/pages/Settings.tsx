@@ -7,6 +7,7 @@ import {
   Globe,
 } from "lucide-react";
 import api from "../../../services/api";
+import axios from "axios";
 
 type Tab = "profile" | "password";
 type ModalType = "confirm" | "success" | "error" | "warning";
@@ -381,12 +382,20 @@ export default function Settings() {
   const [showNew, setShowNew] = useState(false);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [modal, setModal] = useState<AppModalProps | null>(null);
+  const token = localStorage.getItem("token");
 
   const fetchProfile = useCallback(async () => {
     setLoading(true);
-
     try {
-      const response = await api.get("/profile");
+      // const response = await api.get("/profile");
+
+      const response = await axios({
+        method: "GET",
+        url: `https://c-htm-project-1.onrender.com/api/profile`,
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       const user = responseData<UserProfile>(response);
 
       if (
