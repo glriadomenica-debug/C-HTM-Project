@@ -13,6 +13,13 @@ class LoanAccrualCalculatorTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->signInAs('finance');
+    }
+
     public function test_first_monthly_interest_is_due_after_loan_month(): void
     {
         $loan = $this->createLoan();
