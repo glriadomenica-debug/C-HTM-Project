@@ -12,8 +12,12 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\AuthenticatedUserSettingsController;
 use App\Http\Controllers\Api\TransactionController;
 
+
+Route::post('auth/login', [AuthController::class, 'login']);
+Route::post('auth/registration', [AuthController::class, 'registration']);
+
 Route::middleware(['auth:sanctum'])->group(function () {
-  Route::middleware(['role:Superadmin'])->group(function () {
+  Route::middleware(['role:superadmin'])->group(function () {
     //Roles
     Route::apiResource('roles', RoleController::class);
 
