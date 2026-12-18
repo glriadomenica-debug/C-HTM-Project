@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Settings as SettingsIcon,
   RefreshCw,
@@ -367,7 +366,6 @@ function TabButton({
 }
 
 export default function Settings() {
-  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>("profile");
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileForm, setProfileForm] = useState<ProfileForm>(emptyProfile);
@@ -407,13 +405,6 @@ export default function Settings() {
         phone_number: user.phone_number ?? "",
       });
     } catch (error: any) {
-      if (error?.response?.status === 401) {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        navigate("/", { replace: true });
-        return;
-      }
-
       setModal({
         type: "error",
         title: "Labela atu karrega perfil",
