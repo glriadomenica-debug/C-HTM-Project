@@ -53,15 +53,15 @@ Route::get('profile', [
   'show',
 ]);
 
-Route::put('profile', [
-  AuthenticatedUserSettingsController::class,
-  'updateProfile',
-]);
-
-Route::put('change-password', [
-  AuthenticatedUserSettingsController::class,
-  'changePassword',
-]);
-
 // User Settings
-Route::middleware('auth:sanctum')->group(function () {});
+Route::middleware('auth:sanctum')->group(function () {
+  Route::put('profile', [
+    AuthenticatedUserSettingsController::class,
+    'updateProfile',
+  ]);
+
+  Route::put('change-password', [
+    AuthenticatedUserSettingsController::class,
+    'changePassword',
+  ]);
+});

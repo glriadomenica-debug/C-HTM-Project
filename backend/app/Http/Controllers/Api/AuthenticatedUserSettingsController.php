@@ -14,7 +14,13 @@ class AuthenticatedUserSettingsController extends Controller
    */
   public function show(Request $request): JsonResponse
   {
-    $user = $request->user()->load('role');
+    $user = $request->user();
+
+    if (! $user) {
+      return response()->json(['message' => 'Unauthenticated.'], 401);
+    }
+
+    $user->load('role');
 
     return response()->json([
       'message' => 'Profile retrieved successfully.',
