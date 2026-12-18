@@ -16,6 +16,13 @@ class CashAccountLedgerTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->signInAs('finance');
+    }
+
     public function test_november_office_ledger_shows_transfers_and_december_carries_balance_forward(): void
     {
         CashAccount::create([
