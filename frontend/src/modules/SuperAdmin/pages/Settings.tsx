@@ -407,7 +407,7 @@ export default function Settings() {
     } catch (error: any) {
       setModal({
         type: "error",
-        title: "Labela atu karrega perfil",
+        title: "Labele atu karrega perfil",
         message:
           error instanceof Error && error.message === "INVALID_PROFILE"
             ? "The profile data returned by the server has an unexpected format."
@@ -837,7 +837,7 @@ export default function Settings() {
                 <button
                   type="button"
                   onClick={() => void fetchProfile()}
-                  className="mt-5 inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                  className="mt-5 inline-flex items-center cursor-pointer justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
                 >
                   Try Again
                 </button>
