@@ -12,56 +12,43 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\AuthenticatedUserSettingsController;
 use App\Http\Controllers\Api\TransactionController;
 
-// Authentication
-Route::post('auth/login', [AuthController::class, 'login']);
-Route::post('auth/registration', [AuthController::class, 'registration']);
+Route::middleware(['auth:sanctum'])->group(function () {
+  Route::middleware(['role:superadmin'])->group(function () {
+    //Roles
+    Route::apiResource('roles', RoleController::class);
 
-// Roles
-Route::apiResource('roles', RoleController::class);
+    //Users
+    Route::apiResource('users', UserController::class);
 
-// Users
-Route::apiResource('users', UserController::class);
+    //Members
+    Route::apiResource('members', MemberController::class);
 
-// Members
-Route::apiResource('members', MemberController::class);
+    //Non-members
+    Route::apiResource('nonmembers', NonMemberController::class);
 
-// Non-members
-Route::apiResource('nonmembers', NonMemberController::class);
+    //Deposits
+    Route::apiResource('deposits', DepositController::class);
 
-// Deposits
-Route::apiResource('deposits', DepositController::class);
+    //Loans
+    Route::apiResource('loans', LoanController::class);
 
-// Loans
-Route::apiResource('loans', LoanController::class);
+    //Loan payments
+    Route::apiResource('loanpayments', LoanPaymentController::class);
 
-// Loan payments
-Route::apiResource('loanpayments', LoanPaymentController::class);
+    //Cash Accounts
+    Route::get('/cash-accounts', [TransactionController::class, 'accounts']);
 
-// Cash Accounts
-Route::get('/cash-accounts', [TransactionController::class,  'accounts',]);
+    //Transactions
+    Route::get('/transactions', [TransactionController::class, 'index']);
+    Route::post('/transactions', [TransactionController::class, 'store']);
+    Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy']);
 
-// Transactions
-Route::get('/transactions', [TransactionController::class, 'index',]);
-
-Route::post('/transactions', [TransactionController::class,  'store',]);
-
-Route::delete('/transactions/{transaction}', [TransactionController::class,  'destroy',]);
-
-//User settings 
-Route::get('profile', [
-  AuthenticatedUserSettingsController::class,
-  'show',
-]);
-
-Route::put('profile', [
-  AuthenticatedUserSettingsController::class,
-  'updateProfile',
-]);
-
-Route::put('change-password', [
-  AuthenticatedUserSettingsController::class,
-  'changePassword',
-]);
-
-// User Settings
-Route::middleware('auth:sanctum')->group(function () {});
+    //User settings
+    Route::get('profile', [
+      AuthenticatedUserSettingsController::class,
+      'show'
+    ]);
+    Route::put('profile', [AuthenticatedUserSettingsController::class, 'updateProfile']);
+    Route::put('change-password', [AuthenticatedUserSettingsController::class, 'changePassword']);
+  });
+});
