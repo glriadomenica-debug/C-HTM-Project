@@ -49,6 +49,13 @@ Route::delete('/transactions/{transaction}', [TransactionController::class,  'de
 
 // User Settings
 Route::middleware('auth:sanctum')->group(function () {
+  Route::get('/auth-check', function (\Illuminate\Http\Request $request) {
+    return response()->json([
+      'authenticated' => true,
+      'user_id' => $request->user()->id,
+    ]);
+  });
+
   Route::get('/profile', [
     AuthenticatedUserSettingsController::class,
     'show',
