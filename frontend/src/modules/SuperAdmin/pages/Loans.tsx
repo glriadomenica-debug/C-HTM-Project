@@ -329,9 +329,7 @@ export default function Loan() {
 
   const monthlyLoans = useMemo(
     () =>
-      loans.filter(
-        (loan) => loan.loan_date.slice(0, 7) <= selectedMonthKey,
-      ),
+      loans.filter((loan) => loan.loan_date.slice(0, 7) <= selectedMonthKey),
     [loans, selectedMonthKey],
   );
 
@@ -340,11 +338,7 @@ export default function Loan() {
       new Map(
         monthlyLoans.map((loan) => [
           loan.id,
-          calculateLoanAccrual(
-            loan,
-            selectedMonthEnd,
-            loan.payments || [],
-          ),
+          calculateLoanAccrual(loan, selectedMonthEnd, loan.payments || []),
         ]),
       ),
     [monthlyLoans, selectedMonthEnd],
@@ -457,8 +451,7 @@ export default function Loan() {
       roundMoney(
         monthlyLoans.reduce(
           (sum, loan) =>
-            sum +
-            (monthlySnapshots.get(loan.id)?.monthlyInterest ?? 0),
+            sum + (monthlySnapshots.get(loan.id)?.monthlyInterest ?? 0),
           0,
         ),
       ),
@@ -724,14 +717,16 @@ export default function Loan() {
             disabled={loadingOwners}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            <Plus
+              className="h-5 w-5 transition group-hover:rotate-90"
+              strokeWidth={2}
+            />
             Aumenta dadus
           </button>
         </div>
       </div>
 
       <div className="mx-auto max-w-7xl space-y-6">
-
         {/* Summary Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {/* Total Loans */}
@@ -952,8 +947,8 @@ export default function Loan() {
               Funan ba fulan ne'e
             </p>
             <p className="mt-1 text-xs text-gray-400">
-              {monthNames[selectedMonth - 1]} {selectedYear} (
-              {activeLoansCount} emprestimu ativu)
+              {monthNames[selectedMonth - 1]} {selectedYear} ({activeLoansCount}{" "}
+              emprestimu ativu)
             </p>
             <p className="mt-2 text-2xl font-bold tracking-tight text-purple-700">
               {formatCurrency(totalMonthlyInterest)}
@@ -978,7 +973,10 @@ export default function Loan() {
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-lg backdrop-blur-xl">
           <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
             <div className="group relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition group-focus-within:text-blue-500" strokeWidth={2} />
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition group-focus-within:text-blue-500"
+                strokeWidth={2}
+              />
 
               <input
                 type="text"
@@ -990,10 +988,7 @@ export default function Loan() {
             </div>
 
             <div className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-gradient-to-r from-indigo-50 to-blue-50 px-3 py-2 md:w-auto">
-              <Calendar
-                className="h-5 w-5 text-indigo-600"
-                strokeWidth={2}
-              />
+              <Calendar className="h-5 w-5 text-indigo-600" strokeWidth={2} />
               <select
                 value={selectedMonth}
                 onChange={(event) =>
@@ -1042,7 +1037,10 @@ export default function Loan() {
               disabled={loading}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} strokeWidth={2} />
+              <RefreshCw
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                strokeWidth={2}
+              />
               {loading ? "Halo refresh..." : "Refresh"}
             </button>
 
@@ -1088,7 +1086,10 @@ export default function Loan() {
                 disabled={loading}
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:scale-105 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} strokeWidth={2} />
+                <RefreshCw
+                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                  strokeWidth={2}
+                />
                 {loading ? "Refreshing..." : "Refresh"}
               </button>
             </div>
@@ -1136,8 +1137,8 @@ export default function Loan() {
                 {monthlyLoans.length === 0
                   ? "Hili fulan seluk atu haree emprestimu sira ne'ebe iha ona."
                   : search || ownerFilter !== "all"
-                  ? "La hetan dadus emprestimu ne'ebe hanesan ho ita buka ka filtru. Koko muda kriteria buka nian."
-                  : "Dadus emprestimu seidauk iha."}
+                    ? "La hetan dadus emprestimu ne'ebe hanesan ho ita buka ka filtru. Koko muda kriteria buka nian."
+                    : "Dadus emprestimu seidauk iha."}
               </p>
 
               {!search && ownerFilter === "all" && loans.length === 0 && (
@@ -1199,8 +1200,7 @@ export default function Loan() {
                       const paymentRecords = loan.payments || [];
                       const paymentCount = paymentRecords.filter(
                         (payment) =>
-                          payment.payment_date.slice(0, 7) <=
-                          selectedMonthKey,
+                          payment.payment_date.slice(0, 7) <= selectedMonthKey,
                       ).length;
                       const paidAmount = snapshot?.paid ?? 0;
                       const principal = toNumber(loan.loan_amount);
@@ -1309,6 +1309,7 @@ export default function Loan() {
                             </span>
                           </td>
 
+                          {/* Payment Information */}
                           <td className="whitespace-nowrap px-4 py-4">
                             <div className="flex flex-col items-start gap-1.5">
                               <span
@@ -1335,6 +1336,7 @@ export default function Loan() {
                             </div>
                           </td>
 
+                          {/* Montante seidauk selu */}
                           <td className="whitespace-nowrap px-4 py-4">
                             <div className="flex flex-col items-start gap-1.5">
                               <span

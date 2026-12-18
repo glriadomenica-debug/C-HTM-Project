@@ -9,6 +9,7 @@ import {
   Printer,
 } from "lucide-react";
 import api from "../../../services/api";
+import { calculateLoanAccrual } from "../../../services/loanAccrual";
 
 interface Payment {
   id: number;
@@ -83,32 +84,16 @@ const getRate = (loan: Loan) => {
   return 3.5;
 };
 
-const getInterest = (loan: Loan) => {
-  if (loan.interest_amount != null) {
-    return number(loan.interest_amount);
-  }
+const getSnapshot = (loan: Loan, asOfDate: string) =>
+  calculateLoanAccrual(loan, asOfDate, loan.payments ?? []);
 
-  return round((number(loan.loan_amount) * getRate(loan)) / 100);
-};
-
-const getTotal = (loan: Loan) => {
-  if (loan.total_amount != null) {
-    return number(loan.total_amount);
-  }
-
-  return round(number(loan.loan_amount) + getInterest(loan));
-};
-
-const getPaid = (loan: Loan) =>
-  round(
-    (loan.payments ?? []).reduce(
-      (sum, payment) => sum + number(payment.amount),
-      0,
-    ),
+const getPaymentsThroughDate = (loan: Loan, asOfDate: string) =>
+  (loan.payments ?? []).filter(
+    (payment) => payment.payment_date.slice(0, 10) <= asOfDate,
   );
 
-const getBalance = (loan: Loan) =>
-  round(Math.max(0, getTotal(loan) - getPaid(loan)));
+const getInterest = (loan: Loan, totalDue: number) =>
+  round(totalDue - number(loan.loan_amount));
 
 const MONTHS = [
   { value: "01", label: "Janeiro" },
@@ -170,6 +155,29 @@ export default function LoanReport() {
     void fetchLoans();
   }, [fetchLoans]);
 
+  const reportAsOfDate = useMemo(() => {
+    if (selectedYear === "all") {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    const year = Number(selectedYear);
+    const month = selectedMonth === "all" ? 12 : Number(selectedMonth);
+    const lastDay = new Date(year, month, 0).getDate();
+
+    return `${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+  }, [selectedMonth, selectedYear]);
+
+  const snapshots = useMemo(
+    () =>
+      new Map(
+        loans.map((loan) => [
+          loan.id,
+          getSnapshot(loan, reportAsOfDate),
+        ]),
+      ),
+    [loans, reportAsOfDate],
+  );
+
   const availableYears = useMemo(() => {
     const years = loans
       .map((loan) => Number(loan.loan_date?.slice(0, 4)))
@@ -190,9 +198,10 @@ export default function LoanReport() {
       const borrowerNumber = loan.member_number ?? loan.non_member_number ?? "";
 
       const isMember = Boolean(loan.member_number);
-      const paid = getPaid(loan);
-      const balance = getBalance(loan);
-      const total = getTotal(loan);
+      const snapshot = snapshots.get(loan.id)!;
+      const paid = snapshot.paid;
+      const balance = snapshot.balance;
+      const total = snapshot.totalDue;
 
       const loanDate = loan.loan_date?.slice(0, 10) ?? "";
       const [loanYear, loanMonth] = loanDate.split("-");
@@ -226,18 +235,22 @@ export default function LoanReport() {
         matchesStatus
       );
     });
-  }, [loans, search, owner, status, selectedMonth, selectedYear]);
+  }, [loans, snapshots, search, owner, status, selectedMonth, selectedYear]);
 
   const summary = useMemo(
     () =>
       filteredLoans.reduce(
         (result, loan) => {
+          const snapshot = snapshots.get(loan.id)!;
           result.principal += number(loan.loan_amount);
-          result.interest += getInterest(loan);
-          result.total += getTotal(loan);
-          result.paid += getPaid(loan);
-          result.balance += getBalance(loan);
-          result.payments += (loan.payments ?? []).length;
+          result.interest += getInterest(loan, snapshot.totalDue);
+          result.total += snapshot.totalDue;
+          result.paid += snapshot.paid;
+          result.balance += snapshot.balance;
+          result.payments += getPaymentsThroughDate(
+            loan,
+            reportAsOfDate,
+          ).length;
 
           return result;
         },
@@ -250,7 +263,7 @@ export default function LoanReport() {
           payments: 0,
         },
       ),
-    [filteredLoans],
+    [filteredLoans, snapshots, reportAsOfDate],
   );
 
   const toggleExpanded = (id: number) => {
@@ -297,7 +310,9 @@ export default function LoanReport() {
 
       const borrowerNumber = loan.member_number ?? loan.non_member_number ?? "";
 
-      const payments = loan.payments ?? [];
+      const snapshot = snapshots.get(loan.id)!;
+      const interest = getInterest(loan, snapshot.totalDue);
+      const payments = getPaymentsThroughDate(loan, reportAsOfDate);
 
       if (payments.length === 0) {
         rows.push([
@@ -307,10 +322,10 @@ export default function LoanReport() {
           loan.loan_date,
           number(loan.loan_amount),
           getRate(loan),
-          getInterest(loan),
-          getTotal(loan),
-          0,
-          getBalance(loan),
+          interest,
+          snapshot.totalDue,
+          snapshot.paid,
+          snapshot.balance,
           "",
           "",
           "",
@@ -325,10 +340,10 @@ export default function LoanReport() {
             loan.loan_date,
             number(loan.loan_amount),
             getRate(loan),
-            getInterest(loan),
-            getTotal(loan),
-            getPaid(loan),
-            getBalance(loan),
+            interest,
+            snapshot.totalDue,
+            snapshot.paid,
+            snapshot.balance,
             payment.payment_date,
             number(payment.amount),
             payment.method ?? payment.payment_method ?? "",
@@ -697,12 +712,16 @@ export default function LoanReport() {
                     const borrowerNumber =
                       loan.member_number ?? loan.non_member_number ?? "-";
 
-                    const paid = getPaid(loan);
-                    const total = getTotal(loan);
-                    const balance = getBalance(loan);
+                    const snapshot = snapshots.get(loan.id)!;
+                    const paid = snapshot.paid;
+                    const total = snapshot.totalDue;
+                    const balance = snapshot.balance;
                     const isExpanded = expanded.includes(loan.id);
                     const fullyPaid = total > 0 && balance <= 0;
-                    const payments = loan.payments ?? [];
+                    const payments = getPaymentsThroughDate(
+                      loan,
+                      reportAsOfDate,
+                    );
 
                     return (
                       <Fragment key={loan.id}>
@@ -748,7 +767,7 @@ export default function LoanReport() {
                           </td>
 
                           <td className="whitespace-nowrap px-4 py-4 text-sm tabular-nums text-amber-700">
-                            {money(getInterest(loan))}
+                            {money(getInterest(loan, total))}
                             <p className="mt-1 text-xs text-gray-500">
                               {getRate(loan).toFixed(2)}%
                             </p>
