@@ -13,6 +13,8 @@ import {
   Sparkles,
   DollarSign,
   TrendingUp,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import api from "../../../services/api";
 import { calculateLoanAccrual } from "../../../services/loanAccrual";
@@ -297,6 +299,8 @@ export default function LoanPayment() {
   const [methodFilter, setMethodFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
   const [monthFilter, setMonthFilter] = useState(currentMonth());
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const [showForm, setShowForm] = useState(false);
   const [editingPayment, setEditingPayment] = useState<LoanPayment | null>(
@@ -476,6 +480,17 @@ export default function LoanPayment() {
       return matchesSearch && matchesMethod && matchesStatus;
     });
   }, [monthlyPayments, payments, loans, search, methodFilter, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredPayments.length / pageSize));
+  const activePage = Math.min(currentPage, totalPages);
+  const paginatedPayments = useMemo(() => {
+    const startIndex = (activePage - 1) * pageSize;
+
+    return filteredPayments.slice(startIndex, startIndex + pageSize);
+  }, [filteredPayments, activePage, pageSize]);
+  const startItem =
+    filteredPayments.length === 0 ? 0 : (activePage - 1) * pageSize + 1;
+  const endItem = Math.min(activePage * pageSize, filteredPayments.length);
 
   const borrowerOptions = useMemo(() => {
     if (form.borrower_type === "member") {
@@ -1023,7 +1038,10 @@ export default function LoanPayment() {
                   id="payment-search"
                   type="search"
                   value={search}
-                  onChange={(event) => setSearch(event.target.value)}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setCurrentPage(1);
+                  }}
                   placeholder="Buka naran, numeru..."
                   className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 cursor-pointer"
                 />
@@ -1044,6 +1062,7 @@ export default function LoanPayment() {
                 onChange={(event) => {
                   if (event.target.value) {
                     setMonthFilter(event.target.value);
+                    setCurrentPage(1);
                   }
                 }}
                 className="w-full cursor-pointer rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
@@ -1061,7 +1080,10 @@ export default function LoanPayment() {
               <select
                 id="payment-method-filter"
                 value={methodFilter}
-                onChange={(event) => setMethodFilter(event.target.value)}
+                onChange={(event) => {
+                  setMethodFilter(event.target.value);
+                  setCurrentPage(1);
+                }}
                 className="w-full cursor-pointer rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
               >
                 <option value="All">Metodu hotu-hotu</option>
@@ -1080,7 +1102,10 @@ export default function LoanPayment() {
               <select
                 id="payment-status-filter"
                 value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
+                onChange={(event) => {
+                  setStatusFilter(event.target.value);
+                  setCurrentPage(1);
+                }}
                 className="w-full cursor-pointer rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
               >
                 <option value="All">Hotu-hotu</option>
@@ -1147,7 +1172,7 @@ export default function LoanPayment() {
               </thead>
 
               <tbody className="divide-y divide-gray-100">
-                {filteredPayments.map((payment, index) => {
+                {paginatedPayments.map((payment, index) => {
                   const loan = getPaymentLoan(payment, loans);
 
                   // Calculate the progress at this transaction,
@@ -1165,7 +1190,7 @@ export default function LoanPayment() {
                     >
                       <td className="px-5 py-4">
                         <div className="font-semibold text-gray-900">
-                          {index + 1}
+                          {(activePage - 1) * pageSize + index + 1}
                         </div>
                       </td>
 
@@ -1277,9 +1302,78 @@ export default function LoanPayment() {
         )}
 
         {!loading && filteredPayments.length > 0 && (
-          <div className="border-t border-gray-200 px-5 py-3 text-xs text-gray-500">
-            Showing {filteredPayments.length} of {monthlyPayments.length}{" "}
-            payment records
+          <div className="flex flex-col gap-3 border-t border-gray-200 bg-gray-50 px-5 py-3 text-xs text-gray-500 lg:flex-row lg:items-center lg:justify-between">
+            <p>
+              Showing{" "}
+              <strong className="text-gray-800">
+                {filteredPayments.length}
+              </strong>{" "}
+              of{" "}
+              <strong className="text-gray-800">
+                {monthlyPayments.length}
+              </strong>{" "}
+              payment records
+            </p>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:justify-end">
+              <div className="flex flex-wrap items-center gap-3">
+                <label
+                  htmlFor="payment-page-size"
+                  className="font-medium text-gray-600"
+                >
+                  Rows per page
+                </label>
+                <select
+                  id="payment-page-size"
+                  value={pageSize}
+                  onChange={(event) => {
+                    setPageSize(Number(event.target.value));
+                    setCurrentPage(1);
+                  }}
+                  className="rounded-lg border border-gray-300 bg-white px-2.5 py-2 font-medium text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value={10}>10</option>
+                  <option value={15}>15</option>
+                </select>
+                <span>
+                  Showing{" "}
+                  <strong className="text-gray-800">
+                    {startItem}–{endItem}
+                  </strong>{" "}
+                  of{" "}
+                  <strong className="text-gray-800">
+                    {filteredPayments.length}
+                  </strong>
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage(Math.max(1, activePage - 1))}
+                  disabled={activePage === 1}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-4 w-4" strokeWidth={2} />
+                  Previous
+                </button>
+                <span className="whitespace-nowrap rounded-lg bg-white px-3 py-2 font-medium text-gray-600">
+                  Page <strong className="text-gray-900">{activePage}</strong>{" "}
+                  of <strong className="text-gray-900">{totalPages}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCurrentPage(Math.min(totalPages, activePage + 1))
+                  }
+                  disabled={activePage >= totalPages}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4" strokeWidth={2} />
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </section>
