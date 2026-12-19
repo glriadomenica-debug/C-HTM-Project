@@ -15,6 +15,8 @@ import {
   Plus,
   FileSpreadsheet,
   FileText,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import api from "../../../services/api";
@@ -320,8 +322,7 @@ function buildAccountReport(
   const accountKind = identifyAccount(account);
   const columns = ACCOUNT_COLUMNS[accountKind];
   const openingBalance =
-    account.opening_balance === null ||
-    account.opening_balance === undefined
+    account.opening_balance === null || account.opening_balance === undefined
       ? null
       : numeric(account.opening_balance);
   let balance = openingBalance;
@@ -526,6 +527,8 @@ export default function TransactionManagement() {
   const [selectedAccountId, setSelectedAccountId] = useState("");
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -775,6 +778,30 @@ export default function TransactionManagement() {
     month,
   ]);
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(selectedAccountTransactions.length / pageSize),
+  );
+  const activePage = Math.min(currentPage, totalPages);
+  const startItem =
+    selectedAccountTransactions.length === 0
+      ? 0
+      : (activePage - 1) * pageSize + 1;
+  const endItem = Math.min(
+    activePage * pageSize,
+    selectedAccountTransactions.length,
+  );
+  const paginatedLedgerRows = useMemo(() => {
+    const openingRow = ledgerRows.find((row) => row.transaction === null);
+    const transactionRows = ledgerRows.filter((row) => row.transaction);
+    const startIndex = (activePage - 1) * pageSize;
+    const pageRows = transactionRows.slice(startIndex, startIndex + pageSize);
+
+    return activePage === 1 && openingRow
+      ? [openingRow, ...pageRows]
+      : pageRows;
+  }, [ledgerRows, activePage, pageSize]);
+
   const totalCredit = ledgerRows.reduce((sum, row) => sum + row.credit, 0);
   const totalDebit = ledgerRows.reduce((sum, row) => sum + row.debit, 0);
 
@@ -803,6 +830,12 @@ export default function TransactionManagement() {
         .filter(
           (account) => account.is_active !== false && account.is_active !== 0,
         )
+        .sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, {
+            numeric: true,
+            sensitivity: "base",
+          }),
+        )
         .map((account) => buildAccountReport(account, transactions, month)),
     [accounts, transactions, month],
   );
@@ -811,16 +844,21 @@ export default function TransactionManagement() {
     if (accountReports.length === 0) return;
 
     const workbook = XLSX.utils.book_new();
+    const usedSheetNames = new Set<string>();
 
     for (const report of accountReports) {
       const headers = accountReportHeaders(report.columns);
-      const sheetRows = report.rows.map((row) => {
-        const values = accountReportValues(row, report.columns);
-        return Object.fromEntries(
-          headers.map((header, index) => [header, values[index]]),
-        );
-      });
-      const worksheet = XLSX.utils.json_to_sheet(sheetRows, { header: headers });
+      const sheetData = [
+        ["C-HTM CASH ACCOUNT REPORT"],
+        [`Account: ${report.account.name}`, `Month: ${month}`],
+        [],
+        headers,
+        ...report.rows.map((row) => accountReportValues(row, report.columns)),
+      ];
+      const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
+      worksheet["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } },
+      ];
       const currencyColumns = [
         3,
         ...report.columns.map((_, index) => index + 4),
@@ -829,7 +867,11 @@ export default function TransactionManagement() {
         report.columns.length + 6,
       ];
 
-      for (let rowIndex = 1; rowIndex <= report.rows.length; rowIndex += 1) {
+      for (
+        let rowIndex = 4;
+        rowIndex <= report.rows.length + 3;
+        rowIndex += 1
+      ) {
         for (const columnIndex of currencyColumns) {
           const address = XLSX.utils.encode_cell({
             r: rowIndex,
@@ -855,16 +897,27 @@ export default function TransactionManagement() {
       }));
       worksheet["!autofilter"] = {
         ref: XLSX.utils.encode_range({
-          s: { r: 0, c: 0 },
-          e: { r: report.rows.length, c: headers.length - 1 },
+          s: { r: 3, c: 0 },
+          e: { r: report.rows.length + 3, c: headers.length - 1 },
         }),
       };
 
-      XLSX.utils.book_append_sheet(
-        workbook,
-        worksheet,
-        report.account.name.slice(0, 31),
-      );
+      const baseSheetName =
+        report.account.name
+          .replace(/[\\/?*[\]:]/g, " ")
+          .trim()
+          .slice(0, 31) || "Account";
+      let sheetName = baseSheetName;
+      let suffix = 2;
+
+      while (usedSheetNames.has(sheetName.toLowerCase())) {
+        const suffixText = ` (${suffix})`;
+        sheetName = `${baseSheetName.slice(0, 31 - suffixText.length)}${suffixText}`;
+        suffix += 1;
+      }
+
+      usedSheetNames.add(sheetName.toLowerCase());
+      XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
     }
 
     XLSX.writeFile(workbook, `CHTM_Cash_Accounts_Report_${month}.xlsx`);
@@ -873,18 +926,47 @@ export default function TransactionManagement() {
   const exportCSV = () => {
     if (accountReports.length === 0) return;
 
+    const accountLabels = new Map<number, string>();
+    const usedAccountLabels = new Set<string>();
+
+    for (const report of accountReports) {
+      const baseLabel =
+        report.account.name.trim() || `Account ${report.account.id}`;
+      let label = baseLabel;
+      let suffix = 2;
+
+      while (usedAccountLabels.has(label.toLowerCase())) {
+        label = `${baseLabel} (${suffix})`;
+        suffix += 1;
+      }
+
+      accountLabels.set(report.account.id, label);
+      usedAccountLabels.add(label.toLowerCase());
+    }
+
     const categoryColumns = accountReports.flatMap((report) =>
       report.columns.map((column) => ({
         accountId: report.account.id,
         key: column.key,
-        header: `${report.account.name} - ${column.label}`,
+        header: `${accountLabels.get(report.account.id)} - ${column.label}`,
       })),
     );
+    const headers = [
+      "Account",
+      "Date",
+      "Type",
+      "Description",
+      "Amount",
+      "Total Credit",
+      "Total Debit",
+      "Balance",
+      ...categoryColumns.map((column) => column.header),
+    ];
     const rows = accountReports.flatMap((report) =>
       report.rows.map((row) => {
         const values: Record<string, string | number> = {
-          Account: report.account.name,
-          Date: row.date ? formatDate(row.date) : "",
+          Account: accountLabels.get(report.account.id) ?? report.account.name,
+          Date: row.date ? row.date.slice(0, 10) : "",
           Type: row.type,
           Description: row.description,
           Amount: row.amount,
@@ -903,7 +985,8 @@ export default function TransactionManagement() {
         return values;
       }),
     );
-    const csv = XLSX.utils.sheet_to_csv(XLSX.utils.json_to_sheet(rows));
+    const worksheet = XLSX.utils.json_to_sheet(rows, { header: headers });
+    const csv = XLSX.utils.sheet_to_csv(worksheet);
 
     downloadBlob(
       new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" }),
@@ -924,9 +1007,7 @@ export default function TransactionManagement() {
           .map((row) => {
             const values = accountReportValues(row, report.columns).map(
               (value, index) =>
-                index >= 3 && typeof value === "number"
-                  ? money(value)
-                  : value,
+                index >= 3 && typeof value === "number" ? money(value) : value,
             );
 
             return `<tr>${values
@@ -969,12 +1050,15 @@ export default function TransactionManagement() {
         <style>
           body { font-family: Arial, sans-serif; color: #1e293b; }
           h1 { color: #1e3a8a; margin-bottom: 5px; }
-          h2 { color: #334155; margin-top: 24px; }
+          h2 { color: #334155; margin: 0 0 10px; }
           p { color: #64748b; font-size: 9pt; }
           table { width: 100%; border-collapse: collapse; font-size: 8pt; }
           th { background: #1e293b; color: white; }
           th, td { border: 1px solid #cbd5e1; padding: 5px; text-align: left; }
-          tr:nth-child(even) { background: #f1f5f9; }
+          th { font-weight: 700; }
+          tbody tr:nth-child(even) { background: #f1f5f9; }
+          thead { display: table-header-group; }
+          tr { page-break-inside: avoid; }
           section { page-break-after: always; }
           section:last-child { page-break-after: auto; }
           @page { size: landscape; margin: 1.2cm; }
@@ -982,7 +1066,7 @@ export default function TransactionManagement() {
       </head>
       <body>
         <h1>C-HTM Cash Accounts Report</h1>
-        <p>Month: ${escapeHtml(month)} | Generated: ${escapeHtml(today())}</p>
+        <p>Reporting month: ${escapeHtml(month)} | Generated: ${escapeHtml(today())}</p>
         ${sections}
       </body>
       </html>
@@ -1210,7 +1294,10 @@ export default function TransactionManagement() {
             onClick={openAddForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            <Plus
+              className="h-5 w-5 transition group-hover:rotate-90"
+              strokeWidth={2}
+            />
             Aumenta dadus transaksaun
           </button>
         </div>
@@ -1233,7 +1320,10 @@ export default function TransactionManagement() {
             <input
               type="month"
               value={month}
-              onChange={(event) => setMonth(event.target.value)}
+              onChange={(event) => {
+                setMonth(event.target.value);
+                setCurrentPage(1);
+              }}
               className={`${inputClass} cursor-pointer`}
             />
           </div>
@@ -1246,7 +1336,10 @@ export default function TransactionManagement() {
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
               <input
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setCurrentPage(1);
+                }}
                 placeholder="Description, category, account..."
                 className={`${inputClass} cursor-pointer pl-10`}
               />
@@ -1259,7 +1352,10 @@ export default function TransactionManagement() {
             </label>
             <select
               value={typeFilter}
-              onChange={(event) => setTypeFilter(event.target.value)}
+              onChange={(event) => {
+                setTypeFilter(event.target.value);
+                setCurrentPage(1);
+              }}
               className={`${inputClass} cursor-pointer`}
             >
               <option value="all">Hili tipu transaksaun</option>
@@ -1292,7 +1388,10 @@ export default function TransactionManagement() {
                 <button
                   key={account.id}
                   type="button"
-                  onClick={() => setSelectedAccountId(String(account.id))}
+                  onClick={() => {
+                    setSelectedAccountId(String(account.id));
+                    setCurrentPage(1);
+                  }}
                   className={`group flex min-w-[210px] items-center gap-3 rounded-2xl border p-3.5 text-left transition sm:min-w-[230px] ${
                     selected
                       ? "border-blue-500 bg-blue-50/80 shadow-sm ring-2 ring-blue-500/10"
@@ -1605,7 +1704,7 @@ export default function TransactionManagement() {
                     </thead>
 
                     <tbody className="divide-y divide-gray-100">
-                      {ledgerRows.map((row, index) => (
+                      {paginatedLedgerRows.map((row) => (
                         <tr
                           key={row.transaction?.id ?? "opening"}
                           className={`transition-colors ${
@@ -1615,7 +1714,7 @@ export default function TransactionManagement() {
                           }`}
                         >
                           <td className="px-4 py-3.5 text-gray-500">
-                            {row.transaction ? index : "—"}
+                            {row.transaction ? ledgerRows.indexOf(row) : "—"}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3.5 text-gray-600">
                             {row.transaction
@@ -1724,7 +1823,7 @@ export default function TransactionManagement() {
                     </span>
                   </div>
 
-                  {ledgerRows.map((row, index) => {
+                  {paginatedLedgerRows.map((row) => {
                     const isOpening = !row.transaction;
                     const isTransferOut =
                       row.transaction?.type === "transfer" &&
@@ -1832,7 +1931,7 @@ export default function TransactionManagement() {
                                     {row.type}
                                   </span>
                                   <span className="text-xs text-gray-400">
-                                    #{index}
+                                    #{ledgerRows.indexOf(row)}
                                   </span>
                                 </div>
                                 <h3 className="mt-2 break-words text-sm font-semibold leading-5 text-gray-900">
@@ -2033,6 +2132,80 @@ export default function TransactionManagement() {
                       selesionadu no filtru.
                     </p>
                   </div>
+                )}
+
+                {selectedAccountTransactions.length > 0 && (
+                  <footer className="flex flex-col gap-3 border-t border-gray-200 bg-gray-50 px-4 py-3.5 text-xs text-gray-500 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                    <span>
+                      Showing{" "}
+                      <strong className="text-gray-800">
+                        {startItem}–{endItem}
+                      </strong>{" "}
+                      of{" "}
+                      <strong className="text-gray-800">
+                        {selectedAccountTransactions.length}
+                      </strong>{" "}
+                      transactions
+                    </span>
+
+                    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <label
+                          htmlFor="transaction-page-size"
+                          className="font-medium text-gray-600"
+                        >
+                          Rows per page
+                        </label>
+                        <select
+                          id="transaction-page-size"
+                          value={pageSize}
+                          onChange={(event) => {
+                            setPageSize(Number(event.target.value));
+                            setCurrentPage(1);
+                          }}
+                          className="rounded-lg border border-gray-300 bg-white px-2.5 py-2 font-medium text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                        >
+                          <option value={10}>10</option>
+                          <option value={15}>15</option>
+                        </select>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 sm:justify-end">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCurrentPage(Math.max(1, activePage - 1))
+                          }
+                          disabled={activePage === 1 || loading}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <ChevronLeft className="h-4 w-4" strokeWidth={2} />
+                          Previous
+                        </button>
+                        <span className="whitespace-nowrap rounded-lg bg-white px-3 py-2 font-medium text-gray-600">
+                          Page{" "}
+                          <strong className="text-gray-900">
+                            {activePage}
+                          </strong>{" "}
+                          of{" "}
+                          <strong className="text-gray-900">
+                            {totalPages}
+                          </strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCurrentPage(Math.min(totalPages, activePage + 1))
+                          }
+                          disabled={activePage >= totalPages || loading}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          Next
+                          <ChevronRight className="h-4 w-4" strokeWidth={2} />
+                        </button>
+                      </div>
+                    </div>
+                  </footer>
                 )}
               </>
             )}
