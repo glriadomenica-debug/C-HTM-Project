@@ -17,6 +17,8 @@ import {
   AlertCircle,
   Sparkles,
   DollarSign,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import api from "../../../services/api";
 
@@ -445,6 +447,8 @@ export default function Deposit() {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<"All" | DepositType>("All");
   const [monthFilter, setMonthFilter] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const [showForm, setShowForm] = useState(false);
   const [editingDeposit, setEditingDeposit] = useState<Deposit | null>(null);
@@ -552,6 +556,17 @@ export default function Deposit() {
         return dateDifference || b.id - a.id;
       });
   }, [members, monthlyDeposits, search, typeFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredDeposits.length / pageSize));
+  const activePage = Math.min(currentPage, totalPages);
+  const paginatedDeposits = useMemo(() => {
+    const startIndex = (activePage - 1) * pageSize;
+
+    return filteredDeposits.slice(startIndex, startIndex + pageSize);
+  }, [filteredDeposits, activePage, pageSize]);
+  const startItem =
+    filteredDeposits.length === 0 ? 0 : (activePage - 1) * pageSize + 1;
+  const endItem = Math.min(activePage * pageSize, filteredDeposits.length);
 
   const totalDeposits = useMemo(
     () =>
@@ -873,7 +888,10 @@ export default function Deposit() {
                 <input
                   type="search"
                   value={search}
-                  onChange={(event) => setSearch(event.target.value)}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setCurrentPage(1);
+                  }}
                   placeholder="Buka transaksaun..."
                   aria-label="Search deposit transactions"
                   className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 cursor-pointer"
@@ -882,7 +900,10 @@ export default function Deposit() {
 
               <select
                 value={monthFilter}
-                onChange={(event) => setMonthFilter(event.target.value)}
+                onChange={(event) => {
+                  setMonthFilter(event.target.value);
+                  setCurrentPage(1);
+                }}
                 aria-label="Filter by month"
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:w-48 cursor-pointer"
               >
@@ -899,9 +920,10 @@ export default function Deposit() {
 
               <select
                 value={typeFilter}
-                onChange={(event) =>
-                  setTypeFilter(event.target.value as "All" | DepositType)
-                }
+                onChange={(event) => {
+                  setTypeFilter(event.target.value as "All" | DepositType);
+                  setCurrentPage(1);
+                }}
                 aria-label="Filter by transaction type"
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:w-48 cursor-pointer"
               >
@@ -992,7 +1014,7 @@ export default function Deposit() {
           <>
             {/* Mobile transaction cards */}
             <div className="divide-y divide-slate-100 md:hidden">
-              {filteredDeposits.map((deposit, index) => {
+              {paginatedDeposits.map((deposit, index) => {
                 const withdrawal = isWithdrawal(deposit);
 
                 return (
@@ -1013,7 +1035,7 @@ export default function Deposit() {
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="mb-1 text-xs text-slate-400">
-                              Nu. {index + 1}
+                              Nu. {(activePage - 1) * pageSize + index + 1}
                             </p>
 
                             <h3 className="break-words font-semibold text-slate-900">
@@ -1122,7 +1144,7 @@ export default function Deposit() {
                 </thead>
 
                 <tbody className="divide-y divide-slate-100">
-                  {filteredDeposits.map((deposit, index) => {
+                  {paginatedDeposits.map((deposit, index) => {
                     const withdrawal = isWithdrawal(deposit);
 
                     return (
@@ -1131,7 +1153,7 @@ export default function Deposit() {
                         className="group transition-colors odd:bg-white even:bg-slate-50/70 hover:bg-blue-50"
                       >
                         <td className="px-4 py-4 text-center tabular-nums text-slate-400">
-                          {index + 1}
+                          {(activePage - 1) * pageSize + index + 1}
                         </td>
 
                         <td className="whitespace-nowrap px-4 py-4 text-slate-600">
@@ -1252,7 +1274,7 @@ export default function Deposit() {
         )}
 
         {/* Table footer */}
-        <footer className="flex flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3.5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <footer className="flex flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3.5 text-xs text-slate-500 lg:flex-row lg:items-center lg:justify-between">
           <p>
             Showing{" "}
             <strong className="text-slate-800">
@@ -1263,18 +1285,78 @@ export default function Deposit() {
             transactions
           </p>
 
-          <button
-            type="button"
-            onClick={() => {
-              void fetchDeposits();
-              void fetchMembers();
-            }}
-            disabled={loading || loadingMembers}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto cursor-pointer"
-          >
-            <RefreshCw className="h-4 w-4" strokeWidth={2} />
-            Refresh lista
-          </button>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:justify-end">
+            <div className="flex flex-wrap items-center gap-3">
+              <label
+                htmlFor="deposit-page-size"
+                className="font-medium text-slate-600"
+              >
+                Rows per page
+              </label>
+              <select
+                id="deposit-page-size"
+                value={pageSize}
+                onChange={(event) => {
+                  setPageSize(Number(event.target.value));
+                  setCurrentPage(1);
+                }}
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              >
+                <option value={10}>10</option>
+                <option value={15}>15</option>
+              </select>
+              <span>
+                Showing{" "}
+                <strong className="text-slate-800">
+                  {startItem}–{endItem}
+                </strong>{" "}
+                of{" "}
+                <strong className="text-slate-800">
+                  {filteredDeposits.length}
+                </strong>
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setCurrentPage(Math.max(1, activePage - 1))}
+                disabled={activePage === 1 || loading}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" strokeWidth={2} />
+                Previous
+              </button>
+              <span className="whitespace-nowrap rounded-lg bg-slate-100 px-3 py-2 font-medium text-slate-600">
+                Page <strong className="text-slate-900">{activePage}</strong> of{" "}
+                <strong className="text-slate-900">{totalPages}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentPage(Math.min(totalPages, activePage + 1))
+                }
+                disabled={activePage >= totalPages || loading}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+                <ChevronRight className="h-4 w-4" strokeWidth={2} />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                void fetchDeposits();
+                void fetchMembers();
+              }}
+              disabled={loading || loadingMembers}
+              className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto cursor-pointer"
+            >
+              <RefreshCw className="h-4 w-4" strokeWidth={2} />
+              Refresh lista
+            </button>
+          </div>
         </footer>
       </section>
 
