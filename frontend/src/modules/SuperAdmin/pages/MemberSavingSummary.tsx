@@ -6,7 +6,12 @@ import {
   Sparkles,
   TrendingUp,
   DollarSign,
+  ChevronLeft,
+  ChevronRight,
+  FileSpreadsheet,
+  FileText,
 } from "lucide-react";
+import * as XLSX from "xlsx";
 import api from "../../../services/api";
 
 interface Member {
@@ -49,6 +54,26 @@ const formatMoney = (amount: number) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
+
+const escapeHtml = (value: string | number) =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const downloadBlob = (blob: Blob, filename: string) => {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
 
 const getAmount = (deposit: Deposit): number => {
   const amount = Number(deposit.amount);
@@ -183,6 +208,8 @@ export default function MemberSavingsReport() {
   const [deposits, setDeposits] = useState<Deposit[]>([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<MembershipFilter>("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -261,9 +288,25 @@ export default function MemberSavingsReport() {
     });
   }, [memberSavings, search, statusFilter]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredMembers.length / pageSize));
+  const activePage = Math.min(currentPage, totalPages);
+  const paginatedMembers = useMemo(() => {
+    const startIndex = (activePage - 1) * pageSize;
+
+    return filteredMembers.slice(startIndex, startIndex + pageSize);
+  }, [filteredMembers, activePage, pageSize]);
+  const startItem =
+    filteredMembers.length === 0 ? 0 : (activePage - 1) * pageSize + 1;
+  const endItem = Math.min(activePage * pageSize, filteredMembers.length);
+
   const totalSavings = useMemo(
     () => memberSavings.reduce((total, member) => total + member.savings, 0),
     [memberSavings],
+  );
+  const filteredSavingsTotal = useMemo(
+    () =>
+      filteredMembers.reduce((total, member) => total + member.savings, 0),
+    [filteredMembers],
   );
 
   const totalPositiveSavings = useMemo(
@@ -277,6 +320,139 @@ export default function MemberSavingsReport() {
   const clearFilters = () => {
     setSearch("");
     setStatusFilter("All");
+    setCurrentPage(1);
+  };
+
+  const exportExcel = () => {
+    if (filteredMembers.length === 0) return;
+
+    const headers = [
+      "No.",
+      "Member Number",
+      "Full Name",
+      "Status",
+      "Total Savings",
+    ];
+    const generatedDate = new Date().toLocaleDateString("en-CA");
+    const rows = filteredMembers.map((member, index) => [
+      index + 1,
+      member.member_number,
+      member.full_name,
+      member.membership_status || "Active",
+      member.savings,
+    ]);
+    const sheetData = [
+      ["C-HTM MEMBER SAVINGS REPORT"],
+      [
+        `Generated: ${generatedDate}`,
+        `Status: ${statusFilter}`,
+        `Search: ${search.trim() || "All members"}`,
+      ],
+      [],
+      headers,
+      ...rows,
+      ["", "", "", "Total Savings", filteredSavingsTotal],
+    ];
+    const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
+    worksheet["!merges"] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } },
+    ];
+    worksheet["!cols"] = [
+      { wch: 8 },
+      { wch: 20 },
+      { wch: 32 },
+      { wch: 16 },
+      { wch: 20 },
+    ];
+    worksheet["!autofilter"] = {
+      ref: XLSX.utils.encode_range({
+        s: { r: 3, c: 0 },
+        e: { r: filteredMembers.length + 3, c: headers.length - 1 },
+      }),
+    };
+
+    for (let rowIndex = 4; rowIndex <= filteredMembers.length + 4; rowIndex += 1) {
+      const cell = worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: 4 })];
+      if (cell && typeof cell.v === "number") {
+        cell.z = '"$"#,##0.00;[Red]("$"#,##0.00);-';
+      }
+    }
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Member Savings");
+    XLSX.writeFile(workbook, `CHTM_Member_Savings_${generatedDate}.xlsx`);
+  };
+
+  const exportWord = () => {
+    if (filteredMembers.length === 0) return;
+
+    const generatedDate = new Date().toLocaleDateString("en-CA");
+    const tableRows = filteredMembers
+      .map(
+        (member, index) => `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${escapeHtml(member.member_number)}</td>
+            <td>${escapeHtml(member.full_name)}</td>
+            <td>${escapeHtml(member.membership_status || "Active")}</td>
+            <td class="amount">${escapeHtml(formatMoney(member.savings))}</td>
+          </tr>
+        `,
+      )
+      .join("");
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>C-HTM Member Savings Report</title>
+        <style>
+          body { font-family: Arial, sans-serif; color: #1e293b; }
+          h1 { margin-bottom: 5px; color: #1e3a8a; }
+          p { color: #64748b; font-size: 10pt; }
+          table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+          th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+          th { background: #1e293b; color: white; }
+          tbody tr:nth-child(even) { background: #f1f5f9; }
+          tfoot { font-weight: bold; background: #e2e8f0; }
+          .amount { text-align: right; white-space: nowrap; }
+          thead { display: table-header-group; }
+          tr { page-break-inside: avoid; }
+          @page { size: portrait; margin: 1.5cm; }
+        </style>
+      </head>
+      <body>
+        <h1>C-HTM Member Savings Report</h1>
+        <p>Generated: ${escapeHtml(generatedDate)}</p>
+        <p>Status filter: ${escapeHtml(statusFilter)} | Search: ${escapeHtml(search.trim() || "All members")}</p>
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Member Number</th>
+              <th>Full Name</th>
+              <th>Status</th>
+              <th class="amount">Total Savings</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4">Total Savings (${filteredMembers.length} members)</td>
+              <td class="amount">${escapeHtml(formatMoney(filteredSavingsTotal))}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </body>
+      </html>
+    `;
+
+    downloadBlob(
+      new Blob(["\uFEFF", html], {
+        type: "application/msword;charset=utf-8;",
+      }),
+      `CHTM_Member_Savings_${generatedDate}.doc`,
+    );
   };
 
   return (
@@ -321,7 +497,7 @@ export default function MemberSavingsReport() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <button
               type="button"
               onClick={() => void fetchData()}
@@ -330,6 +506,26 @@ export default function MemberSavingsReport() {
             >
               <RefreshCw className={`h-4 w-4 transition group-hover:rotate-180 ${loading ? "animate-spin" : ""}`} strokeWidth={2} />
               Refresh
+            </button>
+
+            <button
+              type="button"
+              onClick={exportExcel}
+              disabled={loading || Boolean(error) || filteredMembers.length === 0}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl ring-1 ring-white/30 transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              Excel
+            </button>
+
+            <button
+              type="button"
+              onClick={exportWord}
+              disabled={loading || Boolean(error) || filteredMembers.length === 0}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl ring-1 ring-white/30 transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <FileText className="h-4 w-4" />
+              Word
             </button>
 
             <button
@@ -556,7 +752,10 @@ export default function MemberSavingsReport() {
                 <input
                   type="search"
                   value={search}
-                  onChange={(event) => setSearch(event.target.value)}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setCurrentPage(1);
+                  }}
                   placeholder="Buka numeru membru ka naran.."
                   aria-label="Search members"
                   className={`${inputClass} pl-10 cursor-pointer`}
@@ -565,9 +764,10 @@ export default function MemberSavingsReport() {
 
               <select
                 value={statusFilter}
-                onChange={(event) =>
-                  setStatusFilter(event.target.value as MembershipFilter)
-                }
+                onChange={(event) => {
+                  setStatusFilter(event.target.value as MembershipFilter);
+                  setCurrentPage(1);
+                }}
                 aria-label="Filter by membership status"
                 className={`${inputClass} sm:w-40 cursor-pointer`}
               >
@@ -634,7 +834,7 @@ export default function MemberSavingsReport() {
           <>
             {/* Mobile cards */}
             <div className="space-y-3 p-4 md:hidden">
-              {filteredMembers.map((member, index) => (
+              {paginatedMembers.map((member, index) => (
                 <article
                   key={member.id}
                   className="rounded-xl border border-gray-100 p-4 transition hover:border-blue-100 hover:bg-blue-50/30"
@@ -651,7 +851,9 @@ export default function MemberSavingsReport() {
                       </p>
                     </div>
 
-                    <span className="text-xs text-gray-400">#{index + 1}</span>
+                    <span className="text-xs text-gray-400">
+                      #{(activePage - 1) * pageSize + index + 1}
+                    </span>
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
@@ -684,13 +886,15 @@ export default function MemberSavingsReport() {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-gray-100">
-                  {filteredMembers.map((member, index) => (
+                <tbody className="divide-y divide-gray-100 print:hidden">
+                  {paginatedMembers.map((member, index) => (
                     <tr
                       key={member.id}
                       className="transition hover:bg-blue-50/40"
                     >
-                      <td className="px-5 py-4 text-gray-400">{index + 1}</td>
+                      <td className="px-5 py-4 text-gray-400">
+                        {(activePage - 1) * pageSize + index + 1}
+                      </td>
 
                       <td className="whitespace-nowrap px-5 py-4 font-semibold text-gray-700">
                         {member.member_number}
@@ -704,6 +908,25 @@ export default function MemberSavingsReport() {
                         <StatusBadge status={member.membership_status} />
                       </td>
 
+                      <td className="whitespace-nowrap px-5 py-4 text-right">
+                        <SavingsAmount amount={member.savings} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tbody className="hidden divide-y divide-gray-100 print:table-row-group">
+                  {filteredMembers.map((member, index) => (
+                    <tr key={member.id}>
+                      <td className="px-5 py-4 text-gray-400">{index + 1}</td>
+                      <td className="whitespace-nowrap px-5 py-4 font-semibold text-gray-700">
+                        {member.member_number}
+                      </td>
+                      <td className="px-5 py-4 font-medium text-gray-900">
+                        {member.full_name}
+                      </td>
+                      <td className="px-5 py-4">
+                        <StatusBadge status={member.membership_status} />
+                      </td>
                       <td className="whitespace-nowrap px-5 py-4 text-right">
                         <SavingsAmount amount={member.savings} />
                       </td>
@@ -749,13 +972,73 @@ export default function MemberSavingsReport() {
         )}
 
         {!loading && !error && filteredMembers.length > 0 && (
-          <div className="flex flex-col gap-1 border-t border-gray-100 bg-gray-50/70 px-5 py-3 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-gray-100 bg-gray-50/70 px-5 py-3 text-xs text-gray-500 lg:flex-row lg:items-center lg:justify-between print:hidden">
             <span>
               Showing {filteredMembers.length} of {members.length} membru
             </span>
-            <span>
-              Saldo sira inklui data transasaun hotu-hotu ne'ebé rejista ona.
-            </span>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:justify-end">
+              <span>
+                Saldo sira inklui data transasaun hotu-hotu ne'ebé rejista ona.
+              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <label
+                  htmlFor="member-savings-page-size"
+                  className="font-medium text-gray-600"
+                >
+                  Rows per page
+                </label>
+                <select
+                  id="member-savings-page-size"
+                  value={pageSize}
+                  onChange={(event) => {
+                    setPageSize(Number(event.target.value));
+                    setCurrentPage(1);
+                  }}
+                  className="rounded-lg border border-gray-300 bg-white px-2.5 py-2 font-medium text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value={10}>10</option>
+                  <option value={15}>15</option>
+                </select>
+                <span>
+                  Showing{" "}
+                  <strong className="text-gray-800">
+                    {startItem}–{endItem}
+                  </strong>{" "}
+                  of{" "}
+                  <strong className="text-gray-800">
+                    {filteredMembers.length}
+                  </strong>
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCurrentPage(Math.max(1, activePage - 1))
+                  }
+                  disabled={activePage === 1 || loading}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-4 w-4" strokeWidth={2} />
+                  Previous
+                </button>
+                <span className="whitespace-nowrap rounded-lg bg-white px-3 py-2 font-medium text-gray-600">
+                  Page <strong className="text-gray-900">{activePage}</strong>{" "}
+                  of <strong className="text-gray-900">{totalPages}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCurrentPage(Math.min(totalPages, activePage + 1))
+                  }
+                  disabled={activePage >= totalPages || loading}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4" strokeWidth={2} />
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </section>
