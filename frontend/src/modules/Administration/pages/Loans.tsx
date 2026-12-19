@@ -14,6 +14,8 @@ import {
   TrendingUp,
   Calendar,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import api from "../../../services/api";
 import { calculateLoanAccrual } from "../../../services/loanAccrual";
@@ -251,6 +253,8 @@ export default function Loan() {
 
   const [search, setSearch] = useState("");
   const [ownerFilter, setOwnerFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const currentDate = new Date();
   const [selectedMonth, setSelectedMonth] = useState(
     currentDate.getMonth() + 1,
@@ -503,6 +507,17 @@ export default function Loan() {
       return matchesSearch && matchesOwner;
     });
   }, [monthlyLoans, monthlySnapshots, search, ownerFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredLoans.length / pageSize));
+  const activePage = Math.min(currentPage, totalPages);
+  const paginatedLoans = useMemo(() => {
+    const startIndex = (activePage - 1) * pageSize;
+
+    return filteredLoans.slice(startIndex, startIndex + pageSize);
+  }, [filteredLoans, activePage, pageSize]);
+  const startItem =
+    filteredLoans.length === 0 ? 0 : (activePage - 1) * pageSize + 1;
+  const endItem = Math.min(activePage * pageSize, filteredLoans.length);
 
   const openCreateForm = () => {
     setEditingLoan(null);
@@ -981,7 +996,10 @@ export default function Loan() {
               <input
                 type="text"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setCurrentPage(1);
+                }}
                 placeholder="Buka naran, numeru, id ou montante empresta..."
                 className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 cursor-pointer"
               />
@@ -991,9 +1009,10 @@ export default function Loan() {
               <Calendar className="h-5 w-5 text-indigo-600" strokeWidth={2} />
               <select
                 value={selectedMonth}
-                onChange={(event) =>
-                  setSelectedMonth(Number(event.target.value))
-                }
+                onChange={(event) => {
+                  setSelectedMonth(Number(event.target.value));
+                  setCurrentPage(1);
+                }}
                 className="cursor-pointer rounded-lg border-0 bg-transparent px-2 py-1 text-sm font-semibold text-indigo-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-indigo-300"
                 aria-label="Filter by month"
               >
@@ -1006,9 +1025,10 @@ export default function Loan() {
               <ChevronDown className="h-4 w-4 text-indigo-600" />
               <select
                 value={selectedYear}
-                onChange={(event) =>
-                  setSelectedYear(Number(event.target.value))
-                }
+                onChange={(event) => {
+                  setSelectedYear(Number(event.target.value));
+                  setCurrentPage(1);
+                }}
                 className="cursor-pointer rounded-lg border-0 bg-transparent px-2 py-1 text-sm font-semibold text-indigo-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-indigo-300"
                 aria-label="Filter by year"
               >
@@ -1022,7 +1042,10 @@ export default function Loan() {
 
             <select
               value={ownerFilter}
-              onChange={(event) => setOwnerFilter(event.target.value)}
+              onChange={(event) => {
+                setOwnerFilter(event.target.value);
+                setCurrentPage(1);
+              }}
               className="cursor-pointer rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 md:w-52"
               aria-label="Filter by borrower type"
             >
@@ -1049,6 +1072,7 @@ export default function Loan() {
               onClick={() => {
                 setSearch("");
                 setOwnerFilter("all");
+                setCurrentPage(1);
                 setSelectedMonth(currentDate.getMonth() + 1);
                 setSelectedYear(currentDate.getFullYear());
                 void fetchLoans();
@@ -1185,7 +1209,7 @@ export default function Loan() {
                   </thead>
 
                   <tbody className="divide-y divide-slate-100">
-                    {filteredLoans.map((loan, index) => {
+                    {paginatedLoans.map((loan, index) => {
                       const isMember = Boolean(loan.member_number);
 
                       const borrowerName =
@@ -1225,7 +1249,7 @@ export default function Loan() {
                         >
                           <td className="whitespace-nowrap px-4 py-4">
                             <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg bg-slate-100 px-2 text-sm font-semibold text-slate-600">
-                              {index + 1}
+                              {(activePage - 1) * pageSize + index + 1}
                             </span>
                           </td>
 
@@ -1309,6 +1333,7 @@ export default function Loan() {
                             </span>
                           </td>
 
+                          {/* Payment Information */}
                           <td className="whitespace-nowrap px-4 py-4">
                             <div className="flex flex-col items-start gap-1.5">
                               <span
@@ -1335,6 +1360,7 @@ export default function Loan() {
                             </div>
                           </td>
 
+                          {/* Montante seidauk selu */}
                           <td className="whitespace-nowrap px-4 py-4">
                             <div className="flex flex-col items-start gap-1.5">
                               <span
@@ -1425,7 +1451,7 @@ export default function Loan() {
                 </table>
               </div>
 
-              <div className="flex flex-col justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4 lg:flex-row lg:items-center">
                 <p className="text-sm text-slate-500">
                   Showing{" "}
                   <span className="font-semibold text-slate-700">
@@ -1434,7 +1460,69 @@ export default function Loan() {
                   {filteredLoans.length === 1 ? "record" : "records"}
                 </p>
 
-                <p className="text-xs text-slate-400"></p>
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:justify-end">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                    <label
+                      htmlFor="superadmin-loan-page-size"
+                      className="font-medium text-slate-600"
+                    >
+                      Rows per page
+                    </label>
+                    <select
+                      id="superadmin-loan-page-size"
+                      value={pageSize}
+                      onChange={(event) => {
+                        setPageSize(Number(event.target.value));
+                        setCurrentPage(1);
+                      }}
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+                      <option value={10}>10</option>
+                      <option value={15}>15</option>
+                    </select>
+                    <span>
+                      Showing{" "}
+                      <strong className="text-slate-800">
+                        {startItem}–{endItem}
+                      </strong>{" "}
+                      of{" "}
+                      <strong className="text-slate-800">
+                        {filteredLoans.length}
+                      </strong>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 sm:justify-end">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCurrentPage(Math.max(1, activePage - 1))
+                      }
+                      disabled={activePage === 1}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <ChevronLeft className="h-4 w-4" strokeWidth={2} />
+                      Previous
+                    </button>
+                    <span className="whitespace-nowrap rounded-lg bg-white px-3 py-2 text-xs font-medium text-slate-600">
+                      Page{" "}
+                      <strong className="text-slate-900">{activePage}</strong>{" "}
+                      of{" "}
+                      <strong className="text-slate-900">{totalPages}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCurrentPage(Math.min(totalPages, activePage + 1))
+                      }
+                      disabled={activePage >= totalPages}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Next
+                      <ChevronRight className="h-4 w-4" strokeWidth={2} />
+                    </button>
+                  </div>
+                </div>
               </div>
             </>
           )}
