@@ -1527,7 +1527,7 @@ export default function LoanReport() {
                       setPageSize(Number(event.target.value));
                       setCurrentPage(1);
                     }}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-700"
+                    className="rounded-lg border border-slate-200 cursor-pointer bg-white px-2.5 py-1.5 font-semibold text-slate-700"
                   >
                     <option value={10}>10</option>
                     <option value={15}>15</option>
@@ -1537,7 +1537,7 @@ export default function LoanReport() {
                     onClick={() => setCurrentPage(activePage - 1)}
                     disabled={activePage <= 1}
                     aria-label="Previous page"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-8 w-8 items-center justify-center cursor-pointer rounded-lg border border-slate-200 bg-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -1549,7 +1549,7 @@ export default function LoanReport() {
                     onClick={() => setCurrentPage(activePage + 1)}
                     disabled={activePage >= totalPages}
                     aria-label="Next page"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex h-8 w-8 items-center justify-center cursor-pointer rounded-lg border border-slate-200 bg-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
