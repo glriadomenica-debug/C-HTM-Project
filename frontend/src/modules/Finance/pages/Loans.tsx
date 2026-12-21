@@ -1094,7 +1094,7 @@ export default function Loan() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              {/* <button
                 type="button"
                 onClick={() => {
                   window.location.href = "/superadmin/loanreport";
@@ -1102,7 +1102,7 @@ export default function Loan() {
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:scale-105 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
               >
                 Relatoriu
-              </button>
+              </button> */}
 
               <button
                 type="button"
