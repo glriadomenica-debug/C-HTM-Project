@@ -503,20 +503,15 @@ export default function Deposit() {
     void fetchMembers();
   }, [fetchDeposits, fetchMembers]);
 
-  const monthOptions = useMemo(
-    () => {
-      const months = deposits
-        .map((deposit) => deposit.deposit_date.slice(0, 7))
-        .filter((month) => /^\d{4}-\d{2}$/.test(month));
+  const monthOptions = useMemo(() => {
+    const months = deposits
+      .map((deposit) => deposit.deposit_date.slice(0, 7))
+      .filter((month) => /^\d{4}-\d{2}$/.test(month));
 
-      if (monthFilter !== "All") months.push(monthFilter);
+    if (monthFilter !== "All") months.push(monthFilter);
 
-      return Array.from(new Set(months)).sort((a, b) =>
-        b.localeCompare(a),
-      );
-    },
-    [deposits, monthFilter],
-  );
+    return Array.from(new Set(months)).sort((a, b) => b.localeCompare(a));
+  }, [deposits, monthFilter]);
 
   const monthlyDeposits = useMemo(
     () =>
@@ -854,21 +849,20 @@ export default function Deposit() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {/* <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ReportLink
           title="Relatoriu Mensal"
           description="Halo relatoriu ba transaksaun depositu mensal"
           href="/superadmin/depositreport"
           icon="transactions"
         />
-
         <ReportLink
           title="Lista Membru saving"
           description="Haree total osan akumulada ba membru ida-idak"
           href="/superadmin/membersaving"
           icon="balance"
         />
-      </div>
+      </div> */}
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 bg-white p-4 sm:p-5">
@@ -988,7 +982,7 @@ export default function Deposit() {
                 ? "La iha transaksaun ne'ebe korresponde"
                 : monthFilter !== "All"
                   ? "La iha transaksaun iha fulan ne'e"
-                : "Seidauk iha transaksaun depositu"}
+                  : "Seidauk iha transaksaun depositu"}
             </h3>
 
             <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-slate-500">
@@ -996,7 +990,7 @@ export default function Deposit() {
                 ? "Koko muda filtru fulan ka tipu transaksaun."
                 : monthFilter !== "All"
                   ? "Hili fulan seluk ka haree fulan hotu."
-                : "Aumenta transaksaun ida atu hahu rejistu depositu membru nian."}
+                  : "Aumenta transaksaun ida atu hahu rejistu depositu membru nian."}
             </p>
 
             {(search.trim() ||
@@ -1286,9 +1280,7 @@ export default function Deposit() {
               {filteredDeposits.length}
             </strong>{" "}
             of{" "}
-            <strong className="text-slate-800">
-              {monthlyDeposits.length}
-            </strong>{" "}
+            <strong className="text-slate-800">{monthlyDeposits.length}</strong>{" "}
             transactions
           </p>
 
@@ -1335,8 +1327,8 @@ export default function Deposit() {
                 Previous
               </button>
               <span className="whitespace-nowrap rounded-lg bg-slate-100 px-3 py-2 font-medium text-slate-600">
-                Page <strong className="text-slate-900">{activePage}</strong>{" "}
-                of <strong className="text-slate-900">{totalPages}</strong>
+                Page <strong className="text-slate-900">{activePage}</strong> of{" "}
+                <strong className="text-slate-900">{totalPages}</strong>
               </span>
               <button
                 type="button"
