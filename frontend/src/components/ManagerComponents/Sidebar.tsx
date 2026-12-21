@@ -7,13 +7,15 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { MdPayments } from "react-icons/md";
+import { MdPayment } from "react-icons/md";
 import { GiReceiveMoney } from "react-icons/gi";
 import { FaPiggyBank, FaUserEdit } from "react-icons/fa";
 import { FaUsers } from "react-icons/fa6";
 import { IoMdSettings } from "react-icons/io";
 import { RxDashboard } from "react-icons/rx";
 import { FcMoneyTransfer } from "react-icons/fc";
+import { TbReportMoneyFilled } from "react-icons/tb";
+import { FaDollarSign } from "react-icons/fa6";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -69,6 +71,11 @@ const menuGroups: MenuGroup[] = [
         iconElement: <FaPiggyBank />,
       },
       {
+        name: "Membru Saving",
+        path: "/manager/membersaving",
+        iconElement: <FaDollarSign />,
+      },
+      {
         name: "Emprestimu",
         path: "/manager/loans",
         iconElement: <GiReceiveMoney />,
@@ -76,12 +83,32 @@ const menuGroups: MenuGroup[] = [
       {
         name: "Pagamentu",
         path: "/manager/loanpayments",
-        iconElement: <MdPayments />,
+        iconElement: <MdPayment />,
       },
       {
         name: "Konta Transaksaun",
         path: "/manager/transactions",
         iconElement: <FcMoneyTransfer />,
+      },
+    ],
+  },
+  {
+    title: "Relatoriu",
+    menus: [
+      {
+        name: "Relatoriu Depositu",
+        path: "/manager/depositreport",
+        iconElement: <TbReportMoneyFilled />,
+      },
+      {
+        name: "Relatoriu Emprestimu",
+        path: "/manager/loanreport",
+        iconElement: <TbReportMoneyFilled />,
+      },
+      {
+        name: "Relatoriu Pagamentu",
+        path: "/manager/loanpayreport",
+        iconElement: <TbReportMoneyFilled />,
       },
     ],
   },
