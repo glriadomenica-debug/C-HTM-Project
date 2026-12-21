@@ -66,7 +66,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               shadow-sm transition-all duration-200 hover:border-blue-300 hover:from-blue-50 hover:to-blue-100
               hover:text-blue-700 hover:shadow-md hover:scale-105 focus:outline-none
               focus-visible:ring-2 focus-visible:ring-blue-500
-              lg:hidden"
+              lg:hidden cursor-pointer"
           >
             <Menu size={22} />
           </button>
