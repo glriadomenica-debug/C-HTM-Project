@@ -849,7 +849,7 @@ export default function Deposit() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      {/* <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ReportLink
           title="Relatoriu Mensal"
           description="Halo relatoriu ba transaksaun depositu mensal"
@@ -863,7 +863,7 @@ export default function Deposit() {
           href="/superadmin/membersaving"
           icon="balance"
         />
-      </div>
+      </div> */}
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 bg-white p-4 sm:p-5">
