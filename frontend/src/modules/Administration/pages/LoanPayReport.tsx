@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Receipt,
+  ChevronLeft,
+  ChevronRight,
+  FileSpreadsheet,
+  FileText,
   Search,
   RefreshCw,
-  Sparkles,
-  TrendingUp,
   Download,
   Printer,
   ReceiptText,
@@ -12,13 +13,13 @@ import {
   CreditCard,
   Landmark,
   CalendarDays,
-  AlertCircle,
 } from "lucide-react";
 import api from "../../../services/api";
+import type { CellObject } from "xlsx-js-style";
 
 type PaymentMethod = "Cash" | "Bank Transfer";
 type BorrowerType = "Member" | "Non-Member";
-type PaymentStatus = "Fully Paid" | "Outstanding";
+type PaymentStatus = "Fully Paid" | "Outstanding" | "Unavailable";
 
 interface Borrower {
   id: number;
@@ -197,22 +198,283 @@ const getErrorMessage = (error: unknown) => {
   );
 };
 
+const getExportErrorMessage = (error: unknown) =>
+  error instanceof Error ? error.message : "Labele kria ficheiru export.";
+
 const currentYear = String(new Date().getFullYear());
 
 const monthOptions = [
-  { value: "01", label: "Janeiro" },
-  { value: "02", label: "Fevereiro" },
-  { value: "03", label: "Março" },
+  { value: "01", label: "Janeiru" },
+  { value: "02", label: "Fevereiru" },
+  { value: "03", label: "Marsu" },
   { value: "04", label: "Abril" },
-  { value: "05", label: "Maio" },
-  { value: "06", label: "Junho" },
-  { value: "07", label: "Julho" },
-  { value: "08", label: "Agosto" },
-  { value: "09", label: "Setembro" },
-  { value: "10", label: "Outubro" },
-  { value: "11", label: "Novembro" },
-  { value: "12", label: "Dezembro" },
+  { value: "05", label: "Maiu" },
+  { value: "06", label: "Junu" },
+  { value: "07", label: "Jullu" },
+  { value: "08", label: "Agostu" },
+  { value: "09", label: "Setembru" },
+  { value: "10", label: "Outubru" },
+  { value: "11", label: "Novembru" },
+  { value: "12", label: "Dezembru" },
 ];
+
+const htmlEscapes: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+const escapeHtml = (value: string) =>
+  value.replace(/[&<>"']/g, (character) => htmlEscapes[character] ?? character);
+
+const buildPaymentWorksheet = (
+  XLSX: typeof import("xlsx-js-style"),
+  rows: PaymentReportRow[],
+  metadata: {
+    periodLabel: string;
+    generatedDate: string;
+    reportAsOfDate: string;
+    filterLabel: string;
+  },
+) => {
+  const headers = [
+    "Payment ID",
+    "Data Pagamentu",
+    "Mutuariu",
+    "Tipu Mutuariu",
+    "Numeru Mutuariu",
+    "ID Emprestimu",
+    "Total Emprestimu",
+    "Montante Pagamentu",
+    "Total Pagamentu",
+    "Balansu Depois Pagamentu",
+    "Current Balance",
+    "Metodu Pagamentu",
+    "Status",
+    "Deskrisaun",
+  ];
+  const totals = rows.reduce(
+    (result, row) => {
+      const amount = toNumber(row.payment.amount);
+      result.collected += amount;
+      if (getPaymentMethod(row.payment) === "Cash") result.cash += amount;
+      if (getPaymentMethod(row.payment) === "Bank Transfer") {
+        result.bankTransfer += amount;
+      }
+      result.loanIds.add(Number(row.payment.loan_id));
+      return result;
+    },
+    {
+      collected: 0,
+      cash: 0,
+      bankTransfer: 0,
+      loanIds: new Set<number>(),
+    },
+  );
+  const dataStartRow = 7;
+  const bodyRows = rows.map((row) => [
+    row.payment.id,
+    (row.payment.payment_date || "").slice(0, 10),
+    row.borrowerName,
+    row.borrowerType,
+    row.borrowerNumber,
+    row.payment.loan_id,
+    row.loan ? row.loanTotal : "",
+    toNumber(row.payment.amount),
+    row.cumulativePaid,
+    row.loan ? row.balanceAfterPayment : "",
+    row.loan ? row.currentBalance : "",
+    getPaymentMethod(row.payment),
+    row.loan ? row.statusAfterPayment : "Unavailable",
+    row.payment.description || "-",
+  ]);
+  const totalRow = dataStartRow + bodyRows.length;
+  const worksheet = XLSX.utils.aoa_to_sheet([
+    ["C-HTM RELATORIU PAGAMENTU EMPRESTIMU"],
+    [`Periodu Relatoriu: ${metadata.periodLabel}`],
+    [
+      `As of: ${metadata.reportAsOfDate} | Data: ${metadata.generatedDate} | ${metadata.filterLabel}`,
+    ],
+    [],
+    [
+      "Transactions",
+      rows.length,
+      "Selu uza Cash",
+      totals.cash,
+      "Selu husi Bank",
+      totals.bankTransfer,
+      "Total Collected",
+      totals.collected,
+      "Loans",
+      totals.loanIds.size,
+      "Data Relatoriu",
+      metadata.reportAsOfDate,
+      "",
+      "",
+    ],
+    [],
+    headers,
+    ...bodyRows,
+    ["TOTAL PAGAMENTU", "", "", "", "", "", "", totals.collected],
+  ]);
+  const styleRow = (rowIndex: number, style: CellObject["s"]) => {
+    for (let columnIndex = 0; columnIndex < headers.length; columnIndex += 1) {
+      const address = XLSX.utils.encode_cell({
+        r: rowIndex,
+        c: columnIndex,
+      });
+      const cell = worksheet[address] ?? { t: "s", v: "" };
+      cell.s = style;
+      worksheet[address] = cell;
+    }
+  };
+  const titleStyle: CellObject["s"] = {
+    font: {
+      name: "Aptos Display",
+      sz: 18,
+      bold: true,
+      color: { rgb: "FFFFFF" },
+    },
+    fill: { patternType: "solid", fgColor: { rgb: "17365D" } },
+    alignment: { vertical: "center", horizontal: "left" },
+  };
+  const metadataStyle: CellObject["s"] = {
+    font: { name: "Aptos", sz: 10, color: { rgb: "334155" } },
+    fill: { patternType: "solid", fgColor: { rgb: "EAF2F8" } },
+    alignment: { vertical: "center", horizontal: "left" },
+  };
+  const headerStyle: CellObject["s"] = {
+    font: { name: "Aptos", sz: 10, bold: true, color: { rgb: "FFFFFF" } },
+    fill: { patternType: "solid", fgColor: { rgb: "1F4E78" } },
+    alignment: { vertical: "center", horizontal: "center", wrapText: true },
+    border: { bottom: { style: "medium", color: { rgb: "17365D" } } },
+  };
+  const summaryLabelStyle: CellObject["s"] = {
+    font: { name: "Aptos", sz: 10, bold: true, color: { rgb: "FFFFFF" } },
+    fill: { patternType: "solid", fgColor: { rgb: "4472C4" } },
+    alignment: { vertical: "center", horizontal: "center" },
+  };
+  const summaryValueStyle: CellObject["s"] = {
+    font: { name: "Aptos", sz: 10, bold: true, color: { rgb: "17365D" } },
+    fill: { patternType: "solid", fgColor: { rgb: "D9EAF7" } },
+    alignment: { vertical: "center", horizontal: "right" },
+  };
+  const currencyFormat = '"$"#,##0.00;[Red]("$"#,##0.00);-';
+
+  worksheet["!merges"] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: headers.length - 1 } },
+    { s: { r: 2, c: 0 }, e: { r: 2, c: headers.length - 1 } },
+    { s: { r: totalRow, c: 0 }, e: { r: totalRow, c: 6 } },
+  ];
+  styleRow(0, titleStyle);
+  styleRow(1, metadataStyle);
+  styleRow(2, metadataStyle);
+  styleRow(4, metadataStyle);
+  styleRow(6, headerStyle);
+
+  for (const columnIndex of [0, 2, 4, 6, 8, 10]) {
+    worksheet[XLSX.utils.encode_cell({ r: 4, c: columnIndex })].s =
+      summaryLabelStyle;
+  }
+  for (const columnIndex of [1, 3, 5, 7, 9, 11]) {
+    const cell = worksheet[XLSX.utils.encode_cell({ r: 4, c: columnIndex })];
+    cell.s = summaryValueStyle;
+    if ([3, 5, 7].includes(columnIndex)) cell.z = currencyFormat;
+  }
+
+  for (let index = 0; index < bodyRows.length; index += 1) {
+    const rowIndex = dataStartRow + index;
+    const row = rows[index];
+    const bodyStyle: CellObject["s"] = {
+      font: { name: "Aptos", sz: 10, color: { rgb: "1F2937" } },
+      fill: {
+        patternType: "solid",
+        fgColor: { rgb: index % 2 === 0 ? "FFFFFF" : "F2F7FC" },
+      },
+      alignment: { vertical: "center" },
+      border: { bottom: { style: "thin", color: { rgb: "D9E2F3" } } },
+    };
+
+    styleRow(rowIndex, bodyStyle);
+    for (const columnIndex of [6, 7, 8, 9, 10]) {
+      const cell =
+        worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex })];
+      cell.z = currencyFormat;
+      cell.s = {
+        ...bodyStyle,
+        alignment: { vertical: "center", horizontal: "right" },
+      };
+    }
+    worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: 7 })].s = {
+      ...bodyStyle,
+      font: { name: "Aptos", sz: 10, bold: true, color: { rgb: "16803C" } },
+      alignment: { vertical: "center", horizontal: "right" },
+    };
+    worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: 9 })].s = {
+      ...bodyStyle,
+      font: {
+        name: "Aptos",
+        sz: 10,
+        color: row.loan ? { rgb: "B45309" } : { rgb: "64748B" },
+      },
+      alignment: { vertical: "center", horizontal: "right" },
+    };
+  }
+
+  styleRow(totalRow, titleStyle);
+  const totalCell = worksheet[XLSX.utils.encode_cell({ r: totalRow, c: 7 })];
+  totalCell.s = {
+    ...titleStyle,
+    alignment: { vertical: "center", horizontal: "right" },
+  };
+  totalCell.z = currencyFormat;
+  worksheet["!cols"] = [
+    { wch: 13 },
+    { wch: 16 },
+    { wch: 28 },
+    { wch: 16 },
+    { wch: 22 },
+    { wch: 12 },
+    { wch: 17 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 22 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 40 },
+  ];
+  worksheet["!rows"] = [
+    { hpt: 32 },
+    { hpt: 22 },
+    { hpt: 22 },
+    { hpt: 8 },
+    { hpt: 25 },
+    { hpt: 8 },
+    { hpt: 28 },
+    ...bodyRows.map(() => ({ hpt: 21 })),
+    { hpt: 25 },
+  ];
+  worksheet["!autofilter"] = {
+    ref: XLSX.utils.encode_range({
+      s: { r: 6, c: 0 },
+      e: { r: dataStartRow + bodyRows.length - 1, c: headers.length - 1 },
+    }),
+  };
+  worksheet["!margins"] = {
+    left: 0.25,
+    right: 0.25,
+    top: 0.5,
+    bottom: 0.5,
+    header: 0.2,
+    footer: 0.2,
+  };
+
+  return worksheet;
+};
 
 export default function LoanPayReport() {
   const [payments, setPayments] = useState<LoanPayment[]>([]);
@@ -220,6 +482,7 @@ export default function LoanPayReport() {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [loanWarning, setLoanWarning] = useState("");
+  const [exportErrorMessage, setExportErrorMessage] = useState("");
 
   const [search, setSearch] = useState("");
   const [selectedMonth, setSelectedMonth] = useState("All");
@@ -227,6 +490,8 @@ export default function LoanPayReport() {
   const [methodFilter, setMethodFilter] = useState("All");
   const [borrowerFilter, setBorrowerFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const fetchReport = useCallback(async () => {
     setLoading(true);
@@ -327,8 +592,11 @@ export default function LoanPayReport() {
         cumulativePaid,
         balanceAfterPayment,
         currentBalance: 0,
-        statusAfterPayment:
-          balanceAfterPayment <= 0.009 ? "Fully Paid" : "Outstanding",
+        statusAfterPayment: !loan
+          ? "Unavailable"
+          : balanceAfterPayment <= 0.009
+            ? "Fully Paid"
+            : "Outstanding",
       });
     }
 
@@ -425,6 +693,26 @@ export default function LoanPayReport() {
     statusFilter,
   ]);
 
+  const reportRows = useMemo(
+    () =>
+      [...filteredRows].sort((a, b) => {
+        const dateCompare = (a.payment.payment_date || "").localeCompare(
+          b.payment.payment_date || "",
+        );
+        return dateCompare || Number(a.payment.id) - Number(b.payment.id);
+      }),
+    [filteredRows],
+  );
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+  const activePage = Math.min(currentPage, totalPages);
+  const paginatedRows = useMemo(() => {
+    const startIndex = (activePage - 1) * pageSize;
+    return filteredRows.slice(startIndex, startIndex + pageSize);
+  }, [filteredRows, activePage, pageSize]);
+  const startItem =
+    filteredRows.length === 0 ? 0 : (activePage - 1) * pageSize + 1;
+  const endItem = Math.min(activePage * pageSize, filteredRows.length);
+
   const summary = useMemo(() => {
     const cash = filteredRows.reduce(
       (sum, row) =>
@@ -459,6 +747,23 @@ export default function LoanPayReport() {
     };
   }, [filteredRows]);
 
+  const selectedMonthLabel =
+    selectedMonth === "All"
+      ? "All Months"
+      : (monthOptions.find((month) => month.value === selectedMonth)?.label ??
+        "All Months");
+  const reportPeriod =
+    selectedMonth === "All" && selectedYear === "All"
+      ? "All periods"
+      : `${selectedMonthLabel} ${selectedYear === "All" ? "(all years)" : selectedYear}`.trim();
+  const reportFilenamePeriod = `${selectedYear === "All" ? "all-years" : selectedYear}-${selectedMonth === "All" ? "all-months" : selectedMonth}`;
+  const reportFilterLabel = [
+    `Method: ${methodFilter}`,
+    `Borrower: ${borrowerFilter}`,
+    `Status: ${statusFilter}`,
+    `Search: ${search.trim() || "All records"}`,
+  ].join(" | ");
+
   const exportCsv = () => {
     const headers = [
       "ID Pagamentu",
@@ -471,12 +776,13 @@ export default function LoanPayReport() {
       "Montante Pagamentu",
       "Pagamentu ne'ebe simu ona",
       "Montante tenki selu",
+      "Current Balance",
       "Metodu Pagamentu",
       "Status",
       "Deskrisaun",
     ];
 
-    const csvRows = filteredRows.map((row) => [
+    const csvRows = reportRows.map((row) => [
       row.payment.id,
       row.payment.payment_date,
       row.borrowerName,
@@ -487,6 +793,7 @@ export default function LoanPayReport() {
       toNumber(row.payment.amount).toFixed(2),
       row.cumulativePaid.toFixed(2),
       row.loan ? row.balanceAfterPayment.toFixed(2) : "",
+      row.loan ? row.currentBalance.toFixed(2) : "",
       getPaymentMethod(row.payment),
       row.loan ? row.statusAfterPayment : "Dadus  emprestimu la disponivel",
       row.payment.description || "",
@@ -506,9 +813,166 @@ export default function LoanPayReport() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `loan-payment-report-${selectedYear}-${selectedMonth}.csv`;
+    link.download = `CHTM_Loan_Payment_Report_${reportFilenamePeriod}.csv`;
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const exportExcel = async () => {
+    if (reportRows.length === 0) return;
+
+    setExportErrorMessage("");
+    try {
+      const XLSX = await import("xlsx-js-style");
+      const workbook = XLSX.utils.book_new();
+      const generatedDate = new Date().toLocaleDateString("en-CA");
+      const monthReports =
+        selectedMonth === "All"
+          ? monthOptions.map((month) => ({
+              ...month,
+              rows: reportRows.filter(
+                (row) =>
+                  (row.payment.payment_date || "").slice(5, 7) === month.value,
+              ),
+            }))
+          : [
+              {
+                value: selectedMonth,
+                label: selectedMonthLabel,
+                rows: reportRows,
+              },
+            ];
+
+      for (const month of monthReports) {
+        const periodLabel =
+          selectedMonth === "All"
+            ? `${month.label} ${selectedYear === "All" ? "(all years)" : selectedYear}`
+            : reportPeriod;
+        const worksheet = buildPaymentWorksheet(XLSX, month.rows, {
+          periodLabel,
+          generatedDate,
+          reportAsOfDate: new Date().toISOString().slice(0, 10),
+          filterLabel: reportFilterLabel,
+        });
+
+        XLSX.utils.book_append_sheet(
+          workbook,
+          worksheet,
+          selectedMonth === "All"
+            ? `${month.value} ${month.label}`
+            : "Payment Report",
+        );
+      }
+
+      XLSX.writeFile(
+        workbook,
+        `CHTM_Loan_Payment_Report_${reportFilenamePeriod}.xlsx`,
+      );
+    } catch (error) {
+      setExportErrorMessage(getExportErrorMessage(error));
+    }
+  };
+
+  const exportWord = () => {
+    if (reportRows.length === 0) return;
+
+    const generatedDate = new Date().toLocaleDateString("en-CA");
+    const paymentRows = reportRows
+      .map((row, index) => {
+        const method = getPaymentMethod(row.payment);
+        const status = row.loan
+          ? row.statusAfterPayment
+          : "Dadus emprestimu la disponivel";
+
+        return `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${escapeHtml((row.payment.payment_date || "").slice(0, 10))}</td>
+            <td>${escapeHtml(row.borrowerName)}<br><small>${escapeHtml(row.borrowerType)} · ${escapeHtml(row.borrowerNumber)}</small></td>
+            <td>${row.payment.loan_id}</td>
+            <td class="amount">${row.loan ? escapeHtml(formatCurrency(row.loanTotal)) : "-"}</td>
+            <td class="amount paid">${escapeHtml(formatCurrency(toNumber(row.payment.amount)))}</td>
+            <td class="amount">${escapeHtml(formatCurrency(row.cumulativePaid))}</td>
+            <td class="amount balance">${row.loan ? escapeHtml(formatCurrency(row.balanceAfterPayment)) : "-"}</td>
+            <td class="amount">${row.loan ? escapeHtml(formatCurrency(row.currentBalance)) : "-"}</td>
+            <td>${escapeHtml(method)}</td>
+            <td>${escapeHtml(status)}</td>
+            <td>${escapeHtml(row.payment.description || "-")}</td>
+          </tr>
+        `;
+      })
+      .join("");
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <title>C-HTM Relatoriu Pagamentu Emprestimu - ${escapeHtml(reportPeriod)}</title>
+        <style>
+          body { font-family: Aptos, Arial, sans-serif; color: #1e293b; }
+          h1 { margin-bottom: 5px; color: #17365d; }
+          .meta { margin: 4px 0; color: #475569; font-size: 9pt; }
+          .summary { width: 100%; margin: 16px 0; border-collapse: collapse; }
+          .summary th { padding: 8px; background: #1f4e78; color: white; text-align: left; }
+          .summary td { padding: 9px; background: #eaf2f8; font-weight: bold; }
+          table.report { width: 100%; border-collapse: collapse; font-size: 8pt; }
+          .report th, .report td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; }
+          .report th { background: #1f4e78; color: white; }
+          .report tbody tr:nth-child(even) { background: #f2f7fc; }
+          .report .amount { text-align: right; white-space: nowrap; }
+          .report .paid { color: #16803c; font-weight: bold; }
+          .report .balance { color: #b45309; }
+          small { color: #64748b; }
+          thead { display: table-header-group; }
+          tr { page-break-inside: avoid; }
+          @page { size: landscape; margin: 1.2cm; }
+        </style>
+      </head>
+      <body>
+        <h1>C-HTM Relatoriu Pagamentu Emprestimu</h1>
+        <p class="meta">Periodu Relatoriu: ${escapeHtml(reportPeriod)}</p>
+        <p class="meta">Data: ${escapeHtml(generatedDate)} | ${escapeHtml(reportFilterLabel)}</p>
+        <p class="meta">Transactions included: ${reportRows.length}</p>
+        <table class="summary">
+          <thead><tr><th>Total Collected</th><th>Cash</th><th>Bank Transfer</th><th>Transactions</th><th>Loans</th></tr></thead>
+          <tbody><tr>
+            <td>${escapeHtml(formatCurrency(summary.totalCollected))}</td>
+            <td>${escapeHtml(formatCurrency(summary.cash))}</td>
+            <td>${escapeHtml(formatCurrency(summary.bankTransfer))}</td>
+            <td>${summary.transactionCount}</td>
+            <td>${summary.loanCount}</td>
+          </tr></tbody>
+        </table>
+        <table class="report">
+          <thead><tr>
+            <th>No.</th><th>Data Pagamentu</th><th>Mutuariu</th><th>Loan ID</th>
+            <th>Total Emprestimu</th><th>Payment</th><th>Cumulative Paid</th>
+            <th>Balansu depois pagamentu</th><th>Current Balance</th><th>Metodu Pagamentu</th>
+            <th>Status</th><th>Deskrisaun</th>
+          </tr></thead>
+          <tbody>${paymentRows}</tbody>
+          <tfoot><tr>
+            <td colspan="5"><strong>TOTAL PAGAMENTU (${reportRows.length} payments)</strong></td>
+            <td class="amount paid"><strong>${escapeHtml(formatCurrency(summary.totalCollected))}</strong></td>
+            <td colspan="6"></td>
+          </tr></tfoot>
+        </table>
+      </body>
+      </html>
+    `;
+    const blob = new Blob(["\uFEFF", html], {
+      type: "application/msword;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `CHTM_Loan_Payment_Report_${reportFilenamePeriod}.doc`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const inputClass =
@@ -521,111 +985,108 @@ export default function LoanPayReport() {
     setMethodFilter("All");
     setBorrowerFilter("All");
     setStatusFilter("All");
+    setCurrentPage(1);
   };
 
   return (
     <div className="min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:space-y-6 sm:p-5 lg:p-6">
-      {/* Hero Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
-        {/* Animated background blobs */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -right-16 -top-16 h-64 w-64 animate-blob rounded-full bg-blue-400/30 mix-blend-overlay blur-3xl" />
-          <div className="animation-delay-2000 absolute -left-20 top-20 h-64 w-64 animate-blob rounded-full bg-indigo-400/30 mix-blend-overlay blur-3xl" />
-          <div className="animation-delay-4000 absolute -bottom-16 left-1/2 h-64 w-64 animate-blob rounded-full bg-purple-400/30 mix-blend-overlay blur-3xl" />
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between print:hidden">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">
+            Relatoriu / Emprestimu / Pagamentu
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Relatóriu Pagamentu Emprestimu
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            {reportPeriod} · {filteredRows.length} transaksaun
+          </p>
         </div>
 
-        <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xl ring-1 ring-white/30">
-              <Receipt className="h-8 w-8 text-white" strokeWidth={2} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-3xl font-bold text-white sm:text-4xl">
-                  Relatóriu Pagamentu
-                </h1>
-                <Sparkles className="h-6 w-6 animate-pulse text-yellow-300" />
-              </div>
-              <p className="mt-2 text-base text-blue-100">
-                Relatóriu kompletu pagamentu emprestimu C-HTM
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
-                <span className="flex items-center gap-1.5">
-                  <TrendingUp className="h-4 w-4" />
-                  {filteredRows.length} Pagamentu
-                </span>
-              </div>
-            </div>
-          </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <button
+            type="button"
+            onClick={() => void fetchReport()}
+            disabled={loading}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+            Refresh
+          </button>
 
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => void fetchReport()}
-              disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/20 backdrop-blur-xl px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/30 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-              Refresh
-            </button>
+          <button
+            type="button"
+            onClick={exportExcel}
+            disabled={loading || filteredRows.length === 0}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <FileSpreadsheet size={16} />
+            Excel
+          </button>
 
-            <button
-              type="button"
-              onClick={exportCsv}
-              disabled={loading || filteredRows.length === 0}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <Download size={16} />
-              Export CSV
-            </button>
+          <button
+            type="button"
+            onClick={exportWord}
+            disabled={loading || filteredRows.length === 0}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <FileText size={16} />
+            Word
+          </button>
 
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
-            >
-              <Printer size={16} />
-              Print
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={loading || filteredRows.length === 0}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Download size={16} />
+            CSV
+          </button>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
+          >
+            <Printer size={16} />
+            Print
+          </button>
         </div>
-      </div>
-
-      {/* Errors and warnings */}
-      {errorMessage && (
-        <div
-          role="alert"
-          className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-          <AlertCircle size={19} className="mt-0.5 shrink-0" />
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold">
-              Labele atu karrega rejistu pagamentu sira
-            </p>
-            <p className="mt-1">{errorMessage}</p>
-            <button
-              type="button"
-              onClick={() => void fetchReport()}
-              className="mt-2 font-semibold underline"
-            >
-              Koko fila-fali
-            </button>
-          </div>
-        </div>
-      )}
+      </header>
 
       {loanWarning && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div
+          role="status"
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+        >
           {loanWarning}
         </div>
       )}
+
+      {exportErrorMessage && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          Labele exporta relatoriu: {exportErrorMessage}
+        </div>
+      )}
+
+      <div className="hidden print:block">
+        <h1 className="text-2xl font-bold text-slate-900">
+          C-HTM Relatóriu Pagamentu Emprestimu
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          Periodu relatoriu: {reportPeriod}
+        </p>
+      </div>
 
       {/* Payment-focused summary cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           title="Transaksaun pagamentu"
           value={String(summary.transactionCount)}
-          subtitle=""
           icon={<ReceiptText size={21} />}
           color="blue"
         />
@@ -633,7 +1094,6 @@ export default function LoanPayReport() {
         <SummaryCard
           title="Total Pagamentu"
           value={formatCurrency(summary.totalCollected)}
-          subtitle=""
           icon={<Wallet size={21} />}
           color="green"
         />
@@ -641,7 +1101,6 @@ export default function LoanPayReport() {
         <SummaryCard
           title="Pagamentu Kas"
           value={formatCurrency(summary.cash)}
-          subtitle=""
           icon={<CreditCard size={21} />}
           color="violet"
         />
@@ -649,7 +1108,6 @@ export default function LoanPayReport() {
         <SummaryCard
           title="Pagamentu husi Bank"
           value={formatCurrency(summary.bankTransfer)}
-          subtitle=""
           icon={<Landmark size={21} />}
           color="amber"
         />
@@ -681,9 +1139,12 @@ export default function LoanPayReport() {
                   id="payment-report-search"
                   type="search"
                   value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder=""
-                  className={`${inputClass} pl-9`}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setCurrentPage(1);
+                  }}
+                  placeholder="Buka naran, numeru emprestimu ka pagamentu..."
+                  className={`${inputClass} pl-9 cursor-pointer`}
                 />
               </div>
             </div>
@@ -698,10 +1159,13 @@ export default function LoanPayReport() {
               <select
                 id="payment-report-month"
                 value={selectedMonth}
-                onChange={(event) => setSelectedMonth(event.target.value)}
-                className={inputClass}
+                onChange={(event) => {
+                  setSelectedMonth(event.target.value);
+                  setCurrentPage(1);
+                }}
+                className={`${inputClass} pl-9 cursor-pointer`}
               >
-                <option value="All">Hili-Fulan</option>
+                <option value="All">Fulan hotu-hotu</option>
                 {monthOptions.map((month) => (
                   <option key={month.value} value={month.value}>
                     {month.label}
@@ -720,10 +1184,13 @@ export default function LoanPayReport() {
               <select
                 id="payment-report-year"
                 value={selectedYear}
-                onChange={(event) => setSelectedYear(event.target.value)}
-                className={inputClass}
+                onChange={(event) => {
+                  setSelectedYear(event.target.value);
+                  setCurrentPage(1);
+                }}
+                className={`${inputClass} pl-9 cursor-pointer`}
               >
-                <option value="All">Hili Tinan</option>
+                <option value="All">Tinan hotu-hotu</option>
                 {availableYears.map((year) => (
                   <option key={year} value={year}>
                     {year}
@@ -742,10 +1209,13 @@ export default function LoanPayReport() {
               <select
                 id="payment-report-method"
                 value={methodFilter}
-                onChange={(event) => setMethodFilter(event.target.value)}
-                className={inputClass}
+                onChange={(event) => {
+                  setMethodFilter(event.target.value);
+                  setCurrentPage(1);
+                }}
+                className={`${inputClass} pl-9 cursor-pointer`}
               >
-                <option value="All">Hili Metodu Pagamentu</option>
+                <option value="All">Metodu Pagamentu Hotu-hotu</option>
                 <option value="Cash">Kas</option>
                 <option value="Bank Transfer">Transfer husi Bank</option>
               </select>
@@ -756,15 +1226,18 @@ export default function LoanPayReport() {
                 htmlFor="payment-report-borrower"
                 className="mb-1.5 block text-xs font-semibold text-slate-600"
               >
-                Tipu Membru
+                Tipu empresta
               </label>
               <select
                 id="payment-report-borrower"
                 value={borrowerFilter}
-                onChange={(event) => setBorrowerFilter(event.target.value)}
-                className={inputClass}
+                onChange={(event) => {
+                  setBorrowerFilter(event.target.value);
+                  setCurrentPage(1);
+                }}
+                className={`${inputClass} pl-9 cursor-pointer`}
               >
-                <option value="All">Tipu membru</option>
+                <option value="All">Hili</option>
                 <option value="Member">Membru</option>
                 <option value="Non-Member">Non-Membru</option>
               </select>
@@ -780,8 +1253,11 @@ export default function LoanPayReport() {
               <select
                 id="payment-report-status"
                 value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
-                className={inputClass}
+                onChange={(event) => {
+                  setStatusFilter(event.target.value);
+                  setCurrentPage(1);
+                }}
+                className={`${inputClass} pl-9 cursor-pointer`}
               >
                 <option value="All">Hili status</option>
                 <option value="Outstanding">Seidauk selu</option>
@@ -794,7 +1270,7 @@ export default function LoanPayReport() {
             <button
               type="button"
               onClick={resetFilters}
-              className="text-xs font-semibold text-blue-700 hover:text-blue-900"
+              className="text-xs font-semibold text-blue-700 hover:text-blue-900 cursor-pointer"
             >
               Fila ba inisiu
             </button>
@@ -810,9 +1286,19 @@ export default function LoanPayReport() {
             </p>
           </div>
         ) : errorMessage ? (
-          <div className="px-6 py-12 text-center text-sm text-slate-500">
-            Relatóriu pagamentu seidauk disponivel tanba sistema seidauk bele
-            karrega rejistu pagamentu sira.{" "}
+          <div
+            role="alert"
+            className="flex flex-col items-center gap-3 px-6 py-12 text-center"
+          >
+            <p className="text-sm text-red-700">{errorMessage}</p>
+            <button
+              type="button"
+              onClick={() => void fetchReport()}
+              disabled={loading}
+              className="rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+            >
+              Koko fila-fali
+            </button>
           </div>
         ) : filteredRows.length === 0 ? (
           <div className="px-6 py-14 text-center">
@@ -829,14 +1315,17 @@ export default function LoanPayReport() {
         ) : (
           <>
             {/* Mobile transaction cards */}
-            <div className="space-y-3 p-3 md:hidden">
-              {filteredRows.map((row) => (
+            <div className="space-y-3 p-3 md:hidden print:hidden">
+              {paginatedRows.map((row, index) => (
                 <article
                   key={row.payment.id}
                   className="overflow-hidden rounded-xl border border-slate-200 bg-white"
                 >
                   <div className="flex items-start justify-between gap-3 border-b border-slate-100 bg-slate-50/70 p-3">
                     <div className="min-w-0">
+                      <p className="text-[11px] text-slate-400">
+                        Nu. {(activePage - 1) * pageSize + index + 1}
+                      </p>
                       <p className="truncate text-sm font-bold text-slate-900">
                         {row.borrowerName}
                       </p>
@@ -931,7 +1420,7 @@ export default function LoanPayReport() {
             </div>
 
             {/* Desktop/tablet transaction table */}
-            <div className="hidden overflow-x-auto md:block">
+            <div className="screen-payment-table hidden overflow-x-auto md:block">
               <table className="w-full min-w-[1450px] text-left text-sm">
                 <thead className="bg-slate-800 text-xs uppercase tracking-wide text-white">
                   <tr>
@@ -960,12 +1449,14 @@ export default function LoanPayReport() {
                 </thead>
 
                 <tbody className="divide-y divide-slate-100">
-                  {filteredRows.map((row, index) => (
+                  {paginatedRows.map((row, index) => (
                     <tr
                       key={row.payment.id}
                       className="transition hover:bg-blue-50/40"
                     >
-                      <td className="px-4 py-4 text-slate-500">{index + 1}</td>
+                      <td className="px-4 py-4 text-slate-500">
+                        {(activePage - 1) * pageSize + index + 1}
+                      </td>
 
                       <td className="whitespace-nowrap px-4 py-4 text-slate-700">
                         {formatDate(row.payment.payment_date)}
@@ -1039,7 +1530,7 @@ export default function LoanPayReport() {
 
                 <tfoot className="border-t-2 border-slate-200 bg-slate-50 font-bold text-slate-900">
                   <tr>
-                    <td colSpan={5} className="px-4 py-4">
+                    <td colSpan={4} className="px-4 py-4">
                       TOTAL BAZEIA BA FILTER PAGAMENTU
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 text-right text-emerald-700">
@@ -1054,6 +1545,127 @@ export default function LoanPayReport() {
                   </tr>
                 </tfoot>
               </table>
+            </div>
+
+            <div className="payment-print-table hidden">
+              <table className="w-full min-w-[1450px] text-left text-sm">
+                <thead className="bg-slate-800 text-xs uppercase tracking-wide text-white">
+                  <tr>
+                    <th className="px-3 py-2">Nu.</th>
+                    <th className="px-3 py-2">Data Pagamentu</th>
+                    <th className="px-3 py-2">Naran</th>
+                    <th className="px-3 py-2 text-right">Total Emprestimu</th>
+                    <th className="px-3 py-2 text-right">Montante Pagamentu</th>
+                    <th className="px-3 py-2 text-right">Pagamentu simu</th>
+                    <th className="px-3 py-2 text-right">Balansu depoisde</th>
+                    <th className="px-3 py-2">Metodu</th>
+                    <th className="px-3 py-2">Status</th>
+                    <th className="px-3 py-2">Deskrisaun</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredRows.map((row, index) => (
+                    <tr key={row.payment.id}>
+                      <td className="px-3 py-2">{index + 1}</td>
+                      <td className="whitespace-nowrap px-3 py-2">
+                        {formatDate(row.payment.payment_date)}
+                      </td>
+                      <td className="px-3 py-2">
+                        {row.borrowerName}
+                        <br />
+                        {row.borrowerType} · {row.borrowerNumber}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2 text-right">
+                        {row.loan ? formatCurrency(row.loanTotal) : "-"}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2 text-right">
+                        {formatCurrency(toNumber(row.payment.amount))}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2 text-right">
+                        {formatCurrency(row.cumulativePaid)}
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2 text-right">
+                        {row.loan
+                          ? formatCurrency(row.balanceAfterPayment)
+                          : "-"}
+                      </td>
+                      <td className="px-3 py-2">
+                        {getPaymentMethod(row.payment)}
+                      </td>
+                      <td className="px-3 py-2">
+                        {row.loan ? row.statusAfterPayment : "Unavailable"}
+                      </td>
+                      <td className="px-3 py-2">
+                        {row.payment.description || "-"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot className="border-t-2 border-slate-200 bg-slate-50 font-bold text-slate-900">
+                  <tr>
+                    <td colSpan={4} className="px-3 py-2">
+                      TOTAL COLLECTED
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2 text-right text-emerald-700">
+                      {formatCurrency(summary.totalCollected)}
+                    </td>
+                    <td colSpan={5} />
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div className="flex flex-col gap-3 border-t border-slate-100 bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
+              <p className="text-xs text-slate-500">
+                Showing {startItem}-{endItem} of {filteredRows.length} payments
+              </p>
+              <div className="flex items-center justify-between gap-3 sm:justify-end">
+                <label className="flex items-center gap-2 text-xs text-slate-600">
+                  Rows
+                  <select
+                    value={pageSize}
+                    onChange={(event) => {
+                      setPageSize(Number(event.target.value));
+                      setCurrentPage(1);
+                    }}
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs"
+                    aria-label="Rows per page"
+                  >
+                    {[10, 25, 50].map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCurrentPage((page) => Math.max(1, page - 1))
+                    }
+                    disabled={activePage <= 1}
+                    aria-label="Previous page"
+                    className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+                  <span className="min-w-16 text-center text-xs text-slate-600">
+                    Page {activePage} of {totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCurrentPage((page) => Math.min(totalPages, page + 1))
+                    }
+                    disabled={activePage >= totalPages}
+                    aria-label="Next page"
+                    className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div className="border-t border-slate-100 bg-slate-50 px-4 py-3 text-xs text-slate-500 sm:px-5">
@@ -1114,7 +1726,7 @@ export default function LoanPayReport() {
 interface SummaryCardProps {
   title: string;
   value: string;
-  subtitle: string;
+  subtitle?: string;
   icon: React.ReactNode;
   color: "blue" | "green" | "violet" | "amber";
 }
@@ -1172,9 +1784,11 @@ function SummaryCard({
         </div>
       </div>
 
-      <p className="mt-4 border-t border-slate-100 pt-3 text-xs leading-5 text-slate-500">
-        {subtitle}
-      </p>
+      {subtitle && (
+        <p className="mt-4 border-t border-slate-100 pt-3 text-xs leading-5 text-slate-500">
+          {subtitle}
+        </p>
+      )}
     </article>
   );
 }
