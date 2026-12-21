@@ -23,6 +23,8 @@ import {
   FileBarChart,
   UserMinus,
   Sparkles,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import api from "../../../services/api";
 
@@ -207,6 +209,8 @@ export default function NonMember() {
   const [deleting, setDeleting] = useState(false);
 
   const [search, setSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [showForm, setShowForm] = useState(false);
   const [editingNonMember, setEditingNonMember] = useState<NonMember | null>(
     null,
@@ -288,6 +292,20 @@ export default function NonMember() {
       ),
     );
   }, [nonMembers, search]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredNonMembers.length / pageSize),
+  );
+  const activePage = Math.min(currentPage, totalPages);
+  const paginatedNonMembers = useMemo(() => {
+    const startIndex = (activePage - 1) * pageSize;
+
+    return filteredNonMembers.slice(startIndex, startIndex + pageSize);
+  }, [filteredNonMembers, activePage, pageSize]);
+  const startItem =
+    filteredNonMembers.length === 0 ? 0 : (activePage - 1) * pageSize + 1;
+  const endItem = Math.min(activePage * pageSize, filteredNonMembers.length);
 
   const nonMembersWithLoans = useMemo(
     () => nonMembers.filter((nonMember) => getLoanCount(nonMember) > 0).length,
@@ -563,7 +581,10 @@ export default function NonMember() {
             onClick={openCreateForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
           >
-            <UserPlus className="h-5 w-5 transition group-hover:rotate-12" strokeWidth={2} />
+            <UserPlus
+              className="h-5 w-5 transition group-hover:rotate-12"
+              strokeWidth={2}
+            />
             Aumenta Non-Membru Foun
           </button>
         </div>
@@ -595,7 +616,10 @@ export default function NonMember() {
       </div>
 
       {/* Registry table */}
-      <section className="animate-fade-in-up overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg backdrop-blur-xl transition-all duration-300 hover:shadow-xl" style={{ animationDelay: "300ms" }}>
+      <section
+        className="animate-fade-in-up overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg backdrop-blur-xl transition-all duration-300 hover:shadow-xl"
+        style={{ animationDelay: "300ms" }}
+      >
         <div className="border-b border-slate-200 bg-gradient-to-r from-white to-blue-50/50 p-4 sm:p-5 print:hidden">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div>
@@ -618,7 +642,10 @@ export default function NonMember() {
                 <input
                   type="search"
                   value={search}
-                  onChange={(event) => setSearch(event.target.value)}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setCurrentPage(1);
+                  }}
                   placeholder="Buka non-membru..."
                   aria-label="Search non-members"
                   className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 cursor-text"
@@ -635,7 +662,10 @@ export default function NonMember() {
                 >
                   <Download className="h-5 w-5" strokeWidth={2} />
                   Export
-                  <ChevronDown className={`h-4 w-4 transition ${exportOpen ? 'rotate-180' : ''}`} strokeWidth={2} />
+                  <ChevronDown
+                    className={`h-4 w-4 transition ${exportOpen ? "rotate-180" : ""}`}
+                    strokeWidth={2}
+                  />
                 </button>
 
                 {exportOpen && (
@@ -655,7 +685,12 @@ export default function NonMember() {
                         onClick={printReport}
                       />
                       <ExportOption
-                        icon={<FileSpreadsheet className="h-5 w-5" strokeWidth={2} />}
+                        icon={
+                          <FileSpreadsheet
+                            className="h-5 w-5"
+                            strokeWidth={2}
+                          />
+                        }
                         title="Excel"
                         description="Download .xlsx file"
                         color="green"
@@ -669,7 +704,9 @@ export default function NonMember() {
                         onClick={exportWord}
                       />
                       <ExportOption
-                        icon={<FileBarChart className="h-5 w-5" strokeWidth={2} />}
+                        icon={
+                          <FileBarChart className="h-5 w-5" strokeWidth={2} />
+                        }
                         title="CSV"
                         description="Download .csv file"
                         color="purple"
@@ -748,7 +785,10 @@ export default function NonMember() {
             {search.trim() && (
               <button
                 type="button"
-                onClick={() => setSearch("")}
+                onClick={() => {
+                  setSearch("");
+                  setCurrentPage(1);
+                }}
                 className="mt-4 rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-50"
               >
                 Hamoos Search Filter
@@ -759,7 +799,7 @@ export default function NonMember() {
           <>
             {/* Mobile cards */}
             <div className="divide-y divide-slate-100 md:hidden print:hidden">
-              {filteredNonMembers.map((nonMember, index) => (
+              {paginatedNonMembers.map((nonMember, index) => (
                 <article
                   key={nonMember.id}
                   className="p-4 transition hover:bg-blue-50/40"
@@ -773,7 +813,7 @@ export default function NonMember() {
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="mb-1 text-xs text-slate-400">
-                            Nu. {index + 1}
+                            Nu. {(activePage - 1) * pageSize + index + 1}
                           </p>
                           <h3 className="break-words font-semibold text-slate-900">
                             {nonMember.full_name || "-"}
@@ -873,13 +913,13 @@ export default function NonMember() {
                 </thead>
 
                 <tbody className="divide-y divide-slate-100">
-                  {filteredNonMembers.map((nonMember, index) => (
+                  {paginatedNonMembers.map((nonMember, index) => (
                     <tr
                       key={nonMember.id}
                       className="group transition-colors odd:bg-white even:bg-slate-50/70 hover:bg-blue-50"
                     >
                       <td className="px-4 py-4 text-center tabular-nums text-slate-400">
-                        {index + 1}
+                        {(activePage - 1) * pageSize + index + 1}
                       </td>
 
                       <td className="whitespace-nowrap px-4 py-4">
@@ -964,7 +1004,7 @@ export default function NonMember() {
         )}
 
         {/* Table footer */}
-        <footer className="flex flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3.5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between print:hidden">
+        <footer className="flex flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3.5 text-xs text-slate-500 lg:flex-row lg:items-center lg:justify-between print:hidden">
           <p>
             Fo sai dadus{" "}
             <strong className="text-slate-800">
@@ -974,15 +1014,78 @@ export default function NonMember() {
             non-membru
           </p>
 
-          <button
-            type="button"
-            onClick={() => void fetchNonMembers()}
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto cursor-pointer"
-          >
-            <RefreshCw className={`h-4 w-4 transition ${loading ? 'animate-spin' : 'group-hover:rotate-180'}`} strokeWidth={2} />
-            Refresh listaa
-          </button>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between lg:justify-end">
+            <div className="flex flex-wrap items-center gap-3">
+              <label
+                htmlFor="nonmember-page-size"
+                className="font-medium text-slate-600"
+              >
+                Rows per page
+              </label>
+              <select
+                id="nonmember-page-size"
+                value={pageSize}
+                onChange={(event) => {
+                  setPageSize(Number(event.target.value));
+                  setCurrentPage(1);
+                }}
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              >
+                <option value={10}>10</option>
+                <option value={15}>15</option>
+              </select>
+              <span>
+                Showing{" "}
+                <strong className="text-slate-800">
+                  {startItem}–{endItem}
+                </strong>{" "}
+                of{" "}
+                <strong className="text-slate-800">
+                  {filteredNonMembers.length}
+                </strong>
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setCurrentPage(Math.max(1, activePage - 1))}
+                disabled={activePage === 1 || loading}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" strokeWidth={2} />
+                Previous
+              </button>
+              <span className="whitespace-nowrap rounded-lg bg-white px-3 py-2 font-medium text-slate-600">
+                Page <strong className="text-slate-900">{activePage}</strong> of{" "}
+                <strong className="text-slate-900">{totalPages}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentPage(Math.min(totalPages, activePage + 1))
+                }
+                disabled={activePage >= totalPages || loading}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+                <ChevronRight className="h-4 w-4" strokeWidth={2} />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void fetchNonMembers()}
+              disabled={loading}
+              className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto cursor-pointer"
+            >
+              <RefreshCw
+                className={`h-4 w-4 transition ${loading ? "animate-spin" : "group-hover:rotate-180"}`}
+                strokeWidth={2}
+              />
+              Refresh listaa
+            </button>
+          </div>
         </footer>
       </section>
 
@@ -1416,10 +1519,13 @@ function ExportOption({
   onClick: () => void;
 }) {
   const colors = {
-    slate: "bg-gradient-to-br from-slate-100 to-slate-200 text-slate-700 group-hover:from-slate-200 group-hover:to-slate-300",
-    green: "bg-gradient-to-br from-green-100 to-emerald-100 text-green-700 group-hover:from-green-200 group-hover:to-emerald-200",
+    slate:
+      "bg-gradient-to-br from-slate-100 to-slate-200 text-slate-700 group-hover:from-slate-200 group-hover:to-slate-300",
+    green:
+      "bg-gradient-to-br from-green-100 to-emerald-100 text-green-700 group-hover:from-green-200 group-hover:to-emerald-200",
     blue: "bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-700 group-hover:from-blue-200 group-hover:to-indigo-200",
-    purple: "bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 group-hover:from-purple-200 group-hover:to-fuchsia-200",
+    purple:
+      "bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 group-hover:from-purple-200 group-hover:to-fuchsia-200",
   };
 
   return (
