@@ -219,7 +219,10 @@ const getPaymentLoan = (payment: LoanPayment, loans: Loan[]): Loan | null => {
   };
 };
 
-const getLoanPayments = (loan: Loan, payments: LoanPayment[]): LoanPayment[] => {
+const getLoanPayments = (
+  loan: Loan,
+  payments: LoanPayment[],
+): LoanPayment[] => {
   const loanPayments = payments.filter(
     (payment) => Number(payment.loan_id) === Number(loan.id),
   );
@@ -849,7 +852,7 @@ export default function LoanPayment() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <TrendingUp className="h-4 w-4" />
-                 Transaksaun {paymentTotals.count}
+                  Transaksaun {paymentTotals.count}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <DollarSign className="h-4 w-4" />
@@ -864,7 +867,10 @@ export default function LoanPayment() {
             onClick={openCreateForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
           >
-            <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            <Plus
+              className="h-5 w-5 transition group-hover:rotate-90"
+              strokeWidth={2}
+            />
             Aumenta dadus
           </button>
         </div>
@@ -971,7 +977,7 @@ export default function LoanPayment() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              {/* <button
                 type="button"
                 onClick={() => {
                   window.location.href = "/superadmin/loanpayreport";
@@ -998,7 +1004,7 @@ export default function LoanPayment() {
                   />
                 </svg>
                 Relatoriu pagamentu
-              </button>
+              </button> */}
 
               <button
                 type="button"
@@ -1006,7 +1012,10 @@ export default function LoanPayment() {
                 disabled={loading}
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:scale-105 hover:from-blue-700 hover:to-indigo-700 hover:shadow-xl active:scale-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} strokeWidth={2} />
+                <RefreshCw
+                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                  strokeWidth={2}
+                />
                 {loading ? "Refreshing..." : "Refresh"}
               </button>
             </div>
@@ -1021,7 +1030,10 @@ export default function LoanPayment() {
                 Search
               </label>
               <div className="group relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition group-focus-within:text-blue-500" strokeWidth={2} />
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 transition group-focus-within:text-blue-500"
+                  strokeWidth={2}
+                />
                 <input
                   id="payment-search"
                   type="search"
@@ -1346,9 +1358,8 @@ export default function LoanPayment() {
                   Previous
                 </button>
                 <span className="whitespace-nowrap rounded-lg bg-white px-3 py-2 font-medium text-gray-600">
-                  Page{" "}
-                  <strong className="text-gray-900">{activePage}</strong> of{" "}
-                  <strong className="text-gray-900">{totalPages}</strong>
+                  Page <strong className="text-gray-900">{activePage}</strong>{" "}
+                  of <strong className="text-gray-900">{totalPages}</strong>
                 </span>
                 <button
                   type="button"
