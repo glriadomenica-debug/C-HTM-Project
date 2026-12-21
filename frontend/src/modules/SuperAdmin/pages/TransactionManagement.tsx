@@ -18,7 +18,8 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import * as XLSX from "xlsx";
+import type { CellObject } from "xlsx-js-style";
+import * as XLSX from "xlsx-js-style";
 import api from "../../../services/api";
 
 type TransactionType = "income" | "expense" | "transfer";
@@ -845,20 +846,91 @@ export default function TransactionManagement() {
 
     const workbook = XLSX.utils.book_new();
     const usedSheetNames = new Set<string>();
+    const generatedDate = today();
 
     for (const report of accountReports) {
       const headers = accountReportHeaders(report.columns);
-      const sheetData = [
+      const dataStartRow = 7;
+      const sheetRows = report.rows.map((row) =>
+        accountReportValues(row, report.columns),
+      );
+      const worksheet = XLSX.utils.aoa_to_sheet([
         ["C-HTM CASH ACCOUNT REPORT"],
-        [`Account: ${report.account.name}`, `Month: ${month}`],
+        [`Account: ${report.account.name}`],
+        [`Reporting month: ${month} | Generated: ${generatedDate}`],
+        [],
+        [
+          "Opening Balance",
+          report.rows[0].balance ?? "Not configured",
+          "Total Credit",
+          report.totalCredit,
+          "Total Debit",
+          report.totalDebit,
+          "Closing Balance",
+          report.closingBalance ?? "Not configured",
+        ],
         [],
         headers,
-        ...report.rows.map((row) => accountReportValues(row, report.columns)),
-      ];
-      const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
-      worksheet["!merges"] = [
-        { s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } },
-      ];
+        ...sheetRows,
+      ]);
+      const styleRow = (rowIndex: number, style: CellObject["s"]) => {
+        for (
+          let columnIndex = 0;
+          columnIndex < headers.length;
+          columnIndex += 1
+        ) {
+          const address = XLSX.utils.encode_cell({
+            r: rowIndex,
+            c: columnIndex,
+          });
+          const cell = worksheet[address] ?? { t: "s", v: "" };
+
+          cell.s = style;
+          worksheet[address] = cell;
+        }
+      };
+      const titleStyle: CellObject["s"] = {
+        font: {
+          name: "Aptos Display",
+          sz: 18,
+          bold: true,
+          color: { rgb: "FFFFFF" },
+        },
+        fill: { patternType: "solid", fgColor: { rgb: "17365D" } },
+        alignment: { vertical: "center", horizontal: "left" },
+      };
+      const metadataStyle: CellObject["s"] = {
+        font: { name: "Aptos", sz: 10, color: { rgb: "334155" } },
+        fill: { patternType: "solid", fgColor: { rgb: "EAF2F8" } },
+        alignment: { vertical: "center", horizontal: "left" },
+      };
+      const headerStyle: CellObject["s"] = {
+        font: { name: "Aptos", sz: 10, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { patternType: "solid", fgColor: { rgb: "1F4E78" } },
+        alignment: { vertical: "center", horizontal: "center", wrapText: true },
+        border: {
+          bottom: { style: "medium", color: { rgb: "17365D" } },
+        },
+      };
+      const summaryLabelStyle: CellObject["s"] = {
+        font: { name: "Aptos", sz: 10, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { patternType: "solid", fgColor: { rgb: "4472C4" } },
+        alignment: { vertical: "center", horizontal: "center" },
+      };
+      const summaryValueStyle: CellObject["s"] = {
+        font: { name: "Aptos", sz: 10, bold: true, color: { rgb: "17365D" } },
+        fill: { patternType: "solid", fgColor: { rgb: "D9EAF7" } },
+        alignment: { vertical: "center", horizontal: "right" },
+      };
+      const bodyStyle: CellObject["s"] = {
+        font: { name: "Aptos", sz: 10, color: { rgb: "1F2937" } },
+        fill: { patternType: "solid", fgColor: { rgb: "FFFFFF" } },
+        alignment: { vertical: "center" },
+        border: {
+          bottom: { style: "thin", color: { rgb: "D9E2F3" } },
+        },
+      };
+      const numberFormat = '"$"#,##0.00;[Red]("$"#,##0.00);-';
       const currencyColumns = [
         3,
         ...report.columns.map((_, index) => index + 4),
@@ -867,24 +939,80 @@ export default function TransactionManagement() {
         report.columns.length + 6,
       ];
 
-      for (
-        let rowIndex = 4;
-        rowIndex <= report.rows.length + 3;
-        rowIndex += 1
-      ) {
+      worksheet["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: headers.length - 1 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: headers.length - 1 } },
+        { s: { r: 2, c: 0 }, e: { r: 2, c: headers.length - 1 } },
+      ];
+      styleRow(0, titleStyle);
+      styleRow(1, metadataStyle);
+      styleRow(2, metadataStyle);
+      styleRow(4, metadataStyle);
+      styleRow(6, headerStyle);
+
+      for (const columnIndex of [0, 2, 4, 6]) {
+        worksheet[XLSX.utils.encode_cell({ r: 4, c: columnIndex })].s =
+          summaryLabelStyle;
+      }
+      for (const columnIndex of [1, 3, 5, 7]) {
+        const cell =
+          worksheet[XLSX.utils.encode_cell({ r: 4, c: columnIndex })];
+        cell.s = summaryValueStyle;
+        if (typeof cell.v === "number") cell.z = numberFormat;
+      }
+
+      for (let index = 0; index < report.rows.length; index += 1) {
+        const rowIndex = dataStartRow + index;
+        const isOpeningRow = index === 0;
+        const isTotalRow = index === report.rows.length - 1;
+        const rowStyle = isTotalRow
+          ? titleStyle
+          : isOpeningRow
+            ? metadataStyle
+            : {
+                ...bodyStyle,
+                fill: {
+                  patternType: "solid" as const,
+                  fgColor: { rgb: index % 2 === 0 ? "FFFFFF" : "F2F7FC" },
+                },
+              };
+
+        styleRow(rowIndex, rowStyle);
+
         for (const columnIndex of currencyColumns) {
-          const address = XLSX.utils.encode_cell({
-            r: rowIndex,
-            c: columnIndex,
-          });
-          const cell = worksheet[address];
+          const cell =
+            worksheet[XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex })];
 
           if (cell && typeof cell.v === "number") {
-            cell.z = '"$"#,##0.00;[Red]("$"#,##0.00);-';
+            cell.s = {
+              ...rowStyle,
+              font: {
+                name: "Aptos",
+                sz: 10,
+                bold: isTotalRow || columnIndex === 3,
+                color: isTotalRow
+                  ? { rgb: "FFFFFF" }
+                  : cell.v < 0
+                    ? { rgb: "B42318" }
+                    : { rgb: "1F2937" },
+              },
+              alignment: { horizontal: "right", vertical: "center" },
+            };
+            cell.z = numberFormat;
           }
         }
       }
 
+      worksheet["!rows"] = [
+        { hpt: 32 },
+        { hpt: 22 },
+        { hpt: 22 },
+        { hpt: 8 },
+        { hpt: 25 },
+        { hpt: 8 },
+        { hpt: 28 },
+        ...sheetRows.map(() => ({ hpt: 21 })),
+      ];
       worksheet["!cols"] = headers.map((header) => ({
         wch:
           header === "Description"
@@ -897,9 +1025,20 @@ export default function TransactionManagement() {
       }));
       worksheet["!autofilter"] = {
         ref: XLSX.utils.encode_range({
-          s: { r: 3, c: 0 },
-          e: { r: report.rows.length + 3, c: headers.length - 1 },
+          s: { r: 6, c: 0 },
+          e: {
+            r: dataStartRow + report.rows.length - 1,
+            c: headers.length - 1,
+          },
         }),
+      };
+      worksheet["!margins"] = {
+        left: 0.25,
+        right: 0.25,
+        top: 0.5,
+        bottom: 0.5,
+        header: 0.2,
+        footer: 0.2,
       };
 
       const baseSheetName =
@@ -951,7 +1090,10 @@ export default function TransactionManagement() {
         header: `${accountLabels.get(report.account.id)} - ${column.label}`,
       })),
     );
+    const generatedDate = today();
     const headers = [
+      "Report Month",
+      "Generated Date",
       "Account",
       "Date",
       "Type",
@@ -965,6 +1107,8 @@ export default function TransactionManagement() {
     const rows = accountReports.flatMap((report) =>
       report.rows.map((row) => {
         const values: Record<string, string | number> = {
+          "Report Month": month,
+          "Generated Date": generatedDate,
           Account: accountLabels.get(report.account.id) ?? report.account.name,
           Date: row.date ? row.date.slice(0, 10) : "",
           Type: row.type,
@@ -1009,31 +1153,48 @@ export default function TransactionManagement() {
               (value, index) =>
                 index >= 3 && typeof value === "number" ? money(value) : value,
             );
+            const rowClass =
+              row.type === "OPENING BALANCE"
+                ? "opening"
+                : row.type === "MONTH TOTAL"
+                  ? "total"
+                  : "";
 
-            return `<tr>${values
-              .map((value) => `<td>${escapeHtml(value)}</td>`)
+            return `<tr class="${rowClass}">${values
+              .map(
+                (value, index) =>
+                  `<td class="${index >= 3 ? "amount" : ""}">${escapeHtml(value)}</td>`,
+              )
               .join("")}</tr>`;
           })
           .join("");
 
         return `
           <section>
-            <h2>${escapeHtml(report.account.name)}</h2>
-            <p>
-              Opening balance: ${escapeHtml(
-                report.rows[0].balance === null
-                  ? "Not configured"
-                  : money(report.rows[0].balance),
-              )}
-              &nbsp; | &nbsp; Total credit: ${escapeHtml(money(report.totalCredit))}
-              &nbsp; | &nbsp; Total debit: ${escapeHtml(money(report.totalDebit))}
-              &nbsp; | &nbsp; Closing balance: ${escapeHtml(
-                report.closingBalance === null
-                  ? "Not configured"
-                  : money(report.closingBalance),
-              )}
-            </p>
-            <table>
+            <h2>Account: ${escapeHtml(report.account.name)}</h2>
+            <table class="summary">
+              <tbody>
+                <tr>
+                  <td class="label">Opening Balance</td>
+                  <td class="value">${escapeHtml(
+                    report.rows[0].balance === null
+                      ? "Not configured"
+                      : money(report.rows[0].balance),
+                  )}</td>
+                  <td class="label">Total Credit</td>
+                  <td class="value">${escapeHtml(money(report.totalCredit))}</td>
+                  <td class="label">Total Debit</td>
+                  <td class="value">${escapeHtml(money(report.totalDebit))}</td>
+                  <td class="label">Closing Balance</td>
+                  <td class="value">${escapeHtml(
+                    report.closingBalance === null
+                      ? "Not configured"
+                      : money(report.closingBalance),
+                  )}</td>
+                </tr>
+              </tbody>
+            </table>
+            <table class="report">
               <thead><tr>${tableHeader}</tr></thead>
               <tbody>${tableRows}</tbody>
             </table>
@@ -1049,14 +1210,21 @@ export default function TransactionManagement() {
         <title>CHTM Cash Accounts Report - ${escapeHtml(month)}</title>
         <style>
           body { font-family: Arial, sans-serif; color: #1e293b; }
-          h1 { color: #1e3a8a; margin-bottom: 5px; }
-          h2 { color: #334155; margin: 0 0 10px; }
-          p { color: #64748b; font-size: 9pt; }
-          table { width: 100%; border-collapse: collapse; font-size: 8pt; }
-          th { background: #1e293b; color: white; }
-          th, td { border: 1px solid #cbd5e1; padding: 5px; text-align: left; }
-          th { font-weight: 700; }
-          tbody tr:nth-child(even) { background: #f1f5f9; }
+          h1 { color: #17365d; margin-bottom: 5px; }
+          h2 { color: #17365d; margin: 0 0 10px; }
+          .meta { margin: 4px 0; color: #475569; font-size: 9pt; }
+          .summary { width: 100%; margin: 12px 0; border-collapse: separate; border-spacing: 6px 0; }
+          .summary td { padding: 8px; background: #eaf2f8; border: 0; font-weight: bold; font-size: 8pt; }
+          .summary .label { color: #1f4e78; }
+          .summary .value { text-align: right; white-space: nowrap; }
+          table.report { width: 100%; border-collapse: collapse; font-size: 8pt; }
+          .report th, .report td { border: 1px solid #cbd5e1; padding: 5px; text-align: left; }
+          .report th { background: #1f4e78; color: white; }
+          .report tbody tr:nth-child(even):not(.opening):not(.total) { background: #f2f7fc; }
+          .report .amount { text-align: right; white-space: nowrap; }
+          .report tr.opening { background: #eaf2f8; font-weight: bold; }
+          .report tr.total { background: #17365d; color: white; font-weight: bold; }
+          .report tr.total td { border-color: #17365d; }
           thead { display: table-header-group; }
           tr { page-break-inside: avoid; }
           section { page-break-after: always; }
@@ -1066,7 +1234,7 @@ export default function TransactionManagement() {
       </head>
       <body>
         <h1>C-HTM Cash Accounts Report</h1>
-        <p>Reporting month: ${escapeHtml(month)} | Generated: ${escapeHtml(today())}</p>
+        <p class="meta">Reporting month: ${escapeHtml(month)} | Generated: ${escapeHtml(today())} | Accounts: ${accountReports.length}</p>
         ${sections}
       </body>
       </html>
@@ -1395,7 +1563,7 @@ export default function TransactionManagement() {
                   className={`group flex min-w-[210px] items-center gap-3 rounded-2xl border p-3.5 text-left transition sm:min-w-[230px] ${
                     selected
                       ? "border-blue-500 bg-blue-50/80 shadow-sm ring-2 ring-blue-500/10"
-                      : "border-gray-200 bg-white hover:border-blue-200 hover:bg-blue-50/40"
+                      : "border-gray-200 bg-white hover:border-blue-200 hover:bg-blue-50/40 cursor-pointer"
                   }`}
                 >
                   <span
