@@ -977,7 +977,7 @@ export default function LoanPayment() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              {/* <button
                 type="button"
                 onClick={() => {
                   window.location.href = "/superadmin/loanpayreport";
@@ -1004,7 +1004,7 @@ export default function LoanPayment() {
                   />
                 </svg>
                 Relatoriu pagamentu
-              </button>
+              </button> */}
 
               <button
                 type="button"
