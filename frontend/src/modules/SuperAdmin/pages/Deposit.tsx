@@ -404,37 +404,37 @@ function Icon({ name }: { name: string }) {
   }
 }
 
-function ReportLink({
-  title,
-  description,
-  href,
-  icon,
-}: {
-  title: string;
-  description: string;
-  href: string;
-  icon: "transactions" | "balance";
-}) {
-  return (
-    <a
-      href={href}
-      className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 hover:bg-blue-50/40 hover:shadow-md"
-    >
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 transition group-hover:bg-blue-600 group-hover:text-white">
-        <DepositIcon name={icon} />
-      </div>
+// function ReportLink({
+//   title,
+//   description,
+//   href,
+//   icon,
+// }: {
+//   title: string;
+//   description: string;
+//   href: string;
+//   icon: "transactions" | "balance";
+// }) {
+//   return (
+//     <a
+//       href={href}
+//       className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 hover:bg-blue-50/40 hover:shadow-md"
+//     >
+//       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 transition group-hover:bg-blue-600 group-hover:text-white">
+//         <DepositIcon name={icon} />
+//       </div>
 
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold text-slate-900">{title}</p>
-        <p className="mt-1 text-xs leading-5 text-slate-500">{description}</p>
-      </div>
+//       <div className="min-w-0 flex-1">
+//         <p className="font-semibold text-slate-900">{title}</p>
+//         <p className="mt-1 text-xs leading-5 text-slate-500">{description}</p>
+//       </div>
 
-      <span className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-700">
-        →
-      </span>
-    </a>
-  );
-}
+//       <span className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-700">
+//         →
+//       </span>
+//     </a>
+//   );
+// }
 
 export default function Deposit() {
   const [deposits, setDeposits] = useState<Deposit[]>([]);

@@ -12,7 +12,7 @@ import {
   TrendingUp,
   DollarSign,
   Filter,
-  Plus,
+  //Plus,
   FileSpreadsheet,
   FileText,
   ChevronLeft,
@@ -1253,20 +1253,20 @@ export default function TransactionManagement() {
     setForm((previous) => ({ ...previous, [key]: value }));
   };
 
-  const openAddForm = () => {
-    if (activeAccounts.length === 0) {
-      setNotice({
-        type: "warning",
-        title: "Cash account not configured",
-        message:
-          "Tambahkan dan aktifkan akun kas terlebih dahulu melalui pengaturan Cash Accounts.",
-      });
-      return;
-    }
+  // const openAddForm = () => {
+  //   if (activeAccounts.length === 0) {
+  //     setNotice({
+  //       type: "warning",
+  //       title: "Cash account not configured",
+  //       message:
+  //         "Tambahkan dan aktifkan akun kas terlebih dahulu melalui pengaturan Cash Accounts.",
+  //     });
+  //     return;
+  //   }
 
-    setForm({ ...emptyForm(), account_id: selectedAccountId });
-    setShowForm(true);
-  };
+  //   setForm({ ...emptyForm(), account_id: selectedAccountId });
+  //   setShowForm(true);
+  // };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -1390,18 +1390,18 @@ export default function TransactionManagement() {
     }
   };
 
-  const requestDelete = (transaction: Transaction) => {
-    setNotice({
-      type: "confirm",
-      title: "Hamoos transaksaun ne'e?",
-      message:
-        "Transaksaun ne'e sei hamoos no saldo konta sei halo kalkulu fali. Aksaun ne'e labele kansela ka fila fali.",
-      confirmAction: () => {
-        setNotice(null);
-        void handleDelete(transaction);
-      },
-    });
-  };
+  // const requestDelete = (transaction: Transaction) => {
+  //   setNotice({
+  //     type: "confirm",
+  //     title: "Hamoos transaksaun ne'e?",
+  //     message:
+  //       "Transaksaun ne'e sei hamoos no saldo konta sei halo kalkulu fali. Aksaun ne'e labele kansela ka fila fali.",
+  //     confirmAction: () => {
+  //       setNotice(null);
+  //       void handleDelete(transaction);
+  //     },
+  //   });
+  // };
 
   const selectedFormAccount = accounts.find(
     (account) => String(account.id) === form.account_id,
@@ -2855,20 +2855,20 @@ function SummaryCard({
   );
 }
 
-function TrashIcon() {
-  return (
-    <svg
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6"
-      />
-    </svg>
-  );
-}
+// function TrashIcon() {
+//   return (
+//     <svg
+//       className="h-5 w-5"
+//       fill="none"
+//       stroke="currentColor"
+//       strokeWidth="1.8"
+//       viewBox="0 0 24 24"
+//     >
+//       <path
+//         strokeLinecap="round"
+//         strokeLinejoin="round"
+//         d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6"
+//       />
+//     </svg>
+//   );
+// }

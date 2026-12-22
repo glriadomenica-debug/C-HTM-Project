@@ -404,37 +404,37 @@ function Icon({ name }: { name: string }) {
   }
 }
 
-function ReportLink({
-  title,
-  description,
-  href,
-  icon,
-}: {
-  title: string;
-  description: string;
-  href: string;
-  icon: "transactions" | "balance";
-}) {
-  return (
-    <a
-      href={href}
-      className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 hover:bg-blue-50/40 hover:shadow-md"
-    >
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 transition group-hover:bg-blue-600 group-hover:text-white">
-        <DepositIcon name={icon} />
-      </div>
+// function ReportLink({
+//   title,
+//   description,
+//   href,
+//   icon,
+// }: {
+//   title: string;
+//   description: string;
+//   href: string;
+//   icon: "transactions" | "balance";
+// }) {
+//   return (
+//     <a
+//       href={href}
+//       className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 hover:bg-blue-50/40 hover:shadow-md"
+//     >
+//       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 transition group-hover:bg-blue-600 group-hover:text-white">
+//         <DepositIcon name={icon} />
+//       </div>
 
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold text-slate-900">{title}</p>
-        <p className="mt-1 text-xs leading-5 text-slate-500">{description}</p>
-      </div>
+//       <div className="min-w-0 flex-1">
+//         <p className="font-semibold text-slate-900">{title}</p>
+//         <p className="mt-1 text-xs leading-5 text-slate-500">{description}</p>
+//       </div>
 
-      <span className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-700">
-        →
-      </span>
-    </a>
-  );
-}
+//       <span className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-700">
+//         →
+//       </span>
+//     </a>
+//   );
+// }
 
 export default function Deposit() {
   const [deposits, setDeposits] = useState<Deposit[]>([]);
@@ -1084,7 +1084,7 @@ export default function Deposit() {
                       </div>
                     </div>
 
-                    <div className="mt-3 flex justify-end gap-2">
+                    {/* <div className="mt-3 flex justify-end gap-2">
                       <button
                         type="button"
                         onClick={() => openEditForm(deposit)}
@@ -1104,7 +1104,7 @@ export default function Deposit() {
                         <Trash2 className="h-4 w-4" strokeWidth={2} />
                         Hamoos
                       </button>
-                    </div>
+                    </div> */}
                   </article>
                 );
               })}
@@ -1137,9 +1137,9 @@ export default function Deposit() {
                       Deskrisaun
                     </th>
 
-                    <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold">
+                    {/* <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold">
                       Aksaun
-                    </th>
+                    </th> */}
                   </tr>
                 </thead>
 
@@ -1219,7 +1219,7 @@ export default function Deposit() {
                             </span>
                           )}
                         </td>
-
+                        {/* 
                         <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50">
                           <div className="flex items-center justify-center gap-1">
                             <button
@@ -1242,7 +1242,7 @@ export default function Deposit() {
                               <Trash2 className="h-4 w-4" strokeWidth={2} />
                             </button>
                           </div>
-                        </td>
+                        </td> */}
                       </tr>
                     );
                   })}
@@ -1302,7 +1302,7 @@ export default function Deposit() {
                   setPageSize(Number(event.target.value));
                   setCurrentPage(1);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="rounded-lg cursor-pointer border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option value="{10}">10</option>
                 <option value="{15}">15</option>
@@ -1324,7 +1324,7 @@ export default function Deposit() {
                 type="button"
                 onClick={() => setCurrentPage(Math.max(1, activePage - 1))}
                 disabled={activePage === 1 || loading}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" strokeWidth={2} />
                 Previous
@@ -1340,7 +1340,7 @@ export default function Deposit() {
                   setCurrentPage(Math.min(totalPages, activePage + 1))
                 }
                 disabled={activePage >= totalPages || loading}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="h-4 w-4" strokeWidth={2} />

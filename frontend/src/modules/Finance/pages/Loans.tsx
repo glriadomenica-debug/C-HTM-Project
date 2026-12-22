@@ -536,20 +536,20 @@ export default function Loan() {
     setShowForm(true);
   };
 
-  const openEditForm = (loan: Loan) => {
-    setEditingLoan(loan);
+  // const openEditForm = (loan: Loan) => {
+  //   setEditingLoan(loan);
 
-    setForm({
-      owner_type: loan.member_number ? "member" : "nonmember",
-      member_number: loan.member_number || "",
-      non_member_number: loan.non_member_number || "",
-      loan_date: loan.loan_date?.slice(0, 10) || "",
-      loan_amount: String(loan.loan_amount ?? ""),
-    });
+  //   setForm({
+  //     owner_type: loan.member_number ? "member" : "nonmember",
+  //     member_number: loan.member_number || "",
+  //     non_member_number: loan.non_member_number || "",
+  //     loan_date: loan.loan_date?.slice(0, 10) || "",
+  //     loan_amount: String(loan.loan_amount ?? ""),
+  //   });
 
-    setFormError("");
-    setShowForm(true);
-  };
+  //   setFormError("");
+  //   setShowForm(true);
+  // };
 
   const closeForm = () => {
     if (submitting) return;
@@ -1101,7 +1101,7 @@ export default function Loan() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              {/* <button
                 type="button"
                 onClick={() => {
                   window.location.href = "/administration/loanreport";
@@ -1109,7 +1109,7 @@ export default function Loan() {
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:scale-105 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
               >
                 Relatoriu
-              </button>
+              </button> */}
 
               <button
                 type="button"
@@ -1203,7 +1203,7 @@ export default function Loan() {
                         "Total selu iha fulan ne'e",
                         "Pagamentu",
                         "Montante seidauk selu",
-                        "Aksaun",
+                        // "Aksaun",
                       ].map((heading) => (
                         <th
                           key={heading}
@@ -1395,9 +1395,9 @@ export default function Loan() {
                             </div>
                           </td>
 
-                          <td className="whitespace-nowrap px-4 py-4">
+                          {/* <td className="whitespace-nowrap px-4 py-4">
                             <div className="flex items-center justify-center gap-2">
-                              {/* <button
+                              <button
                                 type="button"
                                 onClick={() => openEditForm(loan)}
                                 title="Hadia dadus"
@@ -1418,7 +1418,7 @@ export default function Loan() {
                                     d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"
                                   />
                                 </svg>
-                              </button> */}
+                              </button>
 
                               <button
                                 type="button"
@@ -1451,7 +1451,7 @@ export default function Loan() {
                                 </svg>
                               </button>
                             </div>
-                          </td>
+                          </td> */}
                         </tr>
                       );
                     })}
