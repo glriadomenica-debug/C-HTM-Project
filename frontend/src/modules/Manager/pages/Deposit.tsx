@@ -728,13 +728,13 @@ export default function Deposit() {
     }
   };
 
-  const confirmDelete = (deposit: Deposit) => {
-    setSelectedDeposit(deposit);
-    setMessage(
-      `Ita-boot hakarak duni atu hamoos dadus ${deposit.deposit_type.toLowerCase()} transaksaun ${getMemberName(deposit, members)}? Dadus ne'e sei hamoos permanente.`,
-    );
-    setModal("confirm");
-  };
+  // const confirmDelete = (deposit: Deposit) => {
+  //   setSelectedDeposit(deposit);
+  //   setMessage(
+  //     `Ita-boot hakarak duni atu hamoos dadus ${deposit.deposit_type.toLowerCase()} transaksaun ${getMemberName(deposit, members)}? Dadus ne'e sei hamoos permanente.`,
+  //   );
+  //   setModal("confirm");
+  // };
 
   const handleDelete = async () => {
     if (!selectedDeposit || deleting) return;
