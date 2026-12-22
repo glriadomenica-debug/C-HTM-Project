@@ -732,7 +732,7 @@ export default function Loan() {
               </div>
             </div>
           </div>
-
+          {/* 
           <button
             type="button"
             onClick={openCreateForm}
@@ -744,7 +744,7 @@ export default function Loan() {
               strokeWidth={2}
             />
             Aumenta dadus
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -1101,7 +1101,7 @@ export default function Loan() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              {/* <button
                 type="button"
                 onClick={() => {
                   window.location.href = "/administration/loanreport";
@@ -1109,7 +1109,7 @@ export default function Loan() {
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:scale-105 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
               >
                 Relatoriu
-              </button>
+              </button> */}
 
               <button
                 type="button"
@@ -1203,7 +1203,7 @@ export default function Loan() {
                         "Total selu iha fulan ne'e",
                         "Pagamentu",
                         "Montante seidauk selu",
-                        "Aksaun",
+                        // "Aksaun",
                       ].map((heading) => (
                         <th
                           key={heading}
@@ -1395,9 +1395,9 @@ export default function Loan() {
                             </div>
                           </td>
 
-                          <td className="whitespace-nowrap px-4 py-4">
+                          {/* <td className="whitespace-nowrap px-4 py-4">
                             <div className="flex items-center justify-center gap-2">
-                              {/* <button
+                              <button
                                 type="button"
                                 onClick={() => openEditForm(loan)}
                                 title="Hadia dadus"
@@ -1418,7 +1418,7 @@ export default function Loan() {
                                     d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"
                                   />
                                 </svg>
-                              </button> */}
+                              </button>
 
                               <button
                                 type="button"
@@ -1451,7 +1451,7 @@ export default function Loan() {
                                 </svg>
                               </button>
                             </div>
-                          </td>
+                          </td> */}
                         </tr>
                       );
                     })}
@@ -1483,7 +1483,7 @@ export default function Loan() {
                         setPageSize(Number(event.target.value));
                         setCurrentPage(1);
                       }}
-                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      className="rounded-lg cursor-pointer border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     >
                       <option value={10}>10</option>
                       <option value={15}>15</option>
@@ -1507,7 +1507,7 @@ export default function Loan() {
                         setCurrentPage(Math.max(1, activePage - 1))
                       }
                       disabled={activePage === 1}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronLeft className="h-4 w-4" strokeWidth={2} />
                       Previous
@@ -1524,7 +1524,7 @@ export default function Loan() {
                         setCurrentPage(Math.min(totalPages, activePage + 1))
                       }
                       disabled={activePage >= totalPages}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Next
                       <ChevronRight className="h-4 w-4" strokeWidth={2} />
@@ -2027,7 +2027,7 @@ export default function Loan() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col-reverse justify-end gap-3 sm:flex-row">
+            {/* <div className="mt-6 flex flex-col-reverse justify-end gap-3 sm:flex-row">
               {modalType === "confirm" ? (
                 <>
                   <button
@@ -2057,7 +2057,7 @@ export default function Loan() {
                   Kansela
                 </button>
               )}
-            </div>
+            </div> */}
           </div>
         </div>
       )}
