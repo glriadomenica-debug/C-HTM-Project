@@ -734,7 +734,10 @@ export default function Settings() {
             disabled={loading}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <RefreshCw className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            <RefreshCw
+              className="h-5 w-5 transition group-hover:rotate-90"
+              strokeWidth={2}
+            />
             Refresh
           </button>
         </div>
@@ -1013,7 +1016,7 @@ export default function Settings() {
                         <button
                           type="button"
                           onClick={() => setShowCurrent((value) => !value)}
-                          className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                          className="text-xs cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800"
                         >
                           {showCurrent ? "Hide" : "Show"}
                         </button>
@@ -1035,7 +1038,7 @@ export default function Settings() {
                         <button
                           type="button"
                           onClick={() => setShowNew((value) => !value)}
-                          className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                          className="text-xs cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800"
                         >
                           {showNew ? "Hide" : "Show"}
                         </button>
@@ -1057,7 +1060,7 @@ export default function Settings() {
                         <button
                           type="button"
                           onClick={() => setShowConfirmation((value) => !value)}
-                          className="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                          className="text-xs cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800"
                         >
                           {showConfirmation ? "Hide" : "Show"}
                         </button>
