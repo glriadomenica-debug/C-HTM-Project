@@ -485,6 +485,13 @@ export default function Loan() {
     const keyword = search.trim().toLowerCase();
 
     return monthlyLoans.filter((loan) => {
+      const hasOutstandingBalance =
+        (monthlySnapshots.get(loan.id)?.balance ?? 0) > 0.009;
+      const wasRegisteredThisMonth =
+        loan.loan_date.slice(0, 7) === selectedMonthKey;
+
+      if (!hasOutstandingBalance && !wasRegisteredThisMonth) return false;
+
       const borrowerName =
         loan.member?.full_name || loan.nonmember?.full_name || "";
 
@@ -506,7 +513,7 @@ export default function Loan() {
 
       return matchesSearch && matchesOwner;
     });
-  }, [monthlyLoans, monthlySnapshots, search, ownerFilter]);
+  }, [monthlyLoans, monthlySnapshots, search, ownerFilter, selectedMonthKey]);
 
   const totalPages = Math.max(1, Math.ceil(filteredLoans.length / pageSize));
   const activePage = Math.min(currentPage, totalPages);
@@ -1094,15 +1101,15 @@ export default function Loan() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {/* <button
+              <button
                 type="button"
                 onClick={() => {
-                  window.location.href = "/superadmin/loanreport";
+                  window.location.href = "/administration/loanreport";
                 }}
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:scale-105 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
               >
                 Relatoriu
-              </button> */}
+              </button>
 
               <button
                 type="button"
@@ -1154,7 +1161,9 @@ export default function Loan() {
               <h3 className="mt-4 text-base font-bold text-slate-800">
                 {monthlyLoans.length === 0
                   ? "La iha emprestimu iha fulan ne'e."
-                  : "Dadus Emprestimu la iha."}
+                  : search || ownerFilter !== "all"
+                    ? "Dadus Emprestimu la iha."
+                    : "La iha emprestimu ne'ebé seidauk selu."}
               </h3>
 
               <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
@@ -1162,7 +1171,7 @@ export default function Loan() {
                   ? "Hili fulan seluk atu haree emprestimu sira ne'ebe iha ona."
                   : search || ownerFilter !== "all"
                     ? "La hetan dadus emprestimu ne'ebe hanesan ho ita buka ka filtru. Koko muda kriteria buka nian."
-                    : "Dadus emprestimu seidauk iha."}
+                    : "Emprestimu hotu selu ona no la iha rejistu foun iha fulan ne'e."}
               </p>
 
               {!search && ownerFilter === "all" && loans.length === 0 && (
@@ -1235,7 +1244,6 @@ export default function Loan() {
                       const monthlyInterest = snapshot?.monthlyInterest ?? 0;
                       const amountDue = snapshot?.amountDue ?? 0;
                       const balance = snapshot?.balance ?? 0;
-                      const remainingTotal = balance;
 
                       const isPaid = balance <= 0 && accruedTotal > 0;
                       const hasPayments = paymentCount > 0;
@@ -1317,7 +1325,7 @@ export default function Loan() {
 
                           <td className="whitespace-nowrap px-4 py-4">
                             <span className="text-sm font-bold tabular-nums text-blue-700">
-                              {formatCurrency(remainingTotal)}
+                              {formatCurrency(accruedTotal)}
                             </span>
                           </td>
 
@@ -1333,6 +1341,7 @@ export default function Loan() {
                             </span>
                           </td>
 
+                          {/* Payment Information */}
                           <td className="whitespace-nowrap px-4 py-4">
                             <div className="flex flex-col items-start gap-1.5">
                               <span
@@ -1359,6 +1368,7 @@ export default function Loan() {
                             </div>
                           </td>
 
+                          {/* Montante seidauk selu */}
                           <td className="whitespace-nowrap px-4 py-4">
                             <div className="flex flex-col items-start gap-1.5">
                               <span
@@ -1387,12 +1397,12 @@ export default function Loan() {
 
                           <td className="whitespace-nowrap px-4 py-4">
                             <div className="flex items-center justify-center gap-2">
-                              <button
+                              {/* <button
                                 type="button"
                                 onClick={() => openEditForm(loan)}
                                 title="Hadia dadus"
                                 aria-label={`Edit loan for ${borrowerName}`}
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-blue-200 bg-white text-blue-600 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-200 cursor-pointer"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-blue-200 bg-white text-blue-600 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-200 cursor-pointer "
                               >
                                 <svg
                                   className="h-4 w-4"
@@ -1408,7 +1418,7 @@ export default function Loan() {
                                     d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"
                                   />
                                 </svg>
-                              </button>
+                              </button> */}
 
                               <button
                                 type="button"

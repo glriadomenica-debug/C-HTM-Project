@@ -477,10 +477,13 @@ export default function LoanReport() {
       const loanDate = loan.loan_date?.slice(0, 10) ?? "";
       const [loanYear, loanMonth] = loanDate.split("-");
 
-      const matchesMonth =
+      const matchesReportMonth =
         selectedMonth === "all" || loanMonth === selectedMonth;
-
-      const matchesYear = selectedYear === "all" || loanYear === selectedYear;
+      const matchesReportYear =
+        selectedYear === "all" || loanYear === selectedYear;
+      const isWithinReportPeriod = loanDate <= reportAsOfDate;
+      const isRelevantToReport =
+        balance > 0.009 || (matchesReportMonth && matchesReportYear);
 
       const matchesSearch =
         name.toLowerCase().includes(keyword) ||
@@ -499,14 +502,23 @@ export default function LoanReport() {
         (status === "unpaid" && paid <= 0 && balance > 0);
 
       return (
-        matchesMonth &&
-        matchesYear &&
+        isWithinReportPeriod &&
+        isRelevantToReport &&
         matchesSearch &&
         matchesOwner &&
         matchesStatus
       );
     });
-  }, [loans, snapshots, search, owner, status, selectedMonth, selectedYear]);
+  }, [
+    loans,
+    snapshots,
+    search,
+    owner,
+    status,
+    selectedMonth,
+    selectedYear,
+    reportAsOfDate,
+  ]);
 
   const orderedLoans = useMemo(
     () =>
@@ -1527,7 +1539,7 @@ export default function LoanReport() {
                       setPageSize(Number(event.target.value));
                       setCurrentPage(1);
                     }}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-700"
+                    className="rounded-lg cursor-pointer border border-slate-200 bg-white px-2.5 py-1.5 font-semibold text-slate-700"
                   >
                     <option value={10}>10</option>
                     <option value={15}>15</option>
@@ -1537,7 +1549,7 @@ export default function LoanReport() {
                     onClick={() => setCurrentPage(activePage - 1)}
                     disabled={activePage <= 1}
                     aria-label="Previous page"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex cursor-pointer h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -1549,7 +1561,7 @@ export default function LoanReport() {
                     onClick={() => setCurrentPage(activePage + 1)}
                     disabled={activePage >= totalPages}
                     aria-label="Next page"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex cursor-pointer h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
