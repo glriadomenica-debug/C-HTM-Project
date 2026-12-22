@@ -15,6 +15,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 import api from "../../../services/api";
+import { calculateLoanAccrual } from "../../../services/loanAccrual";
 import type { CellObject } from "xlsx-js-style";
 
 type PaymentMethod = "Cash" | "Bank Transfer";
@@ -32,7 +33,7 @@ interface Loan {
   id: number;
   member_number?: string | null;
   non_member_number?: string | null;
-  loan_date?: string;
+  loan_date: string;
   loan_amount: number | string;
   interest_rate?: number | string | null;
   interest_percentage?: number | string | null;
@@ -42,6 +43,7 @@ interface Loan {
   total_loan_amount?: number | string | null;
   member?: Borrower | null;
   nonmember?: Borrower | null;
+  payments?: LoanPayment[];
 }
 
 interface LoanPayment {
@@ -62,6 +64,7 @@ interface PaymentReportRow {
   borrowerNumber: string;
   borrowerType: BorrowerType;
   loanTotal: number;
+  amountDue: number;
   cumulativePaid: number;
   balanceAfterPayment: number;
   currentBalance: number;
@@ -144,48 +147,98 @@ const getBorrowerNumber = (loan: Loan | null): string => {
   return loan?.member_number || loan?.non_member_number || "-";
 };
 
-const getBorrowerType = (loan: Loan | null): BorrowerType => {
-  return loan?.member_number ? "Member" : "Non-Member";
-};
-
 /**
- * Use the saved total amount including interest when available.
- * Otherwise calculate using the same interest tiers as Loan Management.
+ * Return the full loan amount, including interest, for reports and exports.
+ * Prefer the total already stored by the backend. If it is not available,
+ * calculate principal plus the recorded interest amount.
  */
 const getLoanTotal = (loan: Loan | null): number => {
   if (!loan) return 0;
 
-  const principal = toNumber(loan.loan_amount);
-  const storedTotal = toNumber(loan.total_amount ?? loan.total_loan_amount);
-
-  if (storedTotal > principal) {
-    return roundMoney(storedTotal);
+  const savedTotal = loan.total_loan_amount ?? loan.total_amount;
+  if (savedTotal !== null && savedTotal !== undefined) {
+    return roundMoney(toNumber(savedTotal));
   }
 
-  const savedInterest = toNumber(loan.interest_amount ?? loan.interest);
+  const interestAmount =
+    loan.interest_amount !== null && loan.interest_amount !== undefined
+      ? toNumber(loan.interest_amount)
+      : toNumber(loan.interest);
 
-  if (savedInterest > 0) {
-    return roundMoney(principal + savedInterest);
-  }
+  return roundMoney(toNumber(loan.loan_amount) + interestAmount);
+};
 
-  let rate = toNumber(loan.interest_rate ?? loan.interest_percentage);
+const getBorrowerType = (loan: Loan | null): BorrowerType => {
+  return loan?.member_number ? "Member" : "Non-Member";
+};
 
-  if (rate <= 0) {
-    if (loan.member_number) {
-      if (principal < 1000) rate = 4;
-      else if (principal < 3000) rate = 3.5;
-      else if (principal < 5000) rate = 2.75;
-      else if (principal < 7500) rate = 2;
-      else if (principal < 10000) rate = 1.5;
-      else rate = 1;
-    } else {
-      if (principal < 5000) rate = 5;
-      else if (principal < 10000) rate = 4;
-      else rate = 3.5;
-    }
-  }
+const getPaymentLoan = (
+  payment: LoanPayment,
+  loans: Loan[],
+): Loan | null => {
+  const listedLoan = loans.find(
+    (loan) => Number(loan.id) === Number(payment.loan_id),
+  );
+  const relatedLoan = payment.loan;
 
-  return roundMoney(principal + (principal * rate) / 100);
+  if (!listedLoan) return relatedLoan || null;
+  if (!relatedLoan) return listedLoan;
+
+  return {
+    ...relatedLoan,
+    ...listedLoan,
+    interest_rate: listedLoan.interest_rate ?? relatedLoan.interest_rate,
+    interest_percentage:
+      listedLoan.interest_percentage ?? relatedLoan.interest_percentage,
+    interest_amount: listedLoan.interest_amount ?? relatedLoan.interest_amount,
+    interest: listedLoan.interest ?? relatedLoan.interest,
+    total_amount: listedLoan.total_amount ?? relatedLoan.total_amount,
+    total_loan_amount:
+      listedLoan.total_loan_amount ?? relatedLoan.total_loan_amount,
+    member: listedLoan.member ?? relatedLoan.member,
+    nonmember: listedLoan.nonmember ?? relatedLoan.nonmember,
+  };
+};
+
+const getLoanPayments = (
+  loan: Loan,
+  payments: LoanPayment[],
+): LoanPayment[] => {
+  const loanPayments = payments.filter(
+    (payment) => Number(payment.loan_id) === Number(loan.id),
+  );
+
+  return loanPayments.length > 0 ? loanPayments : loan.payments || [];
+};
+
+const getPaymentProgress = (
+  payment: LoanPayment,
+  loan: Loan,
+  payments: LoanPayment[],
+) => {
+  const loanPayments = getLoanPayments(loan, payments);
+  const asOfDate = payment.payment_date.slice(0, 10);
+  const progress = calculateLoanAccrual(
+    loan,
+    asOfDate,
+    loanPayments,
+    undefined,
+    payment.id,
+  );
+  const beforePayment = calculateLoanAccrual(
+    loan,
+    asOfDate,
+    loanPayments,
+    payment.id,
+    payment.id,
+  );
+
+  return {
+    amountDue: beforePayment.balance,
+    paid: progress.paid,
+    balance: progress.balance,
+    fullyPaid: progress.balance <= 0.009,
+  };
 };
 
 const getErrorMessage = (error: unknown) => {
@@ -552,6 +605,7 @@ export default function LoanPayReport() {
    * shows the balance after each individual payment.
    */
   const allPaymentRows = useMemo(() => {
+    const currentDate = new Date().toISOString().slice(0, 10);
     const orderedPayments = [...payments].sort((a, b) => {
       const dateCompare = (a.payment_date || "").localeCompare(
         b.payment_date || "",
@@ -562,25 +616,13 @@ export default function LoanPayReport() {
       return Number(a.id) - Number(b.id);
     });
 
-    const cumulativeByLoan = new Map<number, number>();
     const rows: PaymentReportRow[] = [];
 
     for (const payment of orderedPayments) {
-      const loan =
-        loanById.get(Number(payment.loan_id)) || payment.loan || null;
-
-      const loanId = Number(payment.loan_id);
-      const previousPaid = cumulativeByLoan.get(loanId) || 0;
-      const cumulativePaid = roundMoney(
-        previousPaid + toNumber(payment.amount),
-      );
-
-      cumulativeByLoan.set(loanId, cumulativePaid);
-
-      const loanTotal = getLoanTotal(loan);
-      const balanceAfterPayment = roundMoney(
-        Math.max(0, loanTotal - cumulativePaid),
-      );
+      const loan = getPaymentLoan(payment, [...loanById.values()]);
+      const progress = loan
+        ? getPaymentProgress(payment, loan, payments)
+        : null;
 
       rows.push({
         payment,
@@ -588,44 +630,40 @@ export default function LoanPayReport() {
         borrowerName: getBorrowerName(loan),
         borrowerNumber: getBorrowerNumber(loan),
         borrowerType: getBorrowerType(loan),
-        loanTotal,
-        cumulativePaid,
-        balanceAfterPayment,
+        loanTotal: getLoanTotal(loan),
+        amountDue: progress?.amountDue ?? 0,
+        cumulativePaid: progress?.paid ?? 0,
+        balanceAfterPayment: progress?.balance ?? 0,
         currentBalance: 0,
-        statusAfterPayment: !loan
+        statusAfterPayment: !progress
           ? "Unavailable"
-          : balanceAfterPayment <= 0.009
+          : progress.fullyPaid
             ? "Fully Paid"
             : "Outstanding",
       });
     }
 
-    // Current balance/status use all payments, not only the selected month.
-    const totalPaidByLoan = new Map<number, number>();
+    const currentBalanceByLoan = new Map<number, number>();
 
-    payments.forEach((payment) => {
-      const loanId = Number(payment.loan_id);
-      totalPaidByLoan.set(
-        loanId,
-        roundMoney(
-          (totalPaidByLoan.get(loanId) || 0) + toNumber(payment.amount),
-        ),
+    rows.forEach(({ loan }) => {
+      if (!loan || currentBalanceByLoan.has(Number(loan.id))) return;
+
+      currentBalanceByLoan.set(
+        Number(loan.id),
+        calculateLoanAccrual(
+          loan,
+          currentDate,
+          getLoanPayments(loan, payments),
+        ).balance,
       );
     });
 
     return rows
-      .map((row) => {
-        const loanId = Number(row.payment.loan_id);
-        const totalPaid = totalPaidByLoan.get(loanId) || 0;
-        const currentBalance = roundMoney(
-          Math.max(0, row.loanTotal - totalPaid),
-        );
-
-        return {
-          ...row,
-          currentBalance,
-        };
-      })
+      .map((row) => ({
+        ...row,
+        currentBalance:
+          currentBalanceByLoan.get(Number(row.payment.loan_id)) ?? 0,
+      }))
       .reverse();
   }, [payments, loanById]);
 
@@ -1018,7 +1056,7 @@ export default function LoanPayReport() {
             type="button"
             onClick={exportExcel}
             disabled={loading || filteredRows.length === 0}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center cursor-pointer justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FileSpreadsheet size={16} />
             Excel
@@ -1028,7 +1066,7 @@ export default function LoanPayReport() {
             type="button"
             onClick={exportWord}
             disabled={loading || filteredRows.length === 0}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center cursor-pointer justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FileText size={16} />
             Word
@@ -1038,7 +1076,7 @@ export default function LoanPayReport() {
             type="button"
             onClick={exportCsv}
             disabled={loading || filteredRows.length === 0}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center cursor-pointer justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-4 focus:ring-violet-200 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Download size={16} />
             CSV
@@ -1047,7 +1085,7 @@ export default function LoanPayReport() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
+            className="inline-flex items-center cursor-pointer justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
           >
             <Printer size={16} />
             Print
@@ -1628,7 +1666,7 @@ export default function LoanPayReport() {
                       setPageSize(Number(event.target.value));
                       setCurrentPage(1);
                     }}
-                    className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs"
+                    className="rounded-lg border border-slate-200 cursor-pointer bg-white px-2 py-1.5 text-xs"
                     aria-label="Rows per page"
                   >
                     {[10, 25, 50].map((size) => (
@@ -1646,7 +1684,7 @@ export default function LoanPayReport() {
                     }
                     disabled={activePage <= 1}
                     aria-label="Previous page"
-                    className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-lg border border-slate-200 cursor-pointer p-1.5 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronLeft size={16} />
                   </button>
@@ -1660,7 +1698,7 @@ export default function LoanPayReport() {
                     }
                     disabled={activePage >= totalPages}
                     aria-label="Next page"
-                    className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-lg border border-slate-200 cursor-pointer p-1.5 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronRight size={16} />
                   </button>
