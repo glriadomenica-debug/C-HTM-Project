@@ -3,18 +3,18 @@ import {
   useEffect,
   useMemo,
   useState,
-  type FormEvent,
-  type ReactNode,
+  //type FormEvent,
+  // type ReactNode,
 } from "react";
 
 import {
   Wallet,
-  Plus,
+  // Plus,
   Search,
   RefreshCw,
-  Edit2,
-  Trash2,
-  AlertCircle,
+  //Edit2,
+  // Trash2,
+  //AlertCircle,
   Sparkles,
   DollarSign,
   ChevronLeft,
@@ -42,26 +42,26 @@ interface Deposit {
   member?: Member;
 }
 
-interface DepositForm {
-  member_number: string;
-  amount: string;
-  deposit_date: string;
-  deposit_type: DepositType;
-  description: string;
-}
+// interface DepositForm {
+//   member_number: string;
+//   amount: string;
+//   deposit_date: string;
+//   deposit_type: DepositType;
+//   description: string;
+// }
 
-const emptyForm: DepositForm = {
-  member_number: "",
-  amount: "",
-  deposit_date: new Date().toLocaleDateString("en-CA"),
-  deposit_type: "Regular",
-  description: "",
-};
+// const emptyForm: DepositForm = {
+//   member_number: "",
+//   amount: "",
+//   deposit_date: new Date().toLocaleDateString("en-CA"),
+//   deposit_type: "Regular",
+//   description: "",
+// };
 
-const inputClass =
-  "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100";
+// const inputClass =
+//   "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100";
 
-const labelClass = "block text-sm font-semibold text-slate-700";
+//const labelClass = "block text-sm font-semibold text-slate-700";
 
 function getErrorMessage(error: unknown): string {
   const err = error as {
@@ -153,30 +153,30 @@ function isWithdrawal(deposit: Deposit): boolean {
   return deposit.deposit_type === "Withdrawal";
 }
 
-function FormField({
-  label,
-  required,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <label className={labelClass}>
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
-      {children}
-    </div>
-  );
-}
+// function FormField({
+//   label,
+//   required,
+//   children,
+// }: {
+//   label: string;
+//   required?: boolean;
+//   children: ReactNode;
+// }) {
+//   return (
+//     <div>
+//       <label className={labelClass}>
+//         {label} {required && <span className="text-red-500">*</span>}
+//       </label>
+//       {children}
+//     </div>
+//   );
+// }
 
-function Spinner() {
-  return (
-    <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" />
-  );
-}
+// function Spinner() {
+//   return (
+//     <span className="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current" />
+//   );
+// }
 
 function SummaryCard({
   title,
@@ -305,144 +305,144 @@ function DepositIcon({
   }
 }
 
-function Icon({ name }: { name: string }) {
-  const common = {
-    className: "h-5 w-5",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    viewBox: "0 0 24 24",
-    "aria-hidden": true as const,
-  };
+// function Icon({ name }: { name: string }) {
+//   const common = {
+//     className: "h-5 w-5",
+//     fill: "none",
+//     stroke: "currentColor",
+//     strokeWidth: 1.8,
+//     viewBox: "0 0 24 24",
+//     "aria-hidden": true as const,
+//   };
 
-  switch (name) {
-    case "plus":
-      return (
-        <svg {...common}>
-          <path strokeLinecap="round" d="M12 5v14M5 12h14" />
-        </svg>
-      );
+//   switch (name) {
+//     case "plus":
+//       return (
+//         <svg {...common}>
+//           <path strokeLinecap="round" d="M12 5v14M5 12h14" />
+//         </svg>
+//       );
 
-    case "search":
-      return (
-        <svg {...common}>
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path strokeLinecap="round" strokeLinejoin="round" d="m16 16 4 4" />
-        </svg>
-      );
+//     case "search":
+//       return (
+//         <svg {...common}>
+//           <circle cx="10.5" cy="10.5" r="6.5" />
+//           <path strokeLinecap="round" strokeLinejoin="round" d="m16 16 4 4" />
+//         </svg>
+//       );
 
-    case "edit":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"
-          />
-        </svg>
-      );
+//     case "edit":
+//       return (
+//         <svg {...common}>
+//           <path
+//             strokeLinecap="round"
+//             strokeLinejoin="round"
+//             d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"
+//           />
+//         </svg>
+//       );
 
-    case "trash":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6"
-          />
-        </svg>
-      );
+//     case "trash":
+//       return (
+//         <svg {...common}>
+//           <path
+//             strokeLinecap="round"
+//             strokeLinejoin="round"
+//             d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6"
+//           />
+//         </svg>
+//       );
 
-    case "refresh":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M20 7v5h-5M4 17v-5h5"
-          />
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"
-          />
-        </svg>
-      );
+//     case "refresh":
+//       return (
+//         <svg {...common}>
+//           <path
+//             strokeLinecap="round"
+//             strokeLinejoin="round"
+//             d="M20 7v5h-5M4 17v-5h5"
+//           />
+//           <path
+//             strokeLinecap="round"
+//             strokeLinejoin="round"
+//             d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"
+//           />
+//         </svg>
+//       );
 
-    case "check":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="m5 12 4 4L19 6"
-          />
-        </svg>
-      );
+//     case "check":
+//       return (
+//         <svg {...common}>
+//           <path
+//             strokeLinecap="round"
+//             strokeLinejoin="round"
+//             d="m5 12 4 4L19 6"
+//           />
+//         </svg>
+//       );
 
-    case "warning":
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M12 9v4m0 4h.01M10.3 3.86 1.82 18.5A2 2 0 0 0 3.55 21h16.9a2 2 0 0 0 1.73-2.5L13.7 3.86a2 2 0 0 0-3.4 0Z"
-          />
-        </svg>
-      );
+//     case "warning":
+//       return (
+//         <svg {...common}>
+//           <path
+//             strokeLinecap="round"
+//             strokeLinejoin="round"
+//             d="M12 9v4m0 4h.01M10.3 3.86 1.82 18.5A2 2 0 0 0 3.55 21h16.9a2 2 0 0 0 1.73-2.5L13.7 3.86a2 2 0 0 0-3.4 0Z"
+//           />
+//         </svg>
+//       );
 
-    default:
-      return (
-        <svg {...common}>
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M12 3v18m9-9H3"
-          />
-        </svg>
-      );
-  }
-}
+//     default:
+//       return (
+//         <svg {...common}>
+//           <path
+//             strokeLinecap="round"
+//             strokeLinejoin="round"
+//             d="M12 3v18m9-9H3"
+//           />
+//         </svg>
+//       );
+//   }
+// }
 
-function ReportLink({
-  title,
-  description,
-  href,
-  icon,
-}: {
-  title: string;
-  description: string;
-  href: string;
-  icon: "transactions" | "balance";
-}) {
-  return (
-    <a
-      href={href}
-      className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 hover:bg-blue-50/40 hover:shadow-md"
-    >
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 transition group-hover:bg-blue-600 group-hover:text-white">
-        <DepositIcon name={icon} />
-      </div>
+// function ReportLink({
+//   title,
+//   description,
+//   href,
+//   icon,
+// }: {
+//   title: string;
+//   description: string;
+//   href: string;
+//   icon: "transactions" | "balance";
+// }) {
+//   return (
+//     <a
+//       href={href}
+//       className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-200 hover:bg-blue-50/40 hover:shadow-md"
+//     >
+//       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700 transition group-hover:bg-blue-600 group-hover:text-white">
+//         <DepositIcon name={icon} />
+//       </div>
 
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold text-slate-900">{title}</p>
-        <p className="mt-1 text-xs leading-5 text-slate-500">{description}</p>
-      </div>
+//       <div className="min-w-0 flex-1">
+//         <p className="font-semibold text-slate-900">{title}</p>
+//         <p className="mt-1 text-xs leading-5 text-slate-500">{description}</p>
+//       </div>
 
-      <span className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-700">
-        →
-      </span>
-    </a>
-  );
-}
+//       <span className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-700">
+//         →
+//       </span>
+//     </a>
+//   );
+// }
 
 export default function Deposit() {
   const [deposits, setDeposits] = useState<Deposit[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMembers, setLoadingMembers] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  //const [saving, setSaving] = useState(false);
+  // const [deleting, setDeleting] = useState(false);
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<"All" | DepositType>("All");
@@ -450,13 +450,13 @@ export default function Deposit() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const [showForm, setShowForm] = useState(false);
-  const [editingDeposit, setEditingDeposit] = useState<Deposit | null>(null);
-  const [form, setForm] = useState<DepositForm>({ ...emptyForm });
+  //const [showForm, setShowForm] = useState(false);
+  //const [editingDeposit, setEditingDeposit] = useState<Deposit | null>(null);
+  //const [form, setForm] = useState<DepositForm>({ ...emptyForm });
 
-  const [modal, setModal] = useState<ModalType | null>(null);
-  const [message, setMessage] = useState("");
-  const [selectedDeposit, setSelectedDeposit] = useState<Deposit | null>(null);
+  const [_modal, setModal] = useState<ModalType | null>(null);
+  const [_message, setMessage] = useState("");
+  //const [selectedDeposit, setSelectedDeposit] = useState<Deposit | null>(null);
 
   const fetchDeposits = useCallback(async () => {
     setLoading(true);
@@ -590,185 +590,185 @@ export default function Deposit() {
 
   const totalNet = totalDeposits - totalWithdrawals;
 
-  const withdrawalBalanceCents = useMemo(() => {
-    if (!form.member_number) return 0;
+  // const withdrawalBalanceCents = useMemo(() => {
+  //   if (!form.member_number) return 0;
 
-    return deposits.reduce((balance, deposit) => {
-      if (
-        deposit.member_number !== form.member_number ||
-        deposit.id === editingDeposit?.id
-      ) {
-        return balance;
-      }
+  //   return deposits.reduce((balance, deposit) => {
+  //     if (
+  //       deposit.member_number !== form.member_number ||
+  //       deposit.id === editingDeposit?.id
+  //     ) {
+  //       return balance;
+  //     }
 
-      const amountCents = Math.round(getDepositAmount(deposit) * 100);
-      return balance + (isWithdrawal(deposit) ? -amountCents : amountCents);
-    }, 0);
-  }, [deposits, editingDeposit, form.member_number]);
+  //     const amountCents = Math.round(getDepositAmount(deposit) * 100);
+  //     return balance + (isWithdrawal(deposit) ? -amountCents : amountCents);
+  //   }, 0);
+  // }, [deposits, editingDeposit, form.member_number]);
 
-  const amountInCents = Math.round(Number(form.amount) * 100);
-  const withdrawalExceedsBalance =
-    form.deposit_type === "Withdrawal" &&
-    form.amount.trim() !== "" &&
-    Number(form.amount) > 0 &&
-    Number.isFinite(amountInCents) &&
-    amountInCents > withdrawalBalanceCents;
+  // const amountInCents = Math.round(Number(form.amount) * 100);
+  // const withdrawalExceedsBalance =
+  //   form.deposit_type === "Withdrawal" &&
+  //   form.amount.trim() !== "" &&
+  //   Number(form.amount) > 0 &&
+  //   Number.isFinite(amountInCents) &&
+  //   amountInCents > withdrawalBalanceCents;
 
-  const openCreateForm = () => {
-    setEditingDeposit(null);
-    setForm({
-      ...emptyForm,
-      deposit_date: new Date().toLocaleDateString("en-CA"),
-    });
-    setShowForm(true);
-  };
+  // // const openCreateForm = () => {
+  //   setEditingDeposit(null);
+  //   setForm({
+  //     ...emptyForm,
+  //     deposit_date: new Date().toLocaleDateString("en-CA"),
+  //   });
+  //   setShowForm(true);
+  // };
 
-  const openEditForm = (deposit: Deposit) => {
-    setEditingDeposit(deposit);
+  // const openEditForm = (deposit: Deposit) => {
+  //   setEditingDeposit(deposit);
 
-    setForm({
-      member_number: deposit.member_number ?? "",
-      amount: String(deposit.amount ?? ""),
-      deposit_date: deposit.deposit_date?.slice(0, 10) ?? "",
-      deposit_type: deposit.deposit_type,
-      description: deposit.description ?? "",
-    });
+  //   setForm({
+  //     member_number: deposit.member_number ?? "",
+  //     amount: String(deposit.amount ?? ""),
+  //     deposit_date: deposit.deposit_date?.slice(0, 10) ?? "",
+  //     deposit_type: deposit.deposit_type,
+  //     description: deposit.description ?? "",
+  //   });
 
-    setShowForm(true);
-  };
+  //   setShowForm(true);
+  // };
 
-  const closeForm = () => {
-    if (saving) return;
+  // const closeForm = () => {
+  //   if (saving) return;
 
-    setShowForm(false);
-    setEditingDeposit(null);
-    setForm({
-      ...emptyForm,
-      deposit_date: new Date().toLocaleDateString("en-CA"),
-    });
-  };
+  //   setShowForm(false);
+  //   setEditingDeposit(null);
+  //   setForm({
+  //     ...emptyForm,
+  //     deposit_date: new Date().toLocaleDateString("en-CA"),
+  //   });
+  // };
 
-  const updateField = <K extends keyof DepositForm>(
-    field: K,
-    value: DepositForm[K],
-  ) => {
-    setForm((previous) => ({
-      ...previous,
-      [field]: value,
-    }));
-  };
+  // const updateField = <K extends keyof DepositForm>(
+  //   field: K,
+  //   value: DepositForm[K],
+  // ) => {
+  //   setForm((previous) => ({
+  //     ...previous,
+  //     [field]: value,
+  //   }));
+  // };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  // const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  //   event.preventDefault();
 
-    if (saving) return;
+  //   if (saving) return;
 
-    const amount = Number(form.amount);
+  //   const amount = Number(form.amount);
 
-    if (!form.member_number) {
-      setMessage("Please select a member.");
-      setModal("error");
-      return;
-    }
+  //   if (!form.member_number) {
+  //     setMessage("Please select a member.");
+  //     setModal("error");
+  //     return;
+  //   }
 
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setMessage("Montante tenki bo'ot liu zero .");
-      setModal("error");
-      return;
-    }
+  //   if (!Number.isFinite(amount) || amount <= 0) {
+  //     setMessage("Montante tenki bo'ot liu zero .");
+  //     setModal("error");
+  //     return;
+  //   }
 
-    if (
-      form.deposit_type === "Withdrawal" &&
-      Math.round(amount * 100) > withdrawalBalanceCents
-    ) {
-      setMessage(
-        `Fundus la sufisiente. Ita-nia balansu disponivel mak ${formatAmount(withdrawalBalanceCents / 100)}.`,
-      );
-      setModal("error");
-      return;
-    }
+  //   if (
+  //     form.deposit_type === "Withdrawal" &&
+  //     Math.round(amount * 100) > withdrawalBalanceCents
+  //   ) {
+  //     setMessage(
+  //       `Fundus la sufisiente. Ita-nia balansu disponivel mak ${formatAmount(withdrawalBalanceCents / 100)}.`,
+  //     );
+  //     setModal("error");
+  //     return;
+  //   }
 
-    if (!form.deposit_date) {
-      setMessage("Favor hili data transaksaun.");
-      setModal("error");
-      return;
-    }
+  //   if (!form.deposit_date) {
+  //     setMessage("Favor hili data transaksaun.");
+  //     setModal("error");
+  //     return;
+  //   }
 
-    setSaving(true);
+  //   setSaving(true);
 
-    try {
-      const payload = {
-        ...form,
-        amount,
-        description: form.description.trim() || null,
-      };
+  //   try {
+  //     const payload = {
+  //       ...form,
+  //       amount,
+  //       description: form.description.trim() || null,
+  //     };
 
-      const response = editingDeposit
-        ? await api.put(`/deposits/${editingDeposit.id}`, payload)
-        : await api.post("/deposits", payload);
+  //     const response = editingDeposit
+  //       ? await api.put(`/deposits/${editingDeposit.id}`, payload)
+  //       : await api.post("/deposits", payload);
 
-      setMessage(
-        response.data?.message ||
-          (editingDeposit
-            ? "Transaksaun depositu atualiza ho susesu."
-            : "Transaksaun depositu rai ho susesu."),
-      );
+  //     setMessage(
+  //       response.data?.message ||
+  //         (editingDeposit
+  //           ? "Transaksaun depositu atualiza ho susesu."
+  //           : "Transaksaun depositu rai ho susesu."),
+  //     );
 
-      setShowForm(false);
-      setEditingDeposit(null);
-      setForm({ ...emptyForm });
-      setModal("success");
+  //     setShowForm(false);
+  //     setEditingDeposit(null);
+  //     setForm({ ...emptyForm });
+  //     setModal("success");
 
-      await fetchDeposits();
-    } catch (error) {
-      setMessage(getErrorMessage(error));
-      setModal("error");
-    } finally {
-      setSaving(false);
-    }
-  };
+  //     await fetchDeposits();
+  //   } catch (error) {
+  //     setMessage(getErrorMessage(error));
+  //     setModal("error");
+  //   } finally {
+  //     setSaving(false);
+  //   }
+  // };
 
-  const confirmDelete = (deposit: Deposit) => {
-    setSelectedDeposit(deposit);
-    setMessage(
-      `Ita-boot hakarak duni atu hamoos dadus ${deposit.deposit_type.toLowerCase()} transaksaun ${getMemberName(deposit, members)}? Dadus ne'e sei hamoos permanente.`,
-    );
-    setModal("confirm");
-  };
+  // const confirmDelete = (deposit: Deposit) => {
+  //   setSelectedDeposit(deposit);
+  //   setMessage(
+  //     `Ita-boot hakarak duni atu hamoos dadus ${deposit.deposit_type.toLowerCase()} transaksaun ${getMemberName(deposit, members)}? Dadus ne'e sei hamoos permanente.`,
+  //   );
+  //   setModal("confirm");
+  // };
 
-  const handleDelete = async () => {
-    if (!selectedDeposit || deleting) return;
+  // const handleDelete = async () => {
+  //   if (!selectedDeposit || deleting) return;
 
-    setDeleting(true);
+  //   setDeleting(true);
 
-    try {
-      const response = await api.delete(`/deposits/${selectedDeposit.id}`);
+  //   try {
+  //     const response = await api.delete(`/deposits/${selectedDeposit.id}`);
 
-      setMessage(
-        response.data?.message ||
-          "Dadus transaksaun depositu hamoos ho susesu.",
-      );
+  //     setMessage(
+  //       response.data?.message ||
+  //         "Dadus transaksaun depositu hamoos ho susesu.",
+  //     );
 
-      setModal("success");
-      setSelectedDeposit(null);
+  //     setModal("success");
+  //     setSelectedDeposit(null);
 
-      await fetchDeposits();
-    } catch (error) {
-      setMessage(getErrorMessage(error));
-      setModal("error");
-      setSelectedDeposit(null);
-    } finally {
-      setDeleting(false);
-    }
-  };
+  //     await fetchDeposits();
+  //   } catch (error) {
+  //     setMessage(getErrorMessage(error));
+  //     setModal("error");
+  //     setSelectedDeposit(null);
+  //   } finally {
+  //     setDeleting(false);
+  //   }
+  // };
 
-  const closeModal = () => {
-    if (deleting) return;
+  // const closeModal = () => {
+  //   if (deleting) return;
 
-    setModal(null);
-    setMessage("");
-    setSelectedDeposit(null);
-  };
+  //   setModal(null);
+  //   setMessage("");
+  //   setSelectedDeposit(null);
+  // };
 
   return (
     <div className="min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:space-y-6 sm:p-5 lg:p-6">
@@ -1361,7 +1361,7 @@ export default function Deposit() {
       </section>
 
       {/* Create / Edit transaction modal */}
-      {showForm && (
+      {/* {showForm && (
         <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-sm sm:p-5">
           <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-white/20 bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4 sm:px-6">
@@ -1555,10 +1555,10 @@ export default function Deposit() {
             </form>
           </div>
         </div>
-      )}
+      )} */}
 
       {/* Confirmation and feedback modal */}
-      {modal && (
+      {/* {modal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl border border-slate-100 bg-white p-5 shadow-2xl sm:p-6">
             <div className="flex items-start gap-4">
@@ -1631,7 +1631,7 @@ export default function Deposit() {
             </div>
           </div>
         </div>
-      )}
+      )} */}
     </div>
   );
 }
