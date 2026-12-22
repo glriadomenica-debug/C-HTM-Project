@@ -862,7 +862,7 @@ export default function LoanPayment() {
             </div>
           </div>
 
-          <button
+          {/* <button
             type="button"
             onClick={openCreateForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
@@ -872,7 +872,7 @@ export default function LoanPayment() {
               strokeWidth={2}
             />
             Aumenta dadus
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -977,7 +977,7 @@ export default function LoanPayment() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
+              {/* <button
                 type="button"
                 onClick={() => {
                   window.location.href = "/administration/loanpayreport";
@@ -1004,7 +1004,7 @@ export default function LoanPayment() {
                   />
                 </svg>
                 Relatoriu pagamentu
-              </button>
+              </button> */}
 
               <button
                 type="button"
