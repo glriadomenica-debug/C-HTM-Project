@@ -805,7 +805,7 @@ export default function Deposit() {
             </div>
           </div>
 
-          <button
+          {/* <button
             type="button"
             onClick={openCreateForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
@@ -815,7 +815,7 @@ export default function Deposit() {
               strokeWidth={2}
             />
             Aumenta Depositu Foun
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -1083,7 +1083,7 @@ export default function Deposit() {
                         />
                       </div>
                     </div>
-
+                    {/* 
                     <div className="mt-3 flex justify-end gap-2">
                       <button
                         type="button"
@@ -1104,7 +1104,7 @@ export default function Deposit() {
                         <Trash2 className="h-4 w-4" strokeWidth={2} />
                         Hamoos
                       </button>
-                    </div>
+                    </div> */}
                   </article>
                 );
               })}
@@ -1137,9 +1137,9 @@ export default function Deposit() {
                       Deskrisaun
                     </th>
 
-                    <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold">
+                    {/* <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold">
                       Aksaun
-                    </th>
+                    </th> */}
                   </tr>
                 </thead>
 
@@ -1220,7 +1220,7 @@ export default function Deposit() {
                           )}
                         </td>
 
-                        <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50">
+                        {/* <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50">
                           <div className="flex items-center justify-center gap-1">
                             <button
                               type="button"
@@ -1242,7 +1242,7 @@ export default function Deposit() {
                               <Trash2 className="h-4 w-4" strokeWidth={2} />
                             </button>
                           </div>
-                        </td>
+                        </td> */}
                       </tr>
                     );
                   })}
@@ -1300,7 +1300,7 @@ export default function Deposit() {
                   setPageSize(Number(event.target.value));
                   setCurrentPage(1);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="rounded-lg cursor-pointer border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option value={10}>10</option>
                 <option value={15}>15</option>
@@ -1322,7 +1322,7 @@ export default function Deposit() {
                 type="button"
                 onClick={() => setCurrentPage(Math.max(1, activePage - 1))}
                 disabled={activePage === 1 || loading}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" strokeWidth={2} />
                 Previous
@@ -1337,7 +1337,7 @@ export default function Deposit() {
                   setCurrentPage(Math.min(totalPages, activePage + 1))
                 }
                 disabled={activePage >= totalPages || loading}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="h-4 w-4" strokeWidth={2} />
