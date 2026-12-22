@@ -6,14 +6,7 @@ import {
   type FormEvent,
   type ChangeEvent,
 } from "react";
-import {
-  UserCog,
-  Plus,
-  Search,
-  Sparkles,
-  Shield,
-  Mail,
-} from "lucide-react";
+import { UserCog, Plus, Search, Sparkles, Shield, Mail } from "lucide-react";
 import api from "../../../services/api";
 
 interface Role {
@@ -405,13 +398,15 @@ export default function Users() {
   };
   const validateForm = () => {
     const errors: Partial<Record<keyof UserForm, string>> = {};
-    if (!form.name.trim()) errors.name = "Favor prienxe utilizador nia naran kompletu.";
+    if (!form.name.trim())
+      errors.name = "Favor prienxe utilizador nia naran kompletu.";
     if (!form.email.trim()) errors.email = "Favor prienxe email address.";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       errors.email = "Favor prienxe email address ne'ebe validu .";
     if (!form.phone_number.trim())
       errors.phone_number = "Favor prienxe numeru telfone.";
-    if (!form.role_id) errors.role_id = "Favor hili role ba Utilizador ida-ne'e.";
+    if (!form.role_id)
+      errors.role_id = "Favor hili role ba Utilizador ida-ne'e.";
     else if (!roles.some((role) => String(role.id) === form.role_id))
       errors.role_id = "Favor hili role ne'ebe mak Iha.";
     if (editingId === null || form.password || form.password_confirmation) {
@@ -517,7 +512,7 @@ export default function Users() {
       {notice && (
         <NoticeToast notice={notice} onClose={() => setNotice(null)} />
       )}
-      
+
       {/* Hero Banner */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
         {/* Animated background blobs */}
@@ -545,17 +540,17 @@ export default function Users() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <Shield className="h-4 w-4" />
-                  Utilizador {users.length} 
+                  Utilizador {users.length}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Mail className="h-4 w-4" />
-                  Roles {roles.length} 
+                  Roles {roles.length}
                 </span>
               </div>
             </div>
           </div>
 
-          <button
+          {/* <button
             type="button"
             disabled={
               loading ||
@@ -576,7 +571,7 @@ export default function Users() {
           >
             <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
             {showForm ? "Kansela" : "Aumenta Utilizador"}
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -919,10 +914,10 @@ export default function Users() {
                     <MobileField label="Role" value={roleFor(user)} />
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-3">
-                    <span className="text-xs text-slate-400">
+                    {/* <span className="text-xs text-slate-400">
                       Record {index + 1}
-                    </span>
-                    <div className="flex items-center gap-2">
+                    </span> */}
+                    {/* <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleEdit(user)}
@@ -941,7 +936,7 @@ export default function Users() {
                       >
                         <Icon name="trash" /> Delete
                       </button>
-                    </div>
+                    </div> */}
                   </div>
                 </article>
               ))}
@@ -965,9 +960,9 @@ export default function Users() {
                     <th className="whitespace-nowrap px-4 py-4 font-semibold">
                       Role
                     </th>
-                    <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold">
+                    {/* <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold">
                       Actions
-                    </th>
+                    </th> */}
                   </tr>
                 </thead>
 
@@ -1004,7 +999,7 @@ export default function Users() {
                       <td className="whitespace-nowrap px-4 py-4">
                         <RoleBadge role={roleFor(user)} />
                       </td>
-                      <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50 print:hidden">
+                      {/* <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50 print:hidden">
                         <div className="flex items-center justify-center gap-1">
                           <button
                             type="button"
@@ -1027,7 +1022,7 @@ export default function Users() {
                             <Icon name="trash" />
                           </button>
                         </div>
-                      </td>
+                      </td> */}
                     </tr>
                   ))}
                 </tbody>
@@ -1047,9 +1042,9 @@ export default function Users() {
             type="button"
             onClick={() => void fetchData()}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
           >
-            <Icon name="refresh" /> Refresh listaa
+            <Icon name="refresh" /> Refresh lista
           </button>
         </footer>
       </section>
