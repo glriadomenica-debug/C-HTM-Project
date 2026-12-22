@@ -32,7 +32,7 @@ const menuGroups: MenuGroup[] = [
     menus: [
       {
         name: "Dashboard",
-        path: "/superadmin/dashboard",
+        path: "/administration/dashboard",
         iconElement: <RxDashboard />,
         badge: "New",
       },
@@ -43,12 +43,12 @@ const menuGroups: MenuGroup[] = [
     menus: [
       {
         name: "Membru",
-        path: "/administration/members",
+        path: "/administration/member",
         iconElement: <FaUsers />,
       },
       {
         name: "Non-Membru",
-        path: "/administration/nonmembers",
+        path: "/administration/nonmember",
         iconElement: <FaUsers />,
       },
     ],
@@ -58,12 +58,12 @@ const menuGroups: MenuGroup[] = [
     menus: [
       {
         name: "Emprestimu",
-        path: "/administration/loans",
+        path: "/administration/loan",
         iconElement: <GiReceiveMoney />,
       },
       {
         name: "Pagamentu",
-        path: "/administration/loanpayments",
+        path: "/administration/loanpayment",
         iconElement: <MdPayment />,
       },
     ],
@@ -72,13 +72,13 @@ const menuGroups: MenuGroup[] = [
     title: "Relatoriu",
     menus: [
       {
-        name: "Relatoriu Depositu",
-        path: "/administration/depositreport",
+        name: "Relatoriu Emprestimu",
+        path: "/administration/loanreport",
         iconElement: <TbReportMoneyFilled />,
       },
       {
-        name: "Relatoriu Emprestimu",
-        path: "/administration/loanreport",
+        name: "Relatoriu Pagamentu",
+        path: "/administration/loanpayreport",
         iconElement: <TbReportMoneyFilled />,
       },
     ],
