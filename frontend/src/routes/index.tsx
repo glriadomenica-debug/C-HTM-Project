@@ -5,6 +5,7 @@ import SuperAdminRoutes from "../modules/SuperAdmin/route";
 import ManagerRoutes from "../modules/Manager/route";
 import FinanceRoutes from "../modules/Finance/route";
 import AdministrationRoutes from "../modules/Administration/route";
+import AccountantRoutes from "../modules/Accountant/route";
 
 // Route utama aplikasi.
 export default function AppRoutes() {
@@ -14,6 +15,7 @@ export default function AppRoutes() {
     ...ManagerRoutes,
     ...FinanceRoutes,
     ...AdministrationRoutes,
+    ...AccountantRoutes,
 
     // Tambahkan route modul lain setelah dibuat:
     // ...ManagerRoutes,
