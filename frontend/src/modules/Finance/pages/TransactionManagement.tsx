@@ -955,7 +955,8 @@ export default function TransactionManagement() {
           summaryLabelStyle;
       }
       for (const columnIndex of [1, 3, 5, 7]) {
-        const cell = worksheet[XLSX.utils.encode_cell({ r: 4, c: columnIndex })];
+        const cell =
+          worksheet[XLSX.utils.encode_cell({ r: 4, c: columnIndex })];
         cell.s = summaryValueStyle;
         if (typeof cell.v === "number") cell.z = numberFormat;
       }
@@ -1025,7 +1026,10 @@ export default function TransactionManagement() {
       worksheet["!autofilter"] = {
         ref: XLSX.utils.encode_range({
           s: { r: 6, c: 0 },
-          e: { r: dataStartRow + report.rows.length - 1, c: headers.length - 1 },
+          e: {
+            r: dataStartRow + report.rows.length - 1,
+            c: headers.length - 1,
+          },
         }),
       };
       worksheet["!margins"] = {
@@ -1173,9 +1177,9 @@ export default function TransactionManagement() {
                 <tr>
                   <td class="label">Opening Balance</td>
                   <td class="value">${escapeHtml(
-                report.rows[0].balance === null
-                  ? "Not configured"
-                  : money(report.rows[0].balance),
+                    report.rows[0].balance === null
+                      ? "Not configured"
+                      : money(report.rows[0].balance),
                   )}</td>
                   <td class="label">Total Credit</td>
                   <td class="value">${escapeHtml(money(report.totalCredit))}</td>
@@ -1183,9 +1187,9 @@ export default function TransactionManagement() {
                   <td class="value">${escapeHtml(money(report.totalDebit))}</td>
                   <td class="label">Closing Balance</td>
                   <td class="value">${escapeHtml(
-                report.closingBalance === null
-                  ? "Not configured"
-                  : money(report.closingBalance),
+                    report.closingBalance === null
+                      ? "Not configured"
+                      : money(report.closingBalance),
                   )}</td>
                 </tr>
               </tbody>
@@ -1558,8 +1562,8 @@ export default function TransactionManagement() {
                   }}
                   className={`group flex min-w-[210px] items-center gap-3 rounded-2xl border p-3.5 text-left transition sm:min-w-[230px] ${
                     selected
-                      ? "border-blue-500 bg-blue-50/80 shadow-sm ring-2 ring-blue-500/10"
-                      : "border-gray-200 bg-white hover:border-blue-200 hover:bg-blue-50/40"
+                      ? "border-blue-500 bg-blue-50/80 shadow-sm ring-2 ring-blue-500/10 cursor-pointer"
+                      : "border-gray-200 bg-white hover:border-blue-200 hover:bg-blue-50/40 cursor-pointer"
                   }`}
                 >
                   <span
@@ -1863,7 +1867,7 @@ export default function TransactionManagement() {
                         <th className="whitespace-nowrap px-4 py-4 text-right">
                           Balansu
                         </th>
-                        <th className="px-4 py-4 text-center">Aksaun</th>
+                        {/* <th className="px-4 py-4 text-center">Aksaun</th> */}
                       </tr>
                     </thead>
 
@@ -1934,7 +1938,7 @@ export default function TransactionManagement() {
                           <td className="whitespace-nowrap px-4 py-3.5 text-right font-bold text-gray-900">
                             {row.balance === null ? "—" : money(row.balance)}
                           </td>
-                          <td className="px-4 py-3.5 text-center">
+                          {/* <td className="px-4 py-3.5 text-center">
                             {row.transaction && (
                               <button
                                 type="button"
@@ -1946,7 +1950,7 @@ export default function TransactionManagement() {
                                 <TrashIcon />
                               </button>
                             )}
-                          </td>
+                          </td> */}
                         </tr>
                       ))}
 
@@ -2111,7 +2115,7 @@ export default function TransactionManagement() {
                                 )}
                               </div>
 
-                              <button
+                              {/* <button
                                 type="button"
                                 onClick={() =>
                                   row.transaction &&
@@ -2122,7 +2126,7 @@ export default function TransactionManagement() {
                                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"
                               >
                                 <TrashIcon />
-                              </button>
+                              </button> */}
                             </div>
 
                             <div className="border-t border-gray-100 px-4 py-3">

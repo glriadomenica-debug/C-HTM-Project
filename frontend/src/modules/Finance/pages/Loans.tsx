@@ -641,30 +641,30 @@ export default function Loan() {
     }
   };
 
-  const openDeleteConfirmation = (loan: Loan) => {
-    if ((loan.payments || []).length > 0) {
-      setModalType("warning");
-      setModalTitle("Labele hamoos dadus ne'e");
-      setModalMessage(
-        "Empréstimu ida-ne’e iha ona pagamentu. Favór ida, haree uluk rejistu pagamentu sira antes hamoos empréstimu ne’e.",
-      );
-      setSelectedLoan(null);
-      return;
-    }
+  // const openDeleteConfirmation = (loan: Loan) => {
+  //   if ((loan.payments || []).length > 0) {
+  //     setModalType("warning");
+  //     setModalTitle("Labele hamoos dadus ne'e");
+  //     setModalMessage(
+  //       "Empréstimu ida-ne’e iha ona pagamentu. Favór ida, haree uluk rejistu pagamentu sira antes hamoos empréstimu ne’e.",
+  //     );
+  //     setSelectedLoan(null);
+  //     return;
+  //   }
 
-    setSelectedLoan(loan);
-    setModalType("confirm");
-    setModalTitle("Hamoos dadus emprestimu");
-    setModalMessage(
-      `Ita-boot hakarak duni atu hamoos dadus emprestimu ba ${
-        loan.member?.full_name ||
-        loan.nonmember?.full_name ||
-        loan.member_number ||
-        loan.non_member_number ||
-        `#${loan.id}`
-      }? Aksaun ida ne'e labele kansela ka fila-fali..`,
-    );
-  };
+  //   setSelectedLoan(loan);
+  //   setModalType("confirm");
+  //   setModalTitle("Hamoos dadus emprestimu");
+  //   setModalMessage(
+  //     `Ita-boot hakarak duni atu hamoos dadus emprestimu ba ${
+  //       loan.member?.full_name ||
+  //       loan.nonmember?.full_name ||
+  //       loan.member_number ||
+  //       loan.non_member_number ||
+  //       `#${loan.id}`
+  //     }? Aksaun ida ne'e labele kansela ka fila-fali..`,
+  //   );
+  // };
 
   const handleDelete = async () => {
     if (!selectedLoan) return;

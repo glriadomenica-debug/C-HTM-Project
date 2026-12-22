@@ -12,8 +12,8 @@ import {
   Plus,
   Search,
   RefreshCw,
-  Edit2,
-  Trash2,
+  //Edit2,
+  //Trash2,
   AlertCircle,
   Sparkles,
   DollarSign,
@@ -623,19 +623,19 @@ export default function Deposit() {
     setShowForm(true);
   };
 
-  const openEditForm = (deposit: Deposit) => {
-    setEditingDeposit(deposit);
+  // const openEditForm = (deposit: Deposit) => {
+  //   setEditingDeposit(deposit);
 
-    setForm({
-      member_number: deposit.member_number ?? "",
-      amount: String(deposit.amount ?? ""),
-      deposit_date: deposit.deposit_date?.slice(0, 10) ?? "",
-      deposit_type: deposit.deposit_type,
-      description: deposit.description ?? "",
-    });
+  //   setForm({
+  //     member_number: deposit.member_number ?? "",
+  //     amount: String(deposit.amount ?? ""),
+  //     deposit_date: deposit.deposit_date?.slice(0, 10) ?? "",
+  //     deposit_type: deposit.deposit_type,
+  //     description: deposit.description ?? "",
+  //   });
 
-    setShowForm(true);
-  };
+  //   setShowForm(true);
+  // };
 
   const closeForm = () => {
     if (saving) return;
@@ -728,13 +728,13 @@ export default function Deposit() {
     }
   };
 
-  const confirmDelete = (deposit: Deposit) => {
-    setSelectedDeposit(deposit);
-    setMessage(
-      `Ita-boot hakarak duni atu hamoos dadus ${deposit.deposit_type.toLowerCase()} transaksaun ${getMemberName(deposit, members)}? Dadus ne'e sei hamoos permanente.`,
-    );
-    setModal("confirm");
-  };
+  // const confirmDelete = (deposit: Deposit) => {
+  //   setSelectedDeposit(deposit);
+  //   setMessage(
+  //     `Ita-boot hakarak duni atu hamoos dadus ${deposit.deposit_type.toLowerCase()} transaksaun ${getMemberName(deposit, members)}? Dadus ne'e sei hamoos permanente.`,
+  //   );
+  //   setModal("confirm");
+  // };
 
   const handleDelete = async () => {
     if (!selectedDeposit || deleting) return;

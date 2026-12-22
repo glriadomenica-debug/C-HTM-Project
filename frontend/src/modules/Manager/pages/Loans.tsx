@@ -269,7 +269,7 @@ export default function Loan() {
   const [modalType, setModalType] = useState<ModalType>("confirm");
   const [modalMessage, setModalMessage] = useState("");
   const [modalTitle, setModalTitle] = useState("");
-  const [selectedLoan, setSelectedLoan] = useState<Loan | null>(null);
+  const [_selectedLoan, setSelectedLoan] = useState<Loan | null>(null);
 
   const fetchLoans = useCallback(async () => {
     setLoading(true);
