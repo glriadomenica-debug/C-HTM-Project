@@ -641,30 +641,30 @@ export default function Loan() {
     }
   };
 
-  const openDeleteConfirmation = (loan: Loan) => {
-    if ((loan.payments || []).length > 0) {
-      setModalType("warning");
-      setModalTitle("Labele hamoos dadus ne'e");
-      setModalMessage(
-        "Empréstimu ida-ne’e iha ona pagamentu. Favór ida, haree uluk rejistu pagamentu sira antes hamoos empréstimu ne’e.",
-      );
-      setSelectedLoan(null);
-      return;
-    }
+  // const openDeleteConfirmation = (loan: Loan) => {
+  //   if ((loan.payments || []).length > 0) {
+  //     setModalType("warning");
+  //     setModalTitle("Labele hamoos dadus ne'e");
+  //     setModalMessage(
+  //       "Empréstimu ida-ne’e iha ona pagamentu. Favór ida, haree uluk rejistu pagamentu sira antes hamoos empréstimu ne’e.",
+  //     );
+  //     setSelectedLoan(null);
+  //     return;
+  //   }
 
-    setSelectedLoan(loan);
-    setModalType("confirm");
-    setModalTitle("Hamoos dadus emprestimu");
-    setModalMessage(
-      `Ita-boot hakarak duni atu hamoos dadus emprestimu ba ${
-        loan.member?.full_name ||
-        loan.nonmember?.full_name ||
-        loan.member_number ||
-        loan.non_member_number ||
-        `#${loan.id}`
-      }? Aksaun ida ne'e labele kansela ka fila-fali..`,
-    );
-  };
+  //   setSelectedLoan(loan);
+  //   setModalType("confirm");
+  //   setModalTitle("Hamoos dadus emprestimu");
+  //   setModalMessage(
+  //     `Ita-boot hakarak duni atu hamoos dadus emprestimu ba ${
+  //       loan.member?.full_name ||
+  //       loan.nonmember?.full_name ||
+  //       loan.member_number ||
+  //       loan.non_member_number ||
+  //       `#${loan.id}`
+  //     }? Aksaun ida ne'e labele kansela ka fila-fali..`,
+  //   );
+  // };
 
   const handleDelete = async () => {
     if (!selectedLoan) return;
@@ -1203,7 +1203,7 @@ export default function Loan() {
                         "Total selu iha fulan ne'e",
                         "Pagamentu",
                         "Montante seidauk selu",
-                        "Aksaun",
+                        // "Aksaun",
                       ].map((heading) => (
                         <th
                           key={heading}
@@ -1395,9 +1395,9 @@ export default function Loan() {
                             </div>
                           </td>
 
-                          <td className="whitespace-nowrap px-4 py-4">
+                          {/* <td className="whitespace-nowrap px-4 py-4">
                             <div className="flex items-center justify-center gap-2">
-                              {/* <button
+                               <button
                                 type="button"
                                 onClick={() => openEditForm(loan)}
                                 title="Hadia dadus"
@@ -1418,7 +1418,7 @@ export default function Loan() {
                                     d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"
                                   />
                                 </svg>
-                              </button> */}
+                              </button> 
 
                               <button
                                 type="button"
@@ -1451,7 +1451,7 @@ export default function Loan() {
                                 </svg>
                               </button>
                             </div>
-                          </td>
+                          </td> */}
                         </tr>
                       );
                     })}
