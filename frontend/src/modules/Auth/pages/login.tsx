@@ -88,6 +88,7 @@ export default function Login() {
         "manager",
         "finance",
         "administration",
+        "accountant",
       ];
 
       if (!allowedRoles.includes(role)) {
@@ -119,6 +120,11 @@ export default function Login() {
         case "administration":
           toast.success("Login ho susesu!");
           navigate("/administration/dashboard", { replace: true });
+          break;
+
+        case "accountant":
+          toast.success("Login ho susesu!");
+          navigate("/accountant/dashboard", { replace: true });
           break;
 
         default:
