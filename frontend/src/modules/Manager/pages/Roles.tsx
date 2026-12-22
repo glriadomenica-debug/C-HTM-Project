@@ -371,7 +371,7 @@ export default function Roles() {
       {notice && (
         <NoticeToast notice={notice} onClose={() => setNotice(null)} />
       )}
-      
+
       {/* Hero Banner */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
         {/* Animated background blobs */}
@@ -401,15 +401,15 @@ export default function Roles() {
                   <Users className="h-4 w-4" />
                   Permisaun Sistema
                 </span>
-                 <span className="flex items-center gap-1.5">
+                <span className="flex items-center gap-1.5">
                   <Lock className="h-4 w-4" />
-                 Role {roles.length} 
+                  Role {roles.length}
                 </span>
               </div>
             </div>
           </div>
 
-          <button
+          {/* <button
             type="button"
             disabled={loading || loadFailed || !canInteract}
             onClick={() => {
@@ -424,7 +424,7 @@ export default function Roles() {
           >
             <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
             {showForm ? "Kansela" : "Aumenta role"}
-          </button>
+          </button> */}
         </div>
       </div>
       {/* 
@@ -585,9 +585,9 @@ export default function Roles() {
                 <tr>
                   <th className="w-20 px-4 py-3.5 font-bold sm:px-5">Nu.</th>
                   <th className="px-4 py-3.5 font-bold sm:px-5">Naran role</th>
-                  <th className="w-40 px-4 py-3.5 text-right font-bold sm:px-5">
+                  {/* <th className="w-40 px-4 py-3.5 text-right font-bold sm:px-5">
                     Aksaun
-                  </th>
+                  </th> */}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -611,7 +611,7 @@ export default function Roles() {
                         </div>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-4 sm:px-5">
+                    {/* <td className="whitespace-nowrap px-4 py-4 sm:px-5">
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"
@@ -637,7 +637,7 @@ export default function Roles() {
                           <Icon name="trash" className="h-5 w-5" />
                         </button>
                       </div>
-                    </td>
+                    </td> */}
                   </tr>
                 ))}
               </tbody>
