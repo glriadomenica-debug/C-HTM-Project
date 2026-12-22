@@ -520,7 +520,7 @@ export default function MemberSavingsReport() {
               disabled={
                 loading || Boolean(error) || filteredMembers.length === 0
               }
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl ring-1 ring-white/30 transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl ring-1 ring-white/30 transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <FileSpreadsheet className="h-4 w-4" />
               Excel
@@ -532,7 +532,7 @@ export default function MemberSavingsReport() {
               disabled={
                 loading || Boolean(error) || filteredMembers.length === 0
               }
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl ring-1 ring-white/30 transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-white/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-xl ring-1 ring-white/30 transition hover:bg-white/30 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <FileText className="h-4 w-4" />
               Word
@@ -542,7 +542,7 @@ export default function MemberSavingsReport() {
               type="button"
               onClick={() => window.print()}
               disabled={loading || Boolean(error)}
-              className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+              className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
               <svg
                 className="h-4 w-4"
@@ -856,7 +856,7 @@ export default function MemberSavingsReport() {
                           {member.full_name}
                         </p>
                         <p className="mt-1 text-xs text-gray-500">
-                          Numeru Membru. {member.member_number}
+                          {member.member_number}
                         </p>
                       </div>
 
@@ -1006,7 +1006,7 @@ export default function MemberSavingsReport() {
                       setPageSize(Number(event.target.value));
                       setCurrentPage(1);
                     }}
-                    className="rounded-lg border border-gray-300 bg-white px-2.5 py-2 font-medium text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="rounded-lg cursor-pointer border border-gray-300 bg-white px-2.5 py-2 font-medium text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   >
                     <option value={10}>10</option>
                     <option value={15}>15</option>
@@ -1027,7 +1027,7 @@ export default function MemberSavingsReport() {
                     type="button"
                     onClick={() => setCurrentPage(Math.max(1, activePage - 1))}
                     disabled={activePage === 1 || loading}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ChevronLeft className="h-4 w-4" strokeWidth={2} />
                     Previous
@@ -1042,7 +1042,7 @@ export default function MemberSavingsReport() {
                       setCurrentPage(Math.min(totalPages, activePage + 1))
                     }
                     disabled={activePage >= totalPages || loading}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     Next
                     <ChevronRight className="h-4 w-4" strokeWidth={2} />
