@@ -992,7 +992,7 @@ export default function LoanReport() {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/20 backdrop-blur-xl px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/30 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RefreshCw
-                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""} `}
                 strokeWidth={2}
               />
               {loading ? "Refreshing..." : "Refresh"}
