@@ -92,7 +92,7 @@ export default function Login() {
       ];
 
       if (!allowedRoles.includes(role)) {
-        toast.error(`Role tidak dikenali: ${role || "kosong"}`);
+        toast.error(`Role la iha: ${role || "mamuk"}`);
         return;
       }
 
