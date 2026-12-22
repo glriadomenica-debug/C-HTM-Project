@@ -535,7 +535,7 @@ export default function TransactionManagement() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<TransactionForm>(emptyForm());
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [deleting, _setDeleting] = useState(false);
 
   const loadTransactions = useCallback(async () => {
     setLoading(true);
@@ -1366,29 +1366,29 @@ export default function TransactionManagement() {
     }
   };
 
-  const handleDelete = async (transaction: Transaction) => {
-    setDeleting(true);
+  // const handleDelete = async (transaction: Transaction) => {
+  //   setDeleting(true);
 
-    try {
-      await api.delete(`/transactions/${transaction.id}`);
-      setNotice({
-        type: "success",
-        title: "Transaksaun hamoos ona",
-        message: "Transaksaun hamoos ona ho susesu.",
-      });
-      await loadTransactions();
-    } catch (error: any) {
-      setNotice({
-        type: "error",
-        title: "Labele atu hamoos transaksaun",
-        message:
-          error?.response?.data?.message ??
-          "Transaksaun labele atu hamoos. Favor koko fila fali.",
-      });
-    } finally {
-      setDeleting(false);
-    }
-  };
+  //   try {
+  //     await api.delete(`/transactions/${transaction.id}`);
+  //     setNotice({
+  //       type: "success",
+  //       title: "Transaksaun hamoos ona",
+  //       message: "Transaksaun hamoos ona ho susesu.",
+  //     });
+  //     await loadTransactions();
+  //   } catch (error: any) {
+  //     setNotice({
+  //       type: "error",
+  //       title: "Labele atu hamoos transaksaun",
+  //       message:
+  //         error?.response?.data?.message ??
+  //         "Transaksaun labele atu hamoos. Favor koko fila fali.",
+  //     });
+  //   } finally {
+  //     setDeleting(false);
+  //   }
+  // };
 
   // const requestDelete = (transaction: Transaction) => {
   //   setNotice({
