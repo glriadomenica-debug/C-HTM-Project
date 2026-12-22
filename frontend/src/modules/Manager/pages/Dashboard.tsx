@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../../services/api";
-import { 
-  Users, 
-  UserCheck, 
+import {
+  Users,
+  UserCheck,
   UserX,
-  DollarSign, 
+  DollarSign,
   FileText,
   TrendingUp,
   Activity,
   Clock,
-  Sparkles
+  Sparkles,
 } from "lucide-react";
 
 interface User {
@@ -155,7 +155,7 @@ const getRecentActivities = (loans: Loan[]): ActivityItem[] =>
         type: "loan",
         title: "Rejistu Emprestimu",
         borrower,
-        detail: `Loan #${loan.id}`,
+        detail: ``,
         amount: toNumber(loan.loan_amount),
         date: loan.created_at || loan.loan_date,
       };
@@ -164,9 +164,7 @@ const getRecentActivities = (loans: Loan[]): ActivityItem[] =>
         type: "payment" as const,
         title: "Simu Pagamentu",
         borrower,
-        detail: [`Loan #${loan.id}`, payment.payment_method]
-          .filter(Boolean)
-          .join(" · "),
+        detail: [``].filter(Boolean).join(" · "),
         amount: toNumber(payment.amount),
         date: payment.created_at || payment.payment_date,
       }));
@@ -326,7 +324,7 @@ export default function Dashboard() {
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-6 sm:p-8 shadow-xl">
         <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-3xl"></div>
         <div className="absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-white/10 blur-3xl"></div>
-        
+
         <div className="relative">
           <div className="flex items-center gap-2 text-white/90 mb-2">
             <Activity size={20} className="animate-pulse" />
@@ -336,7 +334,8 @@ export default function Dashboard() {
             Bemvindu mai Sistema Manajementu C-HTM
           </h1>
           <p className="mt-3 text-base text-white/80 max-w-2xl">
-            Monitoriza operasaun sira, akompaña dezempeñu no jere knaar administrativu sira ho efisiente. 
+            Monitoriza operasaun sira, akompaña dezempeñu no jere knaar
+            administrativu sira ho efisiente.
           </p>
         </div>
       </div>
@@ -349,7 +348,9 @@ export default function Dashboard() {
               <Activity size={20} />
             </div>
             <div className="flex-1">
-              <h3 className="font-semibold text-red-800">Unable to load dashboard</h3>
+              <h3 className="font-semibold text-red-800">
+                Unable to load dashboard
+              </h3>
               <p className="mt-1 text-sm text-red-700">{errorMessage}</p>
             </div>
           </div>
@@ -367,17 +368,21 @@ export default function Dashboard() {
               style={{ animationDelay: `${index * 100}ms` }}
             >
               <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/40 blur-2xl transition-all duration-300 group-hover:scale-150"></div>
-              
+
               <div className="relative">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <p className="text-sm font-semibold text-slate-600">{item.title}</p>
+                    <p className="text-sm font-semibold text-slate-600">
+                      {item.title}
+                    </p>
                     <h2 className="mt-3 text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
                       {loading ? "…" : errorMessage ? "—" : item.value}
                     </h2>
                   </div>
 
-                  <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${item.color} bg-white/60 shadow-lg backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:rotate-6`}>
+                  <div
+                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-xl ${item.color} bg-white/60 shadow-lg backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:rotate-6`}
+                  >
                     <Icon size={28} strokeWidth={2} />
                   </div>
                 </div>
@@ -428,22 +433,30 @@ export default function Dashboard() {
         {loading ? (
           <div className="mt-5 flex flex-col items-center justify-center rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 p-8">
             <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600"></div>
-            <p className="mt-4 text-sm font-medium text-slate-600">Loading aktividade resente...</p>
+            <p className="mt-4 text-sm font-medium text-slate-600">
+              Loading aktividade resente...
+            </p>
           </div>
         ) : errorMessage ? (
           <div className="mt-5 rounded-xl border-2 border-dashed border-red-300 bg-red-50/50 p-8 text-center">
             <div className="mx-auto w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mb-3">
               <Activity size={32} className="text-red-600" />
             </div>
-            <p className="text-sm font-semibold text-red-700">Aktividade resente la hetan</p>
+            <p className="text-sm font-semibold text-red-700">
+              Aktividade resente la hetan
+            </p>
           </div>
         ) : activities.length === 0 ? (
           <div className="mt-5 rounded-xl border-2 border-dashed border-slate-300 bg-gradient-to-br from-slate-50 to-slate-100/50 p-8 text-center">
             <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center mb-3">
               <Activity size={32} className="text-blue-600" />
             </div>
-            <p className="text-sm font-semibold text-slate-600">Seidauk iha aktividade</p>
-            <p className="text-xs text-slate-500 mt-1">Recent transactions will appear here</p>
+            <p className="text-sm font-semibold text-slate-600">
+              Seidauk iha aktividade
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              Recent transactions will appear here
+            </p>
           </div>
         ) : (
           <ul className="mt-5 space-y-3">
