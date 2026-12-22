@@ -6,14 +6,7 @@ import {
   type FormEvent,
   type ChangeEvent,
 } from "react";
-import {
-  UserCog,
-  Plus,
-  Search,
-  Sparkles,
-  Shield,
-  Mail,
-} from "lucide-react";
+import { UserCog, Plus, Search, Sparkles, Shield, Mail } from "lucide-react";
 import api from "../../../services/api";
 
 interface Role {
@@ -405,13 +398,15 @@ export default function Users() {
   };
   const validateForm = () => {
     const errors: Partial<Record<keyof UserForm, string>> = {};
-    if (!form.name.trim()) errors.name = "Favor prienxe utilizador nia naran kompletu.";
+    if (!form.name.trim())
+      errors.name = "Favor prienxe utilizador nia naran kompletu.";
     if (!form.email.trim()) errors.email = "Favor prienxe email address.";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       errors.email = "Favor prienxe email address ne'ebe validu .";
     if (!form.phone_number.trim())
       errors.phone_number = "Favor prienxe numeru telfone.";
-    if (!form.role_id) errors.role_id = "Favor hili role ba Utilizador ida-ne'e.";
+    if (!form.role_id)
+      errors.role_id = "Favor hili role ba Utilizador ida-ne'e.";
     else if (!roles.some((role) => String(role.id) === form.role_id))
       errors.role_id = "Favor hili role ne'ebe mak Iha.";
     if (editingId === null || form.password || form.password_confirmation) {
@@ -517,7 +512,7 @@ export default function Users() {
       {notice && (
         <NoticeToast notice={notice} onClose={() => setNotice(null)} />
       )}
-      
+
       {/* Hero Banner */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
         {/* Animated background blobs */}
@@ -545,11 +540,11 @@ export default function Users() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <Shield className="h-4 w-4" />
-                  Utilizador {users.length} 
+                  Utilizador {users.length}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Mail className="h-4 w-4" />
-                  Roles {roles.length} 
+                  Roles {roles.length}
                 </span>
               </div>
             </div>
@@ -574,7 +569,10 @@ export default function Users() {
             }
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            <Plus
+              className="h-5 w-5 transition group-hover:rotate-90"
+              strokeWidth={2}
+            />
             {showForm ? "Kansela" : "Aumenta Utilizador"}
           </button>
         </div>
@@ -928,18 +926,18 @@ export default function Users() {
                         onClick={() => handleEdit(user)}
                         disabled={saving || deletingId !== null}
                         aria-label={`Edit ${user.name}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50"
                       >
-                        <Icon name="edit" /> Edit
+                        <Icon name="edit" /> Hadia
                       </button>
                       <button
                         type="button"
                         onClick={() => openDeleteModal(user)}
                         disabled={saving || deletingId !== null}
                         aria-label={`Delete ${user.name}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
                       >
-                        <Icon name="trash" /> Delete
+                        <Icon name="trash" /> Hamoos
                       </button>
                     </div>
                   </div>
@@ -1047,9 +1045,9 @@ export default function Users() {
             type="button"
             onClick={() => void fetchData()}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto"
           >
-            <Icon name="refresh" /> Refresh listaa
+            <Icon name="refresh" /> Refresh lista
           </button>
         </footer>
       </section>

@@ -371,7 +371,7 @@ export default function Roles() {
       {notice && (
         <NoticeToast notice={notice} onClose={() => setNotice(null)} />
       )}
-      
+
       {/* Hero Banner */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-6 shadow-xl print:hidden sm:p-8">
         {/* Animated background blobs */}
@@ -401,9 +401,9 @@ export default function Roles() {
                   <Users className="h-4 w-4" />
                   Permisaun Sistema
                 </span>
-                 <span className="flex items-center gap-1.5">
+                <span className="flex items-center gap-1.5">
                   <Lock className="h-4 w-4" />
-                 Role {roles.length} 
+                  Role {roles.length}
                 </span>
               </div>
             </div>
@@ -420,9 +420,12 @@ export default function Roles() {
                 setShowForm(true);
               }
             }}
-            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            className="group cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            <Plus
+              className="h-5 w-5 transition group-hover:rotate-90"
+              strokeWidth={2}
+            />
             {showForm ? "Kansela" : "Aumenta role"}
           </button>
         </div>
@@ -619,7 +622,7 @@ export default function Roles() {
                           aria-label={`Edit ${role.role_name}`}
                           onClick={() => handleEdit(role)}
                           disabled={!canInteract}
-                          className="inline-flex items-center cursor-pointer gap-1.5 rounded-lg border border-blue-100 px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-50 disabled:opacity-50"
+                          className="inline-flex cursor-pointer items-center cursor-pointer gap-1.5 rounded-lg border border-blue-100 px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-50 disabled:opacity-50"
                         >
                           <Icon name="edit" className="h-5 w-5" />
                         </button>
@@ -632,7 +635,7 @@ export default function Roles() {
                             setDeleteError("");
                           }}
                           disabled={!canInteract}
-                          className="inline-flex items-center cursor-pointer gap-1.5 rounded-lg border border-red-100 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                          className="inline-flex cursor-pointer items-center cursor-pointer gap-1.5 rounded-lg border border-red-100 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
                         >
                           <Icon name="trash" className="h-5 w-5" />
                         </button>
