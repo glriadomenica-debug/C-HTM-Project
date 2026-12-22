@@ -980,7 +980,7 @@ export default function LoanPayment() {
               {/* <button
                 type="button"
                 onClick={() => {
-                  window.location.href = "/superadmin/loanpayreport";
+                  window.location.href = "/administration/loanpayreport";
                 }}
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white"
               >
@@ -1330,7 +1330,7 @@ export default function LoanPayment() {
                     setPageSize(Number(event.target.value));
                     setCurrentPage(1);
                   }}
-                  className="rounded-lg border border-gray-300 bg-white px-2.5 py-2 font-medium text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="rounded-lg border border-gray-300 cursor-pointer bg-white px-2.5 py-2 font-medium text-gray-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value={10}>10</option>
                   <option value={15}>15</option>
@@ -1352,7 +1352,7 @@ export default function LoanPayment() {
                   type="button"
                   onClick={() => setCurrentPage(Math.max(1, activePage - 1))}
                   disabled={activePage === 1}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center cursor-pointer gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ChevronLeft className="h-4 w-4" strokeWidth={2} />
                   Previous
@@ -1367,7 +1367,7 @@ export default function LoanPayment() {
                     setCurrentPage(Math.min(totalPages, activePage + 1))
                   }
                   disabled={activePage >= totalPages}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center cursor-pointer gap-1.5 rounded-xl border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                   <ChevronRight className="h-4 w-4" strokeWidth={2} />
