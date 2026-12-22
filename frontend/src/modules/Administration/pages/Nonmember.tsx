@@ -14,8 +14,8 @@ import {
   Download,
   ChevronDown,
   RefreshCw,
-  Edit2,
-  Trash2,
+  // Edit2,
+  //Trash2,
   CheckCircle,
   FileText,
   Printer,
@@ -320,22 +320,22 @@ export default function NonMember() {
     setShowForm(true);
   };
 
-  const openEditForm = (nonMember: NonMember) => {
-    setEditingNonMember(nonMember);
+  // const openEditForm = (nonMember: NonMember) => {
+  //   setEditingNonMember(nonMember);
 
-    setForm({
-      non_member_number: nonMember.non_member_number ?? "",
-      full_name: nonMember.full_name ?? "",
-      gender: nonMember.gender ?? "Male",
-      id_card_number: nonMember.id_card_number ?? "",
-      phone_number: nonMember.phone_number ?? "",
-      address: nonMember.address ?? "",
-      employer: nonMember.employer ?? "",
-      work_location: nonMember.work_location ?? "",
-    });
+  //   setForm({
+  //     non_member_number: nonMember.non_member_number ?? "",
+  //     full_name: nonMember.full_name ?? "",
+  //     gender: nonMember.gender ?? "Male",
+  //     id_card_number: nonMember.id_card_number ?? "",
+  //     phone_number: nonMember.phone_number ?? "",
+  //     address: nonMember.address ?? "",
+  //     employer: nonMember.employer ?? "",
+  //     work_location: nonMember.work_location ?? "",
+  //   });
 
-    setShowForm(true);
-  };
+  //   setShowForm(true);
+  // };
 
   const closeForm = () => {
     if (saving) return;
@@ -387,13 +387,13 @@ export default function NonMember() {
     }
   };
 
-  const confirmDelete = (nonMember: NonMember) => {
-    setSelectedNonMember(nonMember);
-    setMessage(
-      `Ita-boot hakarak duni atu hamoos dadus "${nonMember.full_name}"? Dadus ne'e sei hamoos permanente.`,
-    );
-    setModal("confirm");
-  };
+  // const confirmDelete = (nonMember: NonMember) => {
+  //   setSelectedNonMember(nonMember);
+  //   setMessage(
+  //     `Ita-boot hakarak duni atu hamoos dadus "${nonMember.full_name}"? Dadus ne'e sei hamoos permanente.`,
+  //   );
+  //   setModal("confirm");
+  // };
 
   const handleDelete = async () => {
     if (!selectedNonMember || deleting) return;
@@ -850,7 +850,7 @@ export default function NonMember() {
                     <MobileField label="Hela-fatin" value={nonMember.address} />
                   </div>
 
-                  <div className="mt-3 flex justify-end gap-2">
+                  {/* <div className="mt-3 flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => openEditForm(nonMember)}
@@ -869,7 +869,7 @@ export default function NonMember() {
                       <Trash2 className="h-4 w-4" strokeWidth={2} />
                       Hamoos
                     </button>
-                  </div>
+                  </div> */}
                 </article>
               ))}
             </div>
@@ -906,9 +906,9 @@ export default function NonMember() {
                     <th className="whitespace-nowrap px-4 py-4 text-center font-semibold">
                       Emprestimu
                     </th>
-                    <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold print:hidden">
+                    {/* <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold print:hidden">
                       Aksaun
-                    </th>
+                    </th> */}
                   </tr>
                 </thead>
 
@@ -973,7 +973,7 @@ export default function NonMember() {
                         </span>
                       </td>
 
-                      <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50 print:hidden">
+                      {/* <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50 print:hidden">
                         <div className="flex items-center justify-center gap-1">
                           <button
                             type="button"
@@ -994,7 +994,7 @@ export default function NonMember() {
                             <Trash2 className="h-4 w-4" strokeWidth={2} />
                           </button>
                         </div>
-                      </td>
+                      </td> */}
                     </tr>
                   ))}
                 </tbody>
