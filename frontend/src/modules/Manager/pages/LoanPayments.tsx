@@ -7,7 +7,7 @@ import {
 } from "react";
 import {
   Banknote,
-  Plus,
+  //Plus,
   Search,
   RefreshCw,
   Sparkles,
@@ -614,47 +614,47 @@ export default function LoanPayment() {
     setShowForm(false);
   };
 
-  const openCreateForm = () => {
-    setForm({
-      ...emptyForm,
-      payment_date: today(),
-    });
-    setEditingPayment(null);
-    setFormError("");
-    setShowForm(true);
-  };
+  // const openCreateForm = () => {
+  //   setForm({
+  //     ...emptyForm,
+  //     payment_date: today(),
+  //   });
+  //   setEditingPayment(null);
+  //   setFormError("");
+  //   setShowForm(true);
+  // };
 
-  const openEditForm = (payment: LoanPayment) => {
-    const loan =
-      loans.find((item) => Number(item.id) === Number(payment.loan_id)) ||
-      payment.loan;
+  // const openEditForm = (payment: LoanPayment) => {
+  //   const loan =
+  //     loans.find((item) => Number(item.id) === Number(payment.loan_id)) ||
+  //     payment.loan;
 
-    let borrowerType: BorrowerType | "" = "";
-    let borrowerNumber = "";
+  //   let borrowerType: BorrowerType | "" = "";
+  //   let borrowerNumber = "";
 
-    if (loan?.member_number) {
-      borrowerType = "member";
-      borrowerNumber = loan.member_number;
-    } else if (loan?.non_member_number) {
-      borrowerType = "nonmember";
-      borrowerNumber = loan.non_member_number;
-    }
+  //   if (loan?.member_number) {
+  //     borrowerType = "member";
+  //     borrowerNumber = loan.member_number;
+  //   } else if (loan?.non_member_number) {
+  //     borrowerType = "nonmember";
+  //     borrowerNumber = loan.non_member_number;
+  //   }
 
-    setEditingPayment(payment);
+  //   setEditingPayment(payment);
 
-    setForm({
-      borrower_type: borrowerType,
-      borrower_number: borrowerNumber,
-      loan_id: String(payment.loan_id),
-      amount: String(payment.amount),
-      payment_date: payment.payment_date?.slice(0, 10) || today(),
-      payment_method: payment.payment_method,
-      description: payment.description || "",
-    });
+  //   setForm({
+  //     borrower_type: borrowerType,
+  //     borrower_number: borrowerNumber,
+  //     loan_id: String(payment.loan_id),
+  //     amount: String(payment.amount),
+  //     payment_date: payment.payment_date?.slice(0, 10) || today(),
+  //     payment_method: payment.payment_method,
+  //     description: payment.description || "",
+  //   });
 
-    setFormError("");
-    setShowForm(true);
-  };
+  //   setFormError("");
+  //   setShowForm(true);
+  // };
 
   const closeForm = () => {
     if (submitting) return;
@@ -781,15 +781,15 @@ export default function LoanPayment() {
     }
   };
 
-  const openDeleteConfirmation = (payment: LoanPayment) => {
-    setSelectedPayment(payment);
+  // const openDeleteConfirmation = (payment: LoanPayment) => {
+  //   setSelectedPayment(payment);
 
-    showMessage(
-      "confirm",
-      "Hamoos Dadus Pagamentu?",
-      `Ita-boot hakarak duni atu hamoos dadus ne'e? Dadus ne'e sei hamoos permanente.`,
-    );
-  };
+  //   showMessage(
+  //     "confirm",
+  //     "Hamoos Dadus Pagamentu?",
+  //     `Ita-boot hakarak duni atu hamoos dadus ne'e? Dadus ne'e sei hamoos permanente.`,
+  //   );
+  // };
 
   const handleDelete = async () => {
     if (!selectedPayment) return;

@@ -7,7 +7,7 @@ import {
 } from "react";
 import {
   HandCoins,
-  Plus,
+  //Plus,
   Search,
   RefreshCw,
   Sparkles,
@@ -249,7 +249,7 @@ export default function Loan() {
   const [loading, setLoading] = useState(true);
   const [loadingOwners, setLoadingOwners] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  // const [deleting, setDeleting] = useState(false);
 
   const [search, setSearch] = useState("");
   const [ownerFilter, setOwnerFilter] = useState("all");
@@ -536,20 +536,20 @@ export default function Loan() {
     setShowForm(true);
   };
 
-  const openEditForm = (loan: Loan) => {
-    setEditingLoan(loan);
+  // const openEditForm = (loan: Loan) => {
+  //   setEditingLoan(loan);
 
-    setForm({
-      owner_type: loan.member_number ? "member" : "nonmember",
-      member_number: loan.member_number || "",
-      non_member_number: loan.non_member_number || "",
-      loan_date: loan.loan_date?.slice(0, 10) || "",
-      loan_amount: String(loan.loan_amount ?? ""),
-    });
+  //   setForm({
+  //     owner_type: loan.member_number ? "member" : "nonmember",
+  //     member_number: loan.member_number || "",
+  //     non_member_number: loan.non_member_number || "",
+  //     loan_date: loan.loan_date?.slice(0, 10) || "",
+  //     loan_amount: String(loan.loan_amount ?? ""),
+  //   });
 
-    setFormError("");
-    setShowForm(true);
-  };
+  //   setFormError("");
+  //   setShowForm(true);
+  // };
 
   const closeForm = () => {
     if (submitting) return;
@@ -641,62 +641,62 @@ export default function Loan() {
     }
   };
 
-  const openDeleteConfirmation = (loan: Loan) => {
-    if ((loan.payments || []).length > 0) {
-      setModalType("warning");
-      setModalTitle("Labele hamoos dadus ne'e");
-      setModalMessage(
-        "Empréstimu ida-ne’e iha ona pagamentu. Favór ida, haree uluk rejistu pagamentu sira antes hamoos empréstimu ne’e.",
-      );
-      setSelectedLoan(null);
-      return;
-    }
+  // const openDeleteConfirmation = (loan: Loan) => {
+  //   if ((loan.payments || []).length > 0) {
+  //     setModalType("warning");
+  //     setModalTitle("Labele hamoos dadus ne'e");
+  //     setModalMessage(
+  //       "Empréstimu ida-ne’e iha ona pagamentu. Favór ida, haree uluk rejistu pagamentu sira antes hamoos empréstimu ne’e.",
+  //     );
+  //     setSelectedLoan(null);
+  //     return;
+  //   }
 
-    setSelectedLoan(loan);
-    setModalType("confirm");
-    setModalTitle("Hamoos dadus emprestimu");
-    setModalMessage(
-      `Ita-boot hakarak duni atu hamoos dadus emprestimu ba ${
-        loan.member?.full_name ||
-        loan.nonmember?.full_name ||
-        loan.member_number ||
-        loan.non_member_number ||
-        `#${loan.id}`
-      }? Aksaun ida ne'e labele kansela ka fila-fali..`,
-    );
-  };
+  //   setSelectedLoan(loan);
+  //   setModalType("confirm");
+  //   setModalTitle("Hamoos dadus emprestimu");
+  //   setModalMessage(
+  //     `Ita-boot hakarak duni atu hamoos dadus emprestimu ba ${
+  //       loan.member?.full_name ||
+  //       loan.nonmember?.full_name ||
+  //       loan.member_number ||
+  //       loan.non_member_number ||
+  //       `#${loan.id}`
+  //     }? Aksaun ida ne'e labele kansela ka fila-fali..`,
+  //   );
+  // };
 
-  const handleDelete = async () => {
-    if (!selectedLoan) return;
+  // const handleDelete = async () => {
+  //   if (!selectedLoan) return;
 
-    setDeleting(true);
+  //   setDeleting(true);
 
-    try {
-      await api.delete(`/loans/${selectedLoan.id}`);
+  //   try {
+  //     await api.delete(`/loans/${selectedLoan.id}`);
 
-      setModalType("success");
-      setModalTitle("Success");
-      setModalMessage("Dadus ne'e hamoos ho susesu.");
-      setSelectedLoan(null);
+  //     setModalType("success");
+  //     setModalTitle("Success");
+  //     setModalMessage("Dadus ne'e hamoos ho susesu.");
+  //     setSelectedLoan(null);
 
-      await fetchLoans();
-    } catch (error) {
-      setModalType("error");
-      setModalTitle("Labele atu hamoos dadus ne'e.");
-      setModalMessage(getErrorMessage(error));
-      setSelectedLoan(null);
-    } finally {
-      setDeleting(false);
-    }
-  };
+  //     await fetchLoans();
+  //   } catch (error) {
+  //     setModalType("error");
+  //     setModalTitle("Labele atu hamoos dadus ne'e.");
+  //     setModalMessage(getErrorMessage(error));
+  //     setSelectedLoan(null);
+  //   } finally {
+  //     setDeleting(false);
+  //   }
+  // };
 
-  const closeMessageModal = () => {
-    if (deleting) return;
+  // const closeMessageModal = () => {
+  //   if (deleting) return;
 
-    setSelectedLoan(null);
-    setModalTitle("");
-    setModalMessage("");
-  };
+  //   setSelectedLoan(null);
+  //   setModalTitle("");
+  //   setModalMessage("");
+  // };
 
   return (
     <div className="min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:space-y-6 sm:p-5 lg:p-6">

@@ -7,7 +7,7 @@ import {
 } from "react";
 import {
   Shield,
-  Plus,
+  //Plus,
   Search,
   RefreshCw,
   Sparkles,
@@ -295,12 +295,12 @@ export default function Roles() {
     setEditingId(null);
     setShowForm(false);
   };
-  const handleEdit = (role: Role) => {
-    setEditingId(role.id);
-    setRoleName(role.role_name);
-    setShowForm(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  // const handleEdit = (role: Role) => {
+  //   setEditingId(role.id);
+  //   setRoleName(role.role_name);
+  //   setShowForm(true);
+  //   window.scrollTo({ top: 0, behavior: "smooth" });
+  // };
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = roleName.trim();

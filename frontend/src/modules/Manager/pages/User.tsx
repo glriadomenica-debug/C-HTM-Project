@@ -6,7 +6,14 @@ import {
   type FormEvent,
   type ChangeEvent,
 } from "react";
-import { UserCog, Plus, Search, Sparkles, Shield, Mail } from "lucide-react";
+import {
+  UserCog,
+  //Plus,
+  Search,
+  Sparkles,
+  Shield,
+  Mail,
+} from "lucide-react";
 import api from "../../../services/api";
 
 interface Role {
@@ -382,20 +389,20 @@ export default function Users() {
     setForm((previous) => ({ ...previous, [name]: value }));
     setFieldErrors((previous) => ({ ...previous, [name]: undefined }));
   };
-  const handleEdit = (user: User) => {
-    setEditingId(user.id);
-    setForm({
-      name: user.name ?? "",
-      email: user.email ?? "",
-      phone_number: user.phone_number ?? "",
-      role_id: String(user.role_id ?? user.role?.id ?? ""),
-      password: "",
-      password_confirmation: "",
-    });
-    setFieldErrors({});
-    setShowForm(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  // const handleEdit = (user: User) => {
+  //   setEditingId(user.id);
+  //   setForm({
+  //     name: user.name ?? "",
+  //     email: user.email ?? "",
+  //     phone_number: user.phone_number ?? "",
+  //     role_id: String(user.role_id ?? user.role?.id ?? ""),
+  //     password: "",
+  //     password_confirmation: "",
+  //   });
+  //   setFieldErrors({});
+  //   setShowForm(true);
+  //   window.scrollTo({ top: 0, behavior: "smooth" });
+  // };
   const validateForm = () => {
     const errors: Partial<Record<keyof UserForm, string>> = {};
     if (!form.name.trim())
@@ -472,10 +479,10 @@ export default function Users() {
       setSaving(false);
     }
   };
-  const openDeleteModal = (user: User) => {
-    setDeleteUser(user);
-    setDeleteError("");
-  };
+  // const openDeleteModal = (user: User) => {
+  //   setDeleteUser(user);
+  //   setDeleteError("");
+  // };
   const closeDeleteModal = () => {
     if (deletingId !== null) return;
     setDeleteUser(null);
@@ -883,7 +890,7 @@ export default function Users() {
         ) : (
           <>
             <div className="divide-y divide-slate-100 md:hidden print:hidden">
-              {filteredUsers.map((user, index) => (
+              {filteredUsers.map((user, _index) => (
                 <article
                   key={user.id}
                   className="p-4 transition hover:bg-blue-50/40"

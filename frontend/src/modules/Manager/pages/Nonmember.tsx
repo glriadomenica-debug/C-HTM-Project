@@ -9,7 +9,7 @@ import {
 import * as XLSX from "xlsx";
 import {
   Users,
-  UserPlus,
+  //UserPlus,
   Search,
   Download,
   ChevronDown,
@@ -314,11 +314,11 @@ export default function NonMember() {
 
   const nonMembersWithoutLoans = nonMembers.length - nonMembersWithLoans;
 
-  const openCreateForm = () => {
-    setEditingNonMember(null);
-    setForm({ ...emptyForm });
-    setShowForm(true);
-  };
+  // const openCreateForm = () => {
+  //   setEditingNonMember(null);
+  //   setForm({ ...emptyForm });
+  //   setShowForm(true);
+  // };
 
   const openEditForm = (nonMember: NonMember) => {
     setEditingNonMember(nonMember);

@@ -16,8 +16,8 @@ import {
   ChevronLeft,
   ChevronRight,
   RefreshCw,
-  Edit2,
-  Trash2,
+  //Edit2,
+  //Trash2,
   X,
   CheckCircle,
   AlertCircle,
@@ -186,9 +186,9 @@ function getLoanCount(member: Member): number {
   return member.loans_count ?? member.loans?.length ?? 0;
 }
 
-function hasFinancialRecords(member: Member): boolean {
-  return getDepositCount(member) > 0 || getLoanCount(member) > 0;
-}
+// function hasFinancialRecords(member: Member): boolean {
+//   return getDepositCount(member) > 0 || getLoanCount(member) > 0;
+// }
 
 function reportRows(members: Member[]): MemberReportRow[] {
   return members.map((member, index) => ({
@@ -308,28 +308,28 @@ export default function Member() {
     [members],
   );
 
-  const openCreateForm = () => {
-    setEditingMember(null);
-    setForm({ ...emptyForm });
-    setShowForm(true);
-  };
+  // const openCreateForm = () => {
+  //   setEditingMember(null);
+  //   setForm({ ...emptyForm });
+  //   setShowForm(true);
+  // };
 
-  const openEditForm = (member: Member) => {
-    setEditingMember(member);
+  // const openEditForm = (member: Member) => {
+  //   setEditingMember(member);
 
-    setForm({
-      full_name: member.full_name ?? "",
-      gender: member.gender ?? "Male",
-      id_card_number: member.id_card_number ?? "",
-      phone_number: member.phone_number ?? "",
-      address: member.address ?? "",
-      employer: member.employer ?? "",
-      work_location: member.work_location ?? "",
-      membership_status: member.membership_status ?? "Active",
-    });
+  //   setForm({
+  //     full_name: member.full_name ?? "",
+  //     gender: member.gender ?? "Male",
+  //     id_card_number: member.id_card_number ?? "",
+  //     phone_number: member.phone_number ?? "",
+  //     address: member.address ?? "",
+  //     employer: member.employer ?? "",
+  //     work_location: member.work_location ?? "",
+  //     membership_status: member.membership_status ?? "Active",
+  //   });
 
-    setShowForm(true);
-  };
+  //   setShowForm(true);
+  // };
 
   const closeForm = () => {
     if (saving) return;
@@ -384,15 +384,15 @@ export default function Member() {
     }
   };
 
-  const confirmDelete = (member: Member) => {
-    setSelectedMember(member);
+  // const confirmDelete = (member: Member) => {
+  //   setSelectedMember(member);
 
-    setMessage(
-      `Ita-boot hakarak duni atu hamoos dadus "${member.full_name}"? Dadus ne'e sei hamoos permanente.`,
-    );
+  //   setMessage(
+  //     `Ita-boot hakarak duni atu hamoos dadus "${member.full_name}"? Dadus ne'e sei hamoos permanente.`,
+  //   );
 
-    setModal("confirm");
-  };
+  //   setModal("confirm");
+  // };
 
   const handleDelete = async () => {
     if (!selectedMember || deleting) return;
