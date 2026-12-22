@@ -1,6 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react";
 import {
   HandCoins,
+  Plus,
   Search,
   RefreshCw,
   Sparkles,
@@ -50,6 +57,14 @@ interface Loan {
   payments?: LoanPayment[];
 }
 
+interface LoanForm {
+  owner_type: OwnerType;
+  member_number: string;
+  non_member_number: string;
+  loan_date: string;
+  loan_amount: string;
+}
+
 interface ApiError {
   message?: string;
   errors?: Record<string, string[]>;
@@ -58,6 +73,14 @@ interface ApiError {
     errors?: Record<string, string[]>;
   };
 }
+
+const emptyForm: LoanForm = {
+  owner_type: "member",
+  member_number: "",
+  non_member_number: "",
+  loan_date: new Date().toISOString().slice(0, 10),
+  loan_amount: "",
+};
 
 const monthNames = [
   "Janeiru",
@@ -220,11 +243,13 @@ const getLoanTotal = (loan: Loan): number =>
 
 export default function Loan() {
   const [loans, setLoans] = useState<Loan[]>([]);
-  const [_members, setMembers] = useState<Member[]>([]);
-  const [_nonmembers, setNonmembers] = useState<NonMember[]>([]);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [nonmembers, setNonmembers] = useState<NonMember[]>([]);
 
   const [loading, setLoading] = useState(true);
-  const [_loadingOwners, setLoadingOwners] = useState(true);
+  const [loadingOwners, setLoadingOwners] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const [search, setSearch] = useState("");
   const [ownerFilter, setOwnerFilter] = useState("all");
@@ -236,10 +261,15 @@ export default function Loan() {
   );
   const [selectedYear, setSelectedYear] = useState(currentDate.getFullYear());
 
-  const [_modalType, setModalType] = useState<ModalType>("confirm");
-  const [_modalMessage, setModalMessage] = useState("");
-  const [_modalTitle, setModalTitle] = useState("");
-  const [_selectedLoan, setSelectedLoan] = useState<Loan | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [editingLoan, setEditingLoan] = useState<Loan | null>(null);
+  const [form, setForm] = useState<LoanForm>(emptyForm);
+  const [formError, setFormError] = useState("");
+
+  const [modalType, setModalType] = useState<ModalType>("confirm");
+  const [modalMessage, setModalMessage] = useState("");
+  const [modalTitle, setModalTitle] = useState("");
+  const [selectedLoan, setSelectedLoan] = useState<Loan | null>(null);
 
   const fetchLoans = useCallback(async () => {
     setLoading(true);
@@ -339,6 +369,28 @@ export default function Loan() {
     );
   }, [loans, selectedYear]);
 
+  const preview = useMemo(() => {
+    const principal = toNumber(form.loan_amount);
+
+    const validPrincipal =
+      form.loan_amount.trim() !== "" &&
+      Number.isFinite(principal) &&
+      principal >= 1;
+
+    const rate = validPrincipal
+      ? calculateInterestRate(principal, form.owner_type)
+      : 0;
+
+    const interest = roundMoney((principal * rate) / 100);
+
+    return {
+      rate,
+      interest,
+      total: roundMoney(principal + interest),
+      valid: validPrincipal,
+    };
+  }, [form.loan_amount, form.owner_type]);
+
   const totalPrincipal = useMemo(
     () =>
       roundMoney(
@@ -433,6 +485,13 @@ export default function Loan() {
     const keyword = search.trim().toLowerCase();
 
     return monthlyLoans.filter((loan) => {
+      const hasOutstandingBalance =
+        (monthlySnapshots.get(loan.id)?.balance ?? 0) > 0.009;
+      const wasRegisteredThisMonth =
+        loan.loan_date.slice(0, 7) === selectedMonthKey;
+
+      if (!hasOutstandingBalance && !wasRegisteredThisMonth) return false;
+
       const borrowerName =
         loan.member?.full_name || loan.nonmember?.full_name || "";
 
@@ -454,7 +513,7 @@ export default function Loan() {
 
       return matchesSearch && matchesOwner;
     });
-  }, [monthlyLoans, monthlySnapshots, search, ownerFilter]);
+  }, [monthlyLoans, monthlySnapshots, search, ownerFilter, selectedMonthKey]);
 
   const totalPages = Math.max(1, Math.ceil(filteredLoans.length / pageSize));
   const activePage = Math.min(currentPage, totalPages);
@@ -466,6 +525,178 @@ export default function Loan() {
   const startItem =
     filteredLoans.length === 0 ? 0 : (activePage - 1) * pageSize + 1;
   const endItem = Math.min(activePage * pageSize, filteredLoans.length);
+
+  const openCreateForm = () => {
+    setEditingLoan(null);
+    setForm({
+      ...emptyForm,
+      loan_date: new Date().toISOString().slice(0, 10),
+    });
+    setFormError("");
+    setShowForm(true);
+  };
+
+  const openEditForm = (loan: Loan) => {
+    setEditingLoan(loan);
+
+    setForm({
+      owner_type: loan.member_number ? "member" : "nonmember",
+      member_number: loan.member_number || "",
+      non_member_number: loan.non_member_number || "",
+      loan_date: loan.loan_date?.slice(0, 10) || "",
+      loan_amount: String(loan.loan_amount ?? ""),
+    });
+
+    setFormError("");
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    if (submitting) return;
+
+    setShowForm(false);
+    setEditingLoan(null);
+    setForm(emptyForm);
+    setFormError("");
+  };
+
+  const handleOwnerTypeChange = (ownerType: OwnerType) => {
+    setForm((current) => ({
+      ...current,
+      owner_type: ownerType,
+      member_number: ownerType === "member" ? current.member_number : "",
+      non_member_number:
+        ownerType === "nonmember" ? current.non_member_number : "",
+    }));
+
+    setFormError("");
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setFormError("");
+
+    if (form.owner_type === "member" && !form.member_number) {
+      setFormError("Favor hili membru ida hanesan ema ne'ebe empresta.");
+      return;
+    }
+
+    if (form.owner_type === "nonmember" && !form.non_member_number) {
+      setFormError("Favor hili non-membru ida hanesan ema ne'ebe empresta.");
+      return;
+    }
+
+    if (!form.loan_date) {
+      setFormError("Data emprestimu tenki prienxe.");
+      return;
+    }
+
+    const amount = Number(form.loan_amount);
+
+    if (
+      form.loan_amount.trim() === "" ||
+      !Number.isFinite(amount) ||
+      amount < 1
+    ) {
+      setFormError(
+        "Montante prinsipal emprestimu tenke menus-liu ka hanesan ho $1.00.",
+      );
+      return;
+    }
+
+    const payload = {
+      member_number: form.owner_type === "member" ? form.member_number : null,
+      non_member_number:
+        form.owner_type === "nonmember" ? form.non_member_number : null,
+      loan_date: form.loan_date,
+      loan_amount: amount,
+    };
+
+    setSubmitting(true);
+
+    try {
+      if (editingLoan) {
+        await api.put(`/loans/${editingLoan.id}`, payload);
+      } else {
+        await api.post("/loans", payload);
+      }
+
+      setShowForm(false);
+      setEditingLoan(null);
+      setForm(emptyForm);
+      setModalType("success");
+      setModalTitle("Success");
+      setModalMessage(
+        editingLoan ? "Dadus hadia ho susesu." : "Dadus aumenta ho susesu.",
+      );
+      setSelectedLoan(null);
+      setSelectedMonth(Number(form.loan_date.slice(5, 7)));
+      setSelectedYear(Number(form.loan_date.slice(0, 4)));
+
+      await fetchLoans();
+    } catch (error) {
+      setFormError(getErrorMessage(error));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const openDeleteConfirmation = (loan: Loan) => {
+    if ((loan.payments || []).length > 0) {
+      setModalType("warning");
+      setModalTitle("Labele hamoos dadus ne'e");
+      setModalMessage(
+        "Empréstimu ida-ne’e iha ona pagamentu. Favór ida, haree uluk rejistu pagamentu sira antes hamoos empréstimu ne’e.",
+      );
+      setSelectedLoan(null);
+      return;
+    }
+
+    setSelectedLoan(loan);
+    setModalType("confirm");
+    setModalTitle("Hamoos dadus emprestimu");
+    setModalMessage(
+      `Ita-boot hakarak duni atu hamoos dadus emprestimu ba ${
+        loan.member?.full_name ||
+        loan.nonmember?.full_name ||
+        loan.member_number ||
+        loan.non_member_number ||
+        `#${loan.id}`
+      }? Aksaun ida ne'e labele kansela ka fila-fali..`,
+    );
+  };
+
+  const handleDelete = async () => {
+    if (!selectedLoan) return;
+
+    setDeleting(true);
+
+    try {
+      await api.delete(`/loans/${selectedLoan.id}`);
+
+      setModalType("success");
+      setModalTitle("Success");
+      setModalMessage("Dadus ne'e hamoos ho susesu.");
+      setSelectedLoan(null);
+
+      await fetchLoans();
+    } catch (error) {
+      setModalType("error");
+      setModalTitle("Labele atu hamoos dadus ne'e.");
+      setModalMessage(getErrorMessage(error));
+      setSelectedLoan(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const closeMessageModal = () => {
+    if (deleting) return;
+
+    setSelectedLoan(null);
+    setModalTitle("");
+    setModalMessage("");
+  };
 
   return (
     <div className="min-h-full space-y-6 bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/40 p-3 sm:space-y-6 sm:p-5 lg:p-6">
@@ -501,6 +732,19 @@ export default function Loan() {
               </div>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={openCreateForm}
+            disabled={loadingOwners}
+            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Plus
+              className="h-5 w-5 transition group-hover:rotate-90"
+              strokeWidth={2}
+            />
+            Aumenta dadus
+          </button>
         </div>
       </div>
 
@@ -859,6 +1103,16 @@ export default function Loan() {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={() => {
+                  window.location.href = "/administration/loanreport";
+                }}
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 transition hover:scale-105 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
+              >
+                Relatoriu
+              </button>
+
+              <button
+                type="button"
                 onClick={() => void fetchLoans()}
                 disabled={loading}
                 className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:scale-105 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
@@ -907,7 +1161,9 @@ export default function Loan() {
               <h3 className="mt-4 text-base font-bold text-slate-800">
                 {monthlyLoans.length === 0
                   ? "La iha emprestimu iha fulan ne'e."
-                  : "Dadus Emprestimu la iha."}
+                  : search || ownerFilter !== "all"
+                    ? "Dadus Emprestimu la iha."
+                    : "La iha emprestimu ne'ebé seidauk selu."}
               </h3>
 
               <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
@@ -915,8 +1171,19 @@ export default function Loan() {
                   ? "Hili fulan seluk atu haree emprestimu sira ne'ebe iha ona."
                   : search || ownerFilter !== "all"
                     ? "La hetan dadus emprestimu ne'ebe hanesan ho ita buka ka filtru. Koko muda kriteria buka nian."
-                    : "Dadus emprestimu seidauk iha."}
+                    : "Emprestimu hotu selu ona no la iha rejistu foun iha fulan ne'e."}
               </p>
+
+              {!search && ownerFilter === "all" && loans.length === 0 && (
+                <button
+                  type="button"
+                  onClick={openCreateForm}
+                  disabled={loadingOwners}
+                  className="mt-5 cursor-pointer rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+                >
+                  +Hatama emprestimu dahuluk
+                </button>
+              )}
             </div>
           ) : (
             <>
@@ -936,6 +1203,7 @@ export default function Loan() {
                         "Total selu iha fulan ne'e",
                         "Pagamentu",
                         "Montante seidauk selu",
+                        "Aksaun",
                       ].map((heading) => (
                         <th
                           key={heading}
@@ -976,7 +1244,6 @@ export default function Loan() {
                       const monthlyInterest = snapshot?.monthlyInterest ?? 0;
                       const amountDue = snapshot?.amountDue ?? 0;
                       const balance = snapshot?.balance ?? 0;
-                      const remainingTotal = balance;
 
                       const isPaid = balance <= 0 && accruedTotal > 0;
                       const hasPayments = paymentCount > 0;
@@ -1058,7 +1325,7 @@ export default function Loan() {
 
                           <td className="whitespace-nowrap px-4 py-4">
                             <span className="text-sm font-bold tabular-nums text-blue-700">
-                              {formatCurrency(remainingTotal)}
+                              {formatCurrency(accruedTotal)}
                             </span>
                           </td>
 
@@ -1127,6 +1394,64 @@ export default function Loan() {
                               </span>
                             </div>
                           </td>
+
+                          <td className="whitespace-nowrap px-4 py-4">
+                            <div className="flex items-center justify-center gap-2">
+                              {/* <button
+                                type="button"
+                                onClick={() => openEditForm(loan)}
+                                title="Hadia dadus"
+                                aria-label={`Edit loan for ${borrowerName}`}
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-blue-200 bg-white text-blue-600 transition hover:border-blue-600 hover:bg-blue-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-blue-200 cursor-pointer "
+                              >
+                                <svg
+                                  className="h-4 w-4"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="m16.86 4.49 2.65 2.65M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z"
+                                  />
+                                </svg>
+                              </button> */}
+
+                              <button
+                                type="button"
+                                onClick={() => openDeleteConfirmation(loan)}
+                                title={
+                                  hasPayments
+                                    ? "Emprestimu ne'e iha ona pagamentu"
+                                    : "Hamoos dadus"
+                                }
+                                aria-label={`Delete loan for ${borrowerName}`}
+                                className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition focus:outline-none focus:ring-2 cursor-pointer ${
+                                  hasPayments
+                                    ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400"
+                                    : "border-rose-200 bg-white text-rose-600 hover:border-rose-600 hover:bg-rose-600 hover:text-white focus:ring-rose-200"
+                                }`}
+                              >
+                                <svg
+                                  className="h-4 w-4"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="1.8"
+                                  aria-hidden="true"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6"
+                                  />
+                                </svg>
+                              </button>
+                            </div>
+                          </td>
                         </tr>
                       );
                     })}
@@ -1158,7 +1483,7 @@ export default function Loan() {
                         setPageSize(Number(event.target.value));
                         setCurrentPage(1);
                       }}
-                      className="rounded-lg cursor-pointer border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                     >
                       <option value={10}>10</option>
                       <option value={15}>15</option>
@@ -1182,7 +1507,7 @@ export default function Loan() {
                         setCurrentPage(Math.max(1, activePage - 1))
                       }
                       disabled={activePage === 1}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronLeft className="h-4 w-4" strokeWidth={2} />
                       Previous
@@ -1199,7 +1524,7 @@ export default function Loan() {
                         setCurrentPage(Math.min(totalPages, activePage + 1))
                       }
                       disabled={activePage >= totalPages}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       Next
                       <ChevronRight className="h-4 w-4" strokeWidth={2} />
@@ -1211,6 +1536,531 @@ export default function Loan() {
           )}
         </div>
       </div>
+
+      {/* Create/Edit Loan Modal */}
+      {showForm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-3 backdrop-blur-[2px] sm:p-5"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeForm();
+          }}
+        >
+          <div className="my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[calc(100dvh-2.5rem)]">
+            {/* Modal Header */}
+            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                  <svg
+                    className="h-5 w-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M7 3.75h7l4.25 4.5v12H7a2 2 0 0 1-2-2v-12a2.5 2.5 0 0 1 2-2.5Z"
+                    />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M14 4v5h4M8.5 13h6M8.5 16.5h4"
+                    />
+                  </svg>
+                </div>
+
+                <div className="min-w-0">
+                  <h2 className="text-lg font-bold text-slate-900">
+                    {editingLoan
+                      ? "Hadia dadus emprestimu"
+                      : "Aumenta dadus emprestimu"}
+                  </h2>
+                  {/* <p className="mt-0.5 text-xs text-slate-500">
+                    Borrower information and loan details
+                  </p> */}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={closeForm}
+                disabled={submitting}
+                aria-label="Close form"
+                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <svg
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="m18 6-12 12M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="flex min-h-0 flex-1 flex-col overflow-hidden"
+            >
+              {/* Scrollable Form Content */}
+              <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
+                {formError && (
+                  <div
+                    role="alert"
+                    className="whitespace-pre-line rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700"
+                  >
+                    <div className="flex items-start gap-2">
+                      <svg
+                        className="mt-0.5 h-4 w-4 shrink-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 8v5m0 3h.01" />
+                      </svg>
+                      <span>{formError}</span>
+                    </div>
+                  </div>
+                )}
+
+                {loadingOwners && (
+                  <div className="flex items-center gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3.5 py-3 text-sm text-blue-700">
+                    <svg
+                      className="h-4 w-4 shrink-0 animate-spin"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" strokeOpacity="0.25" />
+                      <path d="M21 12a9 9 0 0 0-9-9" />
+                    </svg>
+                    Loading informasaun emprestimu...
+                  </div>
+                )}
+
+                {/* Borrower Type */}
+                <section>
+                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                    Hili Membru / Non-Membru?{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleOwnerTypeChange("member")}
+                      aria-pressed={form.owner_type === "member"}
+                      className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition ${
+                        form.owner_type === "member"
+                          ? "border-blue-500 bg-blue-50 text-blue-700 ring-1 ring-blue-500"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-slate-50"
+                      }`}
+                    >
+                      <svg
+                        className="h-5 w-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="3.5" />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M5 20v-1.5a7 7 0 0 1 14 0V20Z"
+                        />
+                      </svg>
+                      Membru
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleOwnerTypeChange("nonmember")}
+                      aria-pressed={form.owner_type === "nonmember"}
+                      className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition ${
+                        form.owner_type === "nonmember"
+                          ? "border-violet-500 bg-violet-50 text-violet-700 ring-1 ring-violet-500"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-violet-300 hover:bg-slate-50"
+                      }`}
+                    >
+                      <svg
+                        className="h-5 w-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="3.5" />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M5 20v-1.5a7 7 0 0 1 14 0V20Z"
+                        />
+                      </svg>
+                      Non-Membru
+                    </button>
+                  </div>
+                </section>
+
+                {/* Borrower Selection */}
+                {form.owner_type === "member" ? (
+                  <div>
+                    <label
+                      htmlFor="loan-member"
+                      className="mb-1.5 block text-sm font-semibold text-slate-700"
+                    >
+                      Hili membru <span className="text-red-500">*</span>
+                    </label>
+
+                    <select
+                      id="loan-member"
+                      value={form.member_number}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          member_number: event.target.value,
+                        }))
+                      }
+                      required
+                      disabled={loadingOwners || submitting}
+                      className="w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50"
+                    >
+                      <option value="">-- Hili membru nia numeru --</option>
+                      {members.map((member) => (
+                        <option key={member.id} value={member.member_number}>
+                          {member.full_name} ({member.member_number})
+                        </option>
+                      ))}
+                    </select>
+
+                    {!loadingOwners && members.length === 0 && (
+                      <p className="mt-1.5 text-xs text-amber-700">
+                        Dadus membru laiha. Favor rejistu uluk dadus membru.
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <div>
+                    <label
+                      htmlFor="loan-nonmember"
+                      className="mb-1.5 block text-sm font-semibold text-slate-700"
+                    >
+                      Hili non-membru <span className="text-red-500">*</span>
+                    </label>
+
+                    <select
+                      id="loan-nonmember"
+                      value={form.non_member_number}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          non_member_number: event.target.value,
+                        }))
+                      }
+                      required
+                      disabled={loadingOwners || submitting}
+                      className="w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100 disabled:cursor-not-allowed disabled:bg-slate-50"
+                    >
+                      <option value="">-- Hili non-membru nia numeru --</option>
+                      {nonmembers.map((nonmember) => (
+                        <option
+                          key={nonmember.id}
+                          value={nonmember.non_member_number}
+                        >
+                          {nonmember.full_name} ({nonmember.non_member_number})
+                        </option>
+                      ))}
+                    </select>
+
+                    {!loadingOwners && nonmembers.length === 0 && (
+                      <p className="mt-1.5 text-xs text-amber-700">
+                        Dadus laiha. Favor rejistu uluk dadus non-membru.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="loan-date"
+                      className="mb-1.5 block text-sm font-semibold text-slate-700"
+                    >
+                      Data empresta <span className="text-red-500">*</span>
+                    </label>
+
+                    <input
+                      id="loan-date"
+                      type="date"
+                      value={form.loan_date}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          loan_date: event.target.value,
+                        }))
+                      }
+                      required
+                      disabled={submitting}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="loan-amount"
+                      className="mb-1.5 block text-sm font-semibold text-slate-700"
+                    >
+                      Montante Empresta (USD){" "}
+                      <span className="text-red-500">*</span>
+                    </label>
+
+                    <input
+                      id="loan-amount"
+                      type="number"
+                      min="1"
+                      step="0.01"
+                      value={form.loan_amount}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          loan_amount: event.target.value,
+                        }))
+                      }
+                      placeholder="0.00"
+                      required
+                      disabled={submitting}
+                      className="w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+                    />
+                    <p className="mt-1.5 text-xs text-slate-500">
+                      Minimu montante: $1.00
+                    </p>
+                  </div>
+                </div>
+
+                {/* Compact Loan Calculation Preview */}
+                <section className="overflow-hidden rounded-xl border border-blue-100 bg-slate-50">
+                  <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-800">
+                        Sumariu Emprestimu
+                      </h3>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        Estimasaun pursentu husi funan empresta
+                      </p>
+                    </div>
+
+                    <span className="shrink-0 rounded-lg bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-700">
+                      {preview.rate.toFixed(2)}%
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-px bg-slate-200 sm:grid-cols-3">
+                    <div className="bg-white p-3.5">
+                      <p className="text-xs font-medium text-slate-500">
+                        Montante Empresta
+                      </p>
+                      <p className="mt-1.5 break-words text-base font-bold tabular-nums text-slate-800">
+                        {formatCurrency(
+                          preview.valid ? toNumber(form.loan_amount) : 0,
+                        )}
+                      </p>
+                    </div>
+
+                    <div className="bg-white p-3.5">
+                      <p className="text-xs font-medium text-slate-500">
+                        Funan
+                      </p>
+                      <p className="mt-1.5 break-words text-base font-bold tabular-nums text-amber-700">
+                        {formatCurrency(preview.valid ? preview.interest : 0)}
+                      </p>
+                    </div>
+
+                    <div className="col-span-2 bg-blue-50 p-3.5 sm:col-span-1">
+                      <p className="text-xs font-semibold text-blue-700">
+                        Total Empresta
+                      </p>
+                      <p className="mt-1.5 break-words text-lg font-bold tabular-nums text-blue-800">
+                        {formatCurrency(preview.valid ? preview.total : 0)}
+                      </p>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Payment Information */}
+                <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3">
+                  <svg
+                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 8v5m0 3h.01" />
+                  </svg>
+
+                  <p className="text-xs leading-5 text-amber-800">
+                    Pagamentu sira aplika ba montante total empréstimu, inklui
+                    funan.
+                  </p>
+                </div>
+              </div>
+
+              {/* Fixed Footer */}
+              <div className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-slate-200 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+                <button
+                  type="button"
+                  onClick={closeForm}
+                  disabled={submitting}
+                  className="w-full cursor-pointer rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                >
+                  Kansela
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={submitting || loadingOwners}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                >
+                  {submitting ? (
+                    <>
+                      <svg
+                        className="h-4 w-4 animate-spin"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="9" strokeOpacity="0.25" />
+                        <path d="M21 12a9 9 0 0 0-9-9" />
+                      </svg>
+                      Rai dadus...
+                    </>
+                  ) : (
+                    <>
+                      <svg
+                        className="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M5 12h14m-7-7 7 7-7 7"
+                        />
+                      </svg>
+                      {editingLoan ? "Atualiza dadus" : "Rai dadus"}
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Confirmation and Feedback Modal */}
+      {modalTitle && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex items-start gap-3">
+              <div
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+                  modalType === "success"
+                    ? "bg-green-100 text-green-700"
+                    : modalType === "warning"
+                      ? "bg-amber-100 text-amber-700"
+                      : modalType === "error"
+                        ? "bg-red-100 text-red-700"
+                        : "bg-blue-100 text-blue-700"
+                }`}
+              >
+                {modalType === "success" ? (
+                  <svg
+                    className="h-6 w-6"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                ) : (
+                  <svg
+                    className="h-6 w-6"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 8v5m0 3h.01M10.3 3.9 2.8 17a2 2 0 0 1 1.7 3h15a2 2 0 0 1 1.7-3l-7.5-13.1a2 2 0 0 0-3.4 0Z" />
+                  </svg>
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <h3 className="text-lg font-bold text-gray-900">
+                  {modalTitle}
+                </h3>
+                <p className="mt-2 whitespace-pre-line text-sm leading-6 text-gray-600">
+                  {modalMessage}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-col-reverse justify-end gap-3 sm:flex-row">
+              {modalType === "confirm" ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={closeMessageModal}
+                    disabled={deleting}
+                    className="cursor-pointer rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    Kansela
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete()}
+                    disabled={deleting}
+                    className="rounded-lg bg-red-600 cursor-pointer px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+                  >
+                    {deleting ? "Hamoos..." : "Sim, Hamoos"}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={closeMessageModal}
+                  className="cursor-pointer rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+                >
+                  Kansela
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
