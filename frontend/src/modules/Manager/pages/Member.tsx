@@ -646,7 +646,7 @@ export default function Member() {
             </div>
           </div>
 
-          <button
+          {/* <button
             type="button"
             onClick={openCreateForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg cursor-pointer transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100"
@@ -656,7 +656,7 @@ export default function Member() {
               strokeWidth={2}
             />
             Aumenta Membru Foun
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -922,7 +922,7 @@ export default function Member() {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1">
+                    {/* <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => openEditForm(member)}
@@ -947,7 +947,7 @@ export default function Member() {
                         <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
                         Hamoos
                       </button>
-                    </div>
+                    </div> */}
                   </div>
                 </article>
               ))}
@@ -989,9 +989,9 @@ export default function Member() {
                     <th className="whitespace-nowrap px-4 py-4 text-center font-semibold">
                       Emprestimu
                     </th>
-                    <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold print:hidden">
+                    {/* <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold print:hidden">
                       Aksaun
-                    </th>
+                    </th> */}
                   </tr>
                 </thead>
 
@@ -1064,7 +1064,7 @@ export default function Member() {
                         </span>
                       </td>
 
-                      <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50 print:hidden">
+                      {/* <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50 print:hidden">
                         <div className="flex items-center justify-center gap-1">
                           <button
                             type="button"
@@ -1090,7 +1090,7 @@ export default function Member() {
                             <Trash2 className="h-4 w-4" strokeWidth={2} />
                           </button>
                         </div>
-                      </td>
+                      </td> */}
                     </tr>
                   ))}
                 </tbody>
@@ -1121,7 +1121,7 @@ export default function Member() {
                 id="member-page-size"
                 value={pageSize}
                 onChange={(event) => setPageSize(Number(event.target.value))}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="rounded-lg cursor-pointer border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
@@ -1146,7 +1146,7 @@ export default function Member() {
                 type="button"
                 onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
                 disabled={currentPage === 1 || loading}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:scale-105 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:scale-105 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" strokeWidth={2} />
                 Previous
@@ -1162,7 +1162,7 @@ export default function Member() {
                   setCurrentPage((page) => Math.min(totalPages, page + 1))
                 }
                 disabled={currentPage >= totalPages || loading}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:scale-105 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:scale-105 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="h-4 w-4" strokeWidth={2} />
