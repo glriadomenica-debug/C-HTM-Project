@@ -576,14 +576,14 @@ export default function NonMember() {
             </div>
           </div>
 
-          <button
+          {/* <button
             type="button"
             onClick={openCreateForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
           >
             <UserPlus className="h-5 w-5 transition group-hover:rotate-12" strokeWidth={2} />
             Aumenta Non-Membru Foun
-          </button>
+          </button> */}
         </div>
       </div>
 
@@ -613,7 +613,10 @@ export default function NonMember() {
       </div>
 
       {/* Registry table */}
-      <section className="animate-fade-in-up overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg backdrop-blur-xl transition-all duration-300 hover:shadow-xl" style={{ animationDelay: "300ms" }}>
+      <section
+        className="animate-fade-in-up overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-lg backdrop-blur-xl transition-all duration-300 hover:shadow-xl"
+        style={{ animationDelay: "300ms" }}
+      >
         <div className="border-b border-slate-200 bg-gradient-to-r from-white to-blue-50/50 p-4 sm:p-5 print:hidden">
           <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div>
@@ -656,7 +659,10 @@ export default function NonMember() {
                 >
                   <Download className="h-5 w-5" strokeWidth={2} />
                   Export
-                  <ChevronDown className={`h-4 w-4 transition ${exportOpen ? 'rotate-180' : ''}`} strokeWidth={2} />
+                  <ChevronDown
+                    className={`h-4 w-4 transition ${exportOpen ? "rotate-180" : ""}`}
+                    strokeWidth={2}
+                  />
                 </button>
 
                 {exportOpen && (
@@ -676,7 +682,12 @@ export default function NonMember() {
                         onClick={printReport}
                       />
                       <ExportOption
-                        icon={<FileSpreadsheet className="h-5 w-5" strokeWidth={2} />}
+                        icon={
+                          <FileSpreadsheet
+                            className="h-5 w-5"
+                            strokeWidth={2}
+                          />
+                        }
                         title="Excel"
                         description="Download .xlsx file"
                         color="green"
@@ -690,7 +701,9 @@ export default function NonMember() {
                         onClick={exportWord}
                       />
                       <ExportOption
-                        icon={<FileBarChart className="h-5 w-5" strokeWidth={2} />}
+                        icon={
+                          <FileBarChart className="h-5 w-5" strokeWidth={2} />
+                        }
                         title="CSV"
                         description="Download .csv file"
                         color="purple"
@@ -834,7 +847,7 @@ export default function NonMember() {
                     <MobileField label="Hela-fatin" value={nonMember.address} />
                   </div>
 
-                  <div className="mt-3 flex justify-end gap-2">
+                  {/* <div className="mt-3 flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => openEditForm(nonMember)}
@@ -853,7 +866,7 @@ export default function NonMember() {
                       <Trash2 className="h-4 w-4" strokeWidth={2} />
                       Hamoos
                     </button>
-                  </div>
+                  </div> */}
                 </article>
               ))}
             </div>
@@ -1033,9 +1046,7 @@ export default function NonMember() {
             <div className="flex items-center justify-between gap-2 sm:justify-end">
               <button
                 type="button"
-                onClick={() =>
-                  setCurrentPage(Math.max(1, activePage - 1))
-                }
+                onClick={() => setCurrentPage(Math.max(1, activePage - 1))}
                 disabled={activePage === 1 || loading}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 font-semibold text-slate-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
@@ -1043,8 +1054,8 @@ export default function NonMember() {
                 Previous
               </button>
               <span className="whitespace-nowrap rounded-lg bg-white px-3 py-2 font-medium text-slate-600">
-                Page <strong className="text-slate-900">{activePage}</strong>{" "}
-                of <strong className="text-slate-900">{totalPages}</strong>
+                Page <strong className="text-slate-900">{activePage}</strong> of{" "}
+                <strong className="text-slate-900">{totalPages}</strong>
               </span>
               <button
                 type="button"
@@ -1065,7 +1076,10 @@ export default function NonMember() {
               disabled={loading}
               className="inline-flex items-center justify-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:self-auto cursor-pointer"
             >
-              <RefreshCw className={`h-4 w-4 transition ${loading ? "animate-spin" : "group-hover:rotate-180"}`} strokeWidth={2} />
+              <RefreshCw
+                className={`h-4 w-4 transition ${loading ? "animate-spin" : "group-hover:rotate-180"}`}
+                strokeWidth={2}
+              />
               Refresh listaa
             </button>
           </div>
@@ -1502,10 +1516,13 @@ function ExportOption({
   onClick: () => void;
 }) {
   const colors = {
-    slate: "bg-gradient-to-br from-slate-100 to-slate-200 text-slate-700 group-hover:from-slate-200 group-hover:to-slate-300",
-    green: "bg-gradient-to-br from-green-100 to-emerald-100 text-green-700 group-hover:from-green-200 group-hover:to-emerald-200",
+    slate:
+      "bg-gradient-to-br from-slate-100 to-slate-200 text-slate-700 group-hover:from-slate-200 group-hover:to-slate-300",
+    green:
+      "bg-gradient-to-br from-green-100 to-emerald-100 text-green-700 group-hover:from-green-200 group-hover:to-emerald-200",
     blue: "bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-700 group-hover:from-blue-200 group-hover:to-indigo-200",
-    purple: "bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 group-hover:from-purple-200 group-hover:to-fuchsia-200",
+    purple:
+      "bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 group-hover:from-purple-200 group-hover:to-fuchsia-200",
   };
 
   return (
