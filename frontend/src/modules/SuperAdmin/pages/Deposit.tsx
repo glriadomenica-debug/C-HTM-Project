@@ -799,7 +799,7 @@ export default function Deposit() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <DollarSign className="h-4 w-4" />
-                  {monthlyDeposits.length} Transasaun
+                  Transasaun {monthlyDeposits.length}
                 </span>
               </div>
             </div>
@@ -828,7 +828,7 @@ export default function Deposit() {
         />
 
         <SummaryCard
-          title="Total Depositu"
+          title="Montante Depositu"
           value={formatAmount(totalDeposits)}
           color="green"
           icon="deposit"
@@ -842,7 +842,7 @@ export default function Deposit() {
         />
 
         <SummaryCard
-          title="Montante Likidasaun"
+          title="Total Depositu"
           value={formatAmount(totalNet)}
           color="gray"
           icon="balance"

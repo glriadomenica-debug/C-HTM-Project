@@ -571,7 +571,7 @@ export default function NonMember() {
                 <span className="text-blue-200">•</span>
                 <span>{nonMembersWithoutLoans} La empresta</span>
                 <span className="text-blue-200">•</span>
-                <span>{nonMembers.length} Total</span>
+                <span>Total {nonMembers.length} </span>
               </div>
             </div>
           </div>

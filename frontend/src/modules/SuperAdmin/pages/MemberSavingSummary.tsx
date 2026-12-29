@@ -635,7 +635,7 @@ export default function MemberSavingsReport() {
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-blue-100">
                 <span className="flex items-center gap-1.5">
                   <TrendingUp className="h-4 w-4" />
-                  {members.length} Membru
+                  Membru {members.length}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <DollarSign className="h-4 w-4" />
@@ -817,7 +817,7 @@ export default function MemberSavingsReport() {
               }
             />
 
-            <SummaryCard
+            {/* <SummaryCard
               title="Balansu positivu "
               value={formatMoney(totalPositiveSavings)}
               description=""
@@ -839,7 +839,7 @@ export default function MemberSavingsReport() {
                   />
                 </svg>
               }
-            />
+            /> */}
           </div>
         </section>
 

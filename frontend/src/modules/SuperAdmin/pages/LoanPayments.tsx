@@ -914,7 +914,7 @@ export default function LoanPayment() {
             valueColor: "text-emerald-700",
           },
           {
-            title: "Pagamentu Kas",
+            title: "Pagamentu ho Kas",
             value: formatCurrency(paymentTotals.cash),
             description: "",
             icon: "↗",
