@@ -6,14 +6,7 @@ import {
   type FormEvent,
   type ChangeEvent,
 } from "react";
-import {
-  UserCog,
-  //Plus,
-  Search,
-  Sparkles,
-  Shield,
-  Mail,
-} from "lucide-react";
+import { UserCog, Plus, Search, Sparkles, Shield, Mail } from "lucide-react";
 import api from "../../../services/api";
 
 interface Role {
@@ -389,20 +382,20 @@ export default function Users() {
     setForm((previous) => ({ ...previous, [name]: value }));
     setFieldErrors((previous) => ({ ...previous, [name]: undefined }));
   };
-  // const handleEdit = (user: User) => {
-  //   setEditingId(user.id);
-  //   setForm({
-  //     name: user.name ?? "",
-  //     email: user.email ?? "",
-  //     phone_number: user.phone_number ?? "",
-  //     role_id: String(user.role_id ?? user.role?.id ?? ""),
-  //     password: "",
-  //     password_confirmation: "",
-  //   });
-  //   setFieldErrors({});
-  //   setShowForm(true);
-  //   window.scrollTo({ top: 0, behavior: "smooth" });
-  // };
+  const handleEdit = (user: User) => {
+    setEditingId(user.id);
+    setForm({
+      name: user.name ?? "",
+      email: user.email ?? "",
+      phone_number: user.phone_number ?? "",
+      role_id: String(user.role_id ?? user.role?.id ?? ""),
+      password: "",
+      password_confirmation: "",
+    });
+    setFieldErrors({});
+    setShowForm(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const validateForm = () => {
     const errors: Partial<Record<keyof UserForm, string>> = {};
     if (!form.name.trim())
@@ -479,10 +472,10 @@ export default function Users() {
       setSaving(false);
     }
   };
-  // const openDeleteModal = (user: User) => {
-  //   setDeleteUser(user);
-  //   setDeleteError("");
-  // };
+  const openDeleteModal = (user: User) => {
+    setDeleteUser(user);
+    setDeleteError("");
+  };
   const closeDeleteModal = () => {
     if (deletingId !== null) return;
     setDeleteUser(null);
@@ -557,7 +550,7 @@ export default function Users() {
             </div>
           </div>
 
-          {/* <button
+          <button
             type="button"
             disabled={
               loading ||
@@ -576,9 +569,12 @@ export default function Users() {
             }
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Plus className="h-5 w-5 transition group-hover:rotate-90" strokeWidth={2} />
+            <Plus
+              className="h-5 w-5 transition group-hover:rotate-90"
+              strokeWidth={2}
+            />
             {showForm ? "Kansela" : "Aumenta Utilizador"}
-          </button> */}
+          </button>
         </div>
       </div>
 
@@ -967,9 +963,9 @@ export default function Users() {
                     <th className="whitespace-nowrap px-4 py-4 font-semibold">
                       Role
                     </th>
-                    {/* <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold">
-                      Actions
-                    </th> */}
+                    <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold">
+                      Aksaun
+                    </th>
                   </tr>
                 </thead>
 
@@ -1006,7 +1002,7 @@ export default function Users() {
                       <td className="whitespace-nowrap px-4 py-4">
                         <RoleBadge role={roleFor(user)} />
                       </td>
-                      {/* <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50 print:hidden">
+                      <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50 print:hidden">
                         <div className="flex items-center justify-center gap-1">
                           <button
                             type="button"
@@ -1029,7 +1025,7 @@ export default function Users() {
                             <Icon name="trash" />
                           </button>
                         </div>
-                      </td> */}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
