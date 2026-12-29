@@ -9,7 +9,7 @@ import {
 import * as XLSX from "xlsx";
 import {
   Users,
-  //UserPlus,
+  UserPlus,
   Search,
   Download,
   ChevronDown,
@@ -314,11 +314,11 @@ export default function NonMember() {
 
   const nonMembersWithoutLoans = nonMembers.length - nonMembersWithLoans;
 
-  // const openCreateForm = () => {
-  //   setEditingNonMember(null);
-  //   setForm({ ...emptyForm });
-  //   setShowForm(true);
-  // };
+  const openCreateForm = () => {
+    setEditingNonMember(null);
+    setForm({ ...emptyForm });
+    setShowForm(true);
+  };
 
   const openEditForm = (nonMember: NonMember) => {
     setEditingNonMember(nonMember);
@@ -576,14 +576,17 @@ export default function NonMember() {
             </div>
           </div>
 
-          {/* <button
+          <button
             type="button"
             onClick={openCreateForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
           >
-            <UserPlus className="h-5 w-5 transition group-hover:rotate-12" strokeWidth={2} />
+            <UserPlus
+              className="h-5 w-5 transition group-hover:rotate-12"
+              strokeWidth={2}
+            />
             Aumenta Non-Membru Foun
-          </button> */}
+          </button>
         </div>
       </div>
 
@@ -847,7 +850,7 @@ export default function NonMember() {
                     <MobileField label="Hela-fatin" value={nonMember.address} />
                   </div>
 
-                  {/* <div className="mt-3 flex justify-end gap-2">
+                  <div className="mt-3 flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => openEditForm(nonMember)}
@@ -866,7 +869,7 @@ export default function NonMember() {
                       <Trash2 className="h-4 w-4" strokeWidth={2} />
                       Hamoos
                     </button>
-                  </div> */}
+                  </div>
                 </article>
               ))}
             </div>
