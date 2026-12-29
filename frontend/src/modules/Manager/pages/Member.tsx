@@ -989,9 +989,9 @@ export default function Member() {
                     <th className="whitespace-nowrap px-4 py-4 text-center font-semibold">
                       Emprestimu
                     </th>
-                    {/* <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold print:hidden">
+                    <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold print:hidden">
                       Aksaun
-                    </th> */}
+                    </th>
                   </tr>
                 </thead>
 
