@@ -9,11 +9,11 @@ import {
 
 import {
   Wallet,
-  // Plus,
+  Plus,
   Search,
   RefreshCw,
-  // Edit2,
-  //Trash2,
+  Edit2,
+  Trash2,
   AlertCircle,
   Sparkles,
   DollarSign,
@@ -614,28 +614,28 @@ export default function Deposit() {
     Number.isFinite(amountInCents) &&
     amountInCents > withdrawalBalanceCents;
 
-  // const openCreateForm = () => {
-  //   setEditingDeposit(null);
-  //   setForm({
-  //     ...emptyForm,
-  //     deposit_date: new Date().toLocaleDateString("en-CA"),
-  //   });
-  //   setShowForm(true);
-  // };
+  const openCreateForm = () => {
+    setEditingDeposit(null);
+    setForm({
+      ...emptyForm,
+      deposit_date: new Date().toLocaleDateString("en-CA"),
+    });
+    setShowForm(true);
+  };
 
-  // const openEditForm = (deposit: Deposit) => {
-  //   setEditingDeposit(deposit);
+  const openEditForm = (deposit: Deposit) => {
+    setEditingDeposit(deposit);
 
-  //   setForm({
-  //     member_number: deposit.member_number ?? "",
-  //     amount: String(deposit.amount ?? ""),
-  //     deposit_date: deposit.deposit_date?.slice(0, 10) ?? "",
-  //     deposit_type: deposit.deposit_type,
-  //     description: deposit.description ?? "",
-  //   });
+    setForm({
+      member_number: deposit.member_number ?? "",
+      amount: String(deposit.amount ?? ""),
+      deposit_date: deposit.deposit_date?.slice(0, 10) ?? "",
+      deposit_type: deposit.deposit_type,
+      description: deposit.description ?? "",
+    });
 
-  //   setShowForm(true);
-  // };
+    setShowForm(true);
+  };
 
   const closeForm = () => {
     if (saving) return;
@@ -728,13 +728,13 @@ export default function Deposit() {
     }
   };
 
-  // const confirmDelete = (deposit: Deposit) => {
-  //   setSelectedDeposit(deposit);
-  //   setMessage(
-  //     `Ita-boot hakarak duni atu hamoos dadus ${deposit.deposit_type.toLowerCase()} transaksaun ${getMemberName(deposit, members)}? Dadus ne'e sei hamoos permanente.`,
-  //   );
-  //   setModal("confirm");
-  // };
+  const confirmDelete = (deposit: Deposit) => {
+    setSelectedDeposit(deposit);
+    setMessage(
+      `Ita-boot hakarak duni atu hamoos dadus ${deposit.deposit_type.toLowerCase()} transaksaun ${getMemberName(deposit, members)}? Dadus ne'e sei hamoos permanente.`,
+    );
+    setModal("confirm");
+  };
 
   const handleDelete = async () => {
     if (!selectedDeposit || deleting) return;
@@ -805,7 +805,7 @@ export default function Deposit() {
             </div>
           </div>
 
-          {/* <button
+          <button
             type="button"
             onClick={openCreateForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer"
@@ -815,7 +815,7 @@ export default function Deposit() {
               strokeWidth={2}
             />
             Aumenta Depositu Foun
-          </button> */}
+          </button>
         </div>
       </div>
 
@@ -1083,7 +1083,7 @@ export default function Deposit() {
                         />
                       </div>
                     </div>
-                    {/* 
+
                     <div className="mt-3 flex justify-end gap-2">
                       <button
                         type="button"
@@ -1104,7 +1104,7 @@ export default function Deposit() {
                         <Trash2 className="h-4 w-4" strokeWidth={2} />
                         Hamoos
                       </button>
-                    </div> */}
+                    </div>
                   </article>
                 );
               })}
@@ -1137,9 +1137,9 @@ export default function Deposit() {
                       Deskrisaun
                     </th>
 
-                    {/* <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold">
+                    <th className="sticky right-0 z-10 whitespace-nowrap bg-slate-800 px-4 py-4 text-center font-semibold">
                       Aksaun
-                    </th> */}
+                    </th>
                   </tr>
                 </thead>
 
@@ -1220,7 +1220,7 @@ export default function Deposit() {
                           )}
                         </td>
 
-                        {/* <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50">
+                        <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50">
                           <div className="flex items-center justify-center gap-1">
                             <button
                               type="button"
@@ -1242,7 +1242,7 @@ export default function Deposit() {
                               <Trash2 className="h-4 w-4" strokeWidth={2} />
                             </button>
                           </div>
-                        </td> */}
+                        </td>
                       </tr>
                     );
                   })}
