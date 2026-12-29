@@ -12,7 +12,7 @@ import {
   TrendingUp,
   DollarSign,
   Filter,
-  //Plus,
+  Plus,
   FileSpreadsheet,
   FileText,
   ChevronLeft,
@@ -535,7 +535,7 @@ export default function TransactionManagement() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<TransactionForm>(emptyForm());
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [deleting, _setDeleting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const loadTransactions = useCallback(async () => {
     setLoading(true);
@@ -1253,20 +1253,20 @@ export default function TransactionManagement() {
     setForm((previous) => ({ ...previous, [key]: value }));
   };
 
-  // const openAddForm = () => {
-  //   if (activeAccounts.length === 0) {
-  //     setNotice({
-  //       type: "warning",
-  //       title: "Cash account not configured",
-  //       message:
-  //         "Tambahkan dan aktifkan akun kas terlebih dahulu melalui pengaturan Cash Accounts.",
-  //     });
-  //     return;
-  //   }
+  const openAddForm = () => {
+    if (activeAccounts.length === 0) {
+      setNotice({
+        type: "warning",
+        title: "Cash account not configured",
+        message:
+          "Tambahkan dan aktifkan akun kas terlebih dahulu melalui pengaturan Cash Accounts.",
+      });
+      return;
+    }
 
-  //   setForm({ ...emptyForm(), account_id: selectedAccountId });
-  //   setShowForm(true);
-  // };
+    setForm({ ...emptyForm(), account_id: selectedAccountId });
+    setShowForm(true);
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -1366,42 +1366,42 @@ export default function TransactionManagement() {
     }
   };
 
-  // const handleDelete = async (transaction: Transaction) => {
-  //   setDeleting(true);
+  const handleDelete = async (transaction: Transaction) => {
+    setDeleting(true);
 
-  //   try {
-  //     await api.delete(`/transactions/${transaction.id}`);
-  //     setNotice({
-  //       type: "success",
-  //       title: "Transaksaun hamoos ona",
-  //       message: "Transaksaun hamoos ona ho susesu.",
-  //     });
-  //     await loadTransactions();
-  //   } catch (error: any) {
-  //     setNotice({
-  //       type: "error",
-  //       title: "Labele atu hamoos transaksaun",
-  //       message:
-  //         error?.response?.data?.message ??
-  //         "Transaksaun labele atu hamoos. Favor koko fila fali.",
-  //     });
-  //   } finally {
-  //     setDeleting(false);
-  //   }
-  // };
+    try {
+      await api.delete(`/transactions/${transaction.id}`);
+      setNotice({
+        type: "success",
+        title: "Transaksaun hamoos ona",
+        message: "Transaksaun hamoos ona ho susesu.",
+      });
+      await loadTransactions();
+    } catch (error: any) {
+      setNotice({
+        type: "error",
+        title: "Labele atu hamoos transaksaun",
+        message:
+          error?.response?.data?.message ??
+          "Transaksaun labele atu hamoos. Favor koko fila fali.",
+      });
+    } finally {
+      setDeleting(false);
+    }
+  };
 
-  // const requestDelete = (transaction: Transaction) => {
-  //   setNotice({
-  //     type: "confirm",
-  //     title: "Hamoos transaksaun ne'e?",
-  //     message:
-  //       "Transaksaun ne'e sei hamoos no saldo konta sei halo kalkulu fali. Aksaun ne'e labele kansela ka fila fali.",
-  //     confirmAction: () => {
-  //       setNotice(null);
-  //       void handleDelete(transaction);
-  //     },
-  //   });
-  // };
+  const requestDelete = (transaction: Transaction) => {
+    setNotice({
+      type: "confirm",
+      title: "Hamoos transaksaun ne'e?",
+      message:
+        "Transaksaun ne'e sei hamoos no saldo konta sei halo kalkulu fali. Aksaun ne'e labele kansela ka fila fali.",
+      confirmAction: () => {
+        setNotice(null);
+        void handleDelete(transaction);
+      },
+    });
+  };
 
   const selectedFormAccount = accounts.find(
     (account) => String(account.id) === form.account_id,
@@ -1457,7 +1457,7 @@ export default function TransactionManagement() {
             </div>
           </div>
 
-          {/* <button
+          <button
             type="button"
             onClick={openAddForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
@@ -1467,7 +1467,7 @@ export default function TransactionManagement() {
               strokeWidth={2}
             />
             Aumenta dadus transaksaun
-          </button> */}
+          </button>
         </div>
       </div>
 
@@ -1938,7 +1938,7 @@ export default function TransactionManagement() {
                           <td className="whitespace-nowrap px-4 py-3.5 text-right font-bold text-gray-900">
                             {row.balance === null ? "—" : money(row.balance)}
                           </td>
-                          {/* <td className="px-4 py-3.5 text-center">
+                          <td className="px-4 py-3.5 text-center">
                             {row.transaction && (
                               <button
                                 type="button"
@@ -1950,7 +1950,7 @@ export default function TransactionManagement() {
                                 <TrashIcon />
                               </button>
                             )}
-                          </td> */}
+                          </td>
                         </tr>
                       ))}
 
@@ -2115,7 +2115,7 @@ export default function TransactionManagement() {
                                 )} */}
                               </div>
 
-                              {/* <button
+                              <button
                                 type="button"
                                 onClick={() =>
                                   row.transaction &&
@@ -2126,7 +2126,7 @@ export default function TransactionManagement() {
                                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-400 transition hover:bg-rose-50 hover:text-rose-600"
                               >
                                 <TrashIcon />
-                              </button> */}
+                              </button>
                             </div>
 
                             <div className="border-t border-gray-100 px-4 py-3">
@@ -2855,20 +2855,20 @@ function SummaryCard({
   );
 }
 
-// function TrashIcon() {
-//   return (
-//     <svg
-//       className="h-5 w-5"
-//       fill="none"
-//       stroke="currentColor"
-//       strokeWidth="1.8"
-//       viewBox="0 0 24 24"
-//     >
-//       <path
-//         strokeLinecap="round"
-//         strokeLinejoin="round"
-//         d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6"
-//       />
-//     </svg>
-//   );
-// }
+function TrashIcon() {
+  return (
+    <svg
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      viewBox="0 0 24 24"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M3 6h18m-2 0-1 14H6L5 6m3 0V4h8v2m-7 4v6m4-6v6"
+      />
+    </svg>
+  );
+}
