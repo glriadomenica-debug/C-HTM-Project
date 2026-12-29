@@ -16,8 +16,8 @@ import {
   ChevronLeft,
   ChevronRight,
   RefreshCw,
-  //Edit2,
-  //Trash2,
+  Edit2,
+  Trash2,
   X,
   CheckCircle,
   AlertCircle,
@@ -186,9 +186,9 @@ function getLoanCount(member: Member): number {
   return member.loans_count ?? member.loans?.length ?? 0;
 }
 
-// function hasFinancialRecords(member: Member): boolean {
-//   return getDepositCount(member) > 0 || getLoanCount(member) > 0;
-// }
+function hasFinancialRecords(member: Member): boolean {
+  return getDepositCount(member) > 0 || getLoanCount(member) > 0;
+}
 
 function reportRows(members: Member[]): MemberReportRow[] {
   return members.map((member, index) => ({
@@ -308,28 +308,28 @@ export default function Member() {
     [members],
   );
 
-  // const openCreateForm = () => {
-  //   setEditingMember(null);
-  //   setForm({ ...emptyForm });
-  //   setShowForm(true);
-  // };
+  const openCreateForm = () => {
+    setEditingMember(null);
+    setForm({ ...emptyForm });
+    setShowForm(true);
+  };
 
-  // const openEditForm = (member: Member) => {
-  //   setEditingMember(member);
+  const openEditForm = (member: Member) => {
+    setEditingMember(member);
 
-  //   setForm({
-  //     full_name: member.full_name ?? "",
-  //     gender: member.gender ?? "Male",
-  //     id_card_number: member.id_card_number ?? "",
-  //     phone_number: member.phone_number ?? "",
-  //     address: member.address ?? "",
-  //     employer: member.employer ?? "",
-  //     work_location: member.work_location ?? "",
-  //     membership_status: member.membership_status ?? "Active",
-  //   });
+    setForm({
+      full_name: member.full_name ?? "",
+      gender: member.gender ?? "Male",
+      id_card_number: member.id_card_number ?? "",
+      phone_number: member.phone_number ?? "",
+      address: member.address ?? "",
+      employer: member.employer ?? "",
+      work_location: member.work_location ?? "",
+      membership_status: member.membership_status ?? "Active",
+    });
 
-  //   setShowForm(true);
-  // };
+    setShowForm(true);
+  };
 
   const closeForm = () => {
     if (saving) return;
@@ -384,15 +384,15 @@ export default function Member() {
     }
   };
 
-  // const confirmDelete = (member: Member) => {
-  //   setSelectedMember(member);
+  const confirmDelete = (member: Member) => {
+    setSelectedMember(member);
 
-  //   setMessage(
-  //     `Ita-boot hakarak duni atu hamoos dadus "${member.full_name}"? Dadus ne'e sei hamoos permanente.`,
-  //   );
+    setMessage(
+      `Ita-boot hakarak duni atu hamoos dadus "${member.full_name}"? Dadus ne'e sei hamoos permanente.`,
+    );
 
-  //   setModal("confirm");
-  // };
+    setModal("confirm");
+  };
 
   const handleDelete = async () => {
     if (!selectedMember || deleting) return;
@@ -646,7 +646,7 @@ export default function Member() {
             </div>
           </div>
 
-          {/* <button
+          <button
             type="button"
             onClick={openCreateForm}
             className="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-600 shadow-lg cursor-pointer transition hover:scale-105 hover:bg-blue-50 hover:shadow-xl active:scale-100"
@@ -656,7 +656,7 @@ export default function Member() {
               strokeWidth={2}
             />
             Aumenta Membru Foun
-          </button> */}
+          </button>
         </div>
       </div>
 
@@ -922,7 +922,7 @@ export default function Member() {
                       </span>
                     </div>
 
-                    {/* <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => openEditForm(member)}
@@ -947,7 +947,7 @@ export default function Member() {
                         <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
                         Hamoos
                       </button>
-                    </div> */}
+                    </div>
                   </div>
                 </article>
               ))}
@@ -1064,7 +1064,7 @@ export default function Member() {
                         </span>
                       </td>
 
-                      {/* <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50 print:hidden">
+                      <td className="sticky right-0 bg-white/95 px-3 py-4 text-center shadow-[-8px_0_12px_-12px_rgba(15,23,42,0.5)] group-hover:bg-blue-50 print:hidden">
                         <div className="flex items-center justify-center gap-1">
                           <button
                             type="button"
@@ -1090,7 +1090,7 @@ export default function Member() {
                             <Trash2 className="h-4 w-4" strokeWidth={2} />
                           </button>
                         </div>
-                      </td> */}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
