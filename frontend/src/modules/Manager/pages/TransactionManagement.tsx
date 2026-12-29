@@ -1867,7 +1867,7 @@ export default function TransactionManagement() {
                         <th className="whitespace-nowrap px-4 py-4 text-right">
                           Balansu
                         </th>
-                        {/* <th className="px-4 py-4 text-center">Aksaun</th> */}
+                        <th className="px-4 py-4 text-center">Aksaun</th>
                       </tr>
                     </thead>
 
